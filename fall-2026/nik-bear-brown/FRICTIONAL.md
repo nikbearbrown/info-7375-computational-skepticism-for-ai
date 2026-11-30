@@ -1454,3 +1454,4 @@ One line per push to GitHub: the date and the commit note. The commit ID for eac
 | 2026-11-30 | docs(exam): the reliability diagram (calibration curve) is not on the exam; calibration and its numbers stay |
 | 2026-11-30 | docs(exam): add a page listing what is on the exam and what is not; the exam README and prep guides now agree with it |
 | 2026-11-30 | docs(exam): four pairs move to the glossary, not on the exam (FWER vs FDR, ECE vs MCE, aggregate vs subgroup calibration, MCAR / MAR / MNAR) |
+| 2026-11-30 | docs(exam): practice prompt no longer lists expected calibration error as in scope (it contradicted the same day's call) |
