@@ -8,10 +8,10 @@ Built 2026-11-09 from the 13 chapter inventories (1,193 entries, merged to 1,054
 
 ## Contents
 
-- Part A: Bear's priority terms (116)
+- Part A: Bear's priority terms (115)
 - Part B: other strong candidates (59)
 - Part C: terms Bear named that are not in the book
-- Part D: not on the exam: Chapter 5 methods to learn (35), Cohen's kappa and causal graphs from Chapter 6 (2), and what is out of Chapters 10, 11, 12 and 13 (265)
+- Part D: not on the exam: Chapter 5 methods to learn (35), Cohen's kappa and causal graphs from Chapter 6 (2), the calibration curve from Chapters 2 and 11 (1), and what is out of Chapters 10, 11, 12 and 13 (265)
 
 # Part A: Bear's priority terms
 
@@ -731,7 +731,7 @@ Example: If the Step 4 researcher waves through a HIGH-confidence extraction, a 
 
 Not to be confused with: failures that distribute across the team with no accountable human (the opposite problem)
 
-## Calibration and temperature (11)
+## Calibration and temperature (10)
 
 **calibration**  *(also: calibrating; calibration diagnostic)*
 *in the chapter text: Ch 2 ×44, Ch 4 ×6, Ch 6 ×8, Ch 7 ×25, Ch 8 ×1, Ch 9 ×10, Ch 10 ×19, Ch 11 ×107, Ch 12 ×2, Ch 13 ×10 · kind: concept*
@@ -755,7 +755,6 @@ In plain words: A calibration score named in the LLM exercise: Chapter 11 will c
 
 Example: The calibration plan's log of stated confidence against ground truth is what Chapter 11 will score.
 
-Not to be confused with: calibration curve (a picture of the same match between stated and actual)
 
 **overconfidence**
 *in the chapter text: Ch 2 ×1, Ch 11 ×6, Ch 13 ×1 · kind: failure mode*
@@ -763,23 +762,11 @@ Not to be confused with: calibration curve (a picture of the same match between 
 > Overconfidence (curve below the diagonal): the model's predicted probabilities are higher than warranted. A model predicting "90% positive" that is actually right 70% of the time is overconfident.
 > — *the book, Ch 11 line 174*
 
-In plain words: The model claims more certainty than its track record justifies; on a reliability diagram the curve sits below the diagonal. It is the miscalibration direction the chapter calls common in many models.
+In plain words: The model claims more certainty than its track record justifies; It is the miscalibration direction the chapter calls common in many models.
 
 Example: A model predicting "90% positive" that is actually right 70% of the time.
 
 Not to be confused with: underconfidence
-
-**calibration curve**  *(also: reliability diagram)*
-*in the chapter text: Ch 2 ×9, Ch 6 ×1, Ch 10 ×7, Ch 11 · kind: method*
-
-> Put the model's stated probability on the horizontal axis. Put the actual frequency of positives on the vertical axis. A perfectly calibrated model traces the diagonal — where stated and actual are equal.
-> — *the book, Ch 2 line 408; explained across several passages, no single defining sentence*
-
-In plain words: A plot of what the model says against what actually happens: stated probability on one axis, the actual share of positives on the other. A perfectly calibrated model sits on the diagonal, and the shape of how a curve peels off it shows how the model is wrong.
-
-Example: Figure 2.8: the model is reasonably calibrated in the middle of its range (says 60%, about right) but badly overconfident toward the top (says 99% when it should say 85%).
-
-Not to be confused with: accuracy (a calibration curve shows what accuracy metrics hide)
 
 **miscalibrated**  *(also: miscalibration)*
 *in the chapter text: Ch 2 ×2, Ch 9 ×1, Ch 11 ×6 · kind: failure mode*
@@ -787,7 +774,7 @@ Not to be confused with: accuracy (a calibration curve shows what accuracy metri
 > A miscalibrated model peels off the diagonal, and the shape of how it peels off tells you something about how the model is wrong.
 > — *the book, Ch 2 line 408; explained across several passages, no single defining sentence*
 
-In plain words: A model is miscalibrated when its stated probabilities do not match what happens, so its calibration curve peels off the diagonal; overconfident and underconfident are the two directions. The chapter notes a model can be calibrated on clean inputs and wildly miscalibrated on perturbed ones (Chapter 4).
+In plain words: A model is miscalibrated when its stated probabilities do not match what happens, and overconfident and underconfident are the two directions. The chapter notes a model can be calibrated on clean inputs and wildly miscalibrated on perturbed ones (Chapter 4).
 
 Example: Exercise 12: a model well-calibrated at 0.4–0.6 confidence but systematically overconfident above 0.85.
 
@@ -2469,9 +2456,25 @@ In plain words: A diagram of the variables from the protected attribute down to 
 
 Example: Protected attribute, then proxies, features, model output, deployment context (reviewer, threshold, appeal), final outcome.
 
+## Chapters 2 and 11: the calibration curve, not on the exam (1)
+
+Bear (2026-11-30): visualization is not on the exam, so the reliability diagram is dropped too. Asked whether the reliability diagram stays on the exam now that visualization is out, he answered *"Drop it"*. Calibration itself and its numbers (Brier score, ECE, MCE, temperature scaling, conformal prediction) stay in Part A.
+
+**calibration curve**  *(also: reliability diagram)*
+*NOT ON THE EXAM: a chart, and visualization is not on the exam (Bear, 2026-11-30) · in the chapter text: Ch 2 ×9, Ch 6 ×1, Ch 10 ×7, Ch 11 · kind: method*
+
+> Put the model's stated probability on the horizontal axis. Put the actual frequency of positives on the vertical axis. A perfectly calibrated model traces the diagonal — where stated and actual are equal.
+> — *the book, Ch 2 line 408; explained across several passages, no single defining sentence*
+
+In plain words: A plot of what the model says against what actually happens: stated probability on one axis, the actual share of positives on the other. A perfectly calibrated model sits on the diagonal, and the shape of how a curve peels off it shows how the model is wrong.
+
+Example: Figure 2.8: the model is reasonably calibrated in the middle of its range (says 60%, about right) but badly overconfident toward the top (says 99% when it should say 85%).
+
+Not to be confused with: accuracy (a calibration curve shows what accuracy metrics hide)
+
 ## Chapters 10, 11, 12 and 13: not on the exam beyond the core (265)
 
-Bear: Chapter 10 will not be on the exam, and in Chapter 11 the exam covers what uncertainty is and calibration, not how to visualize or show it; he will put up separate material on that. For Chapter 11 the split is by section: not on the exam are The verb taxonomy, Two readers one document, Saying you do not know in writing, Why solitary review does not work, Glimmer 11.1, What survives review and Where this leaves us. On the exam: the chapter opening and all of Metrics and measures of trust calibration (Brier score, ECE, reliability diagram, subgroup calibration, temperature scaling, conformal prediction, what calibration cannot see). This split is a first reading and is easy to change. Chapter 13 (The Limits of AI) will not be on the exam (to be confirmed in class). Chapter 12 is simplified to one point: AI is not accountable, you are. Only the terms about that point stay on the exam (accountability, sign-off, signing your name, responsibility, validation); the tiers, the responsibility-gap detail, recourse and the rest are out. Terms shared with other chapters stay in Parts A and B.
+Bear: Chapter 10 will not be on the exam, and in Chapter 11 the exam covers what uncertainty is and calibration, not how to visualize or show it; he will put up separate material on that. For Chapter 11 the split is by section: not on the exam are The verb taxonomy, Two readers one document, Saying you do not know in writing, Why solitary review does not work, Glimmer 11.1, What survives review and Where this leaves us. On the exam: the chapter opening and all of Metrics and measures of trust calibration (Brier score, ECE, subgroup calibration, temperature scaling, conformal prediction, what calibration cannot see), except the reliability diagram, which is a chart and is not on the exam (Bear, 2026-11-30). This split is a first reading and is easy to change. Chapter 13 (The Limits of AI) will not be on the exam (to be confirmed in class). Chapter 12 is simplified to one point: AI is not accountable, you are. Only the terms about that point stay on the exam (accountability, sign-off, signing your name, responsibility, validation); the tiers, the responsibility-gap detail, recourse and the rest are out. Terms shared with other chapters stay in Parts A and B.
 
 **accountability**
 *NOT ON THE EXAM: Chapter 10 visualization, Chapter 11 communicating uncertainty, Chapter 12 beyond the core point, or Chapter 13 (Bear) · in the chapter text: Ch 1 ×1, Ch 3 ×1, Ch 5 ×1, Ch 6 ×7, Ch 7 ×3, Ch 8 ×6, Ch 9 ×2, Ch 11 ×1, Ch 12 ×100, Ch 13 ×28 · kind: concept*

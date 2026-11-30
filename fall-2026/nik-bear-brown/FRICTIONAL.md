@@ -1344,6 +1344,16 @@ Where to check each claim in this log. Commits are listed in the push table belo
 - **What I understand now / still do not understand:** Not yet stated by me.
 - **Evidence and next step:** `lectern/HISTORY.md` (2026-11-20), `lectern/TARGETS.md` sections A and C, `lectern/notes/ATS.md`. Next: check the seven by hand; decide whether "community" should keep data-center roles; sync the other two classes.
 
+### 2026-11-30 — The reliability diagram: not on the exam
+
+- **Date and what I was working on:** 2026-11-30. Checking what the Computational Skepticism exam covers.
+- **I tried / expected:** I asked *"Remind me if visualization is in the computational skepticism exam or not. Look at the cheat sheet, look at the notes. Is there anything about visualization? If so, what?"*, then *"Also summarize the current cheat sheet. What is on the exam?"*, then *"So what specifically about uncertainty is required? Because we're not really communicating uncertainty through visualization anymore."*
+- **What happened:** Visualization (Chapter 10) is not on the exam, except why exploratory data analysis matters as a multiple-answer question. The uncertainty that is required is what uncertainty is and calibration. Claude pointed out that the reliability diagram is a chart and was still on the required list, and asked whether it stays. I said *"Drop it"*.
+- **What I did:** Made the call.
+- **What Claude or another person contributed:** Claude Code read the notes, the term lists and the student cheat sheet from GitHub, moved the calibration curve to "not on the exam" in the compact list and the shortlist, marked it in the case checklist and the practice prompt, and wrote this entry. Claude also found that three student files still treat visualization as exam material and that the student cheat sheet stops at Chapter 7; those are not changed.
+- **What I understand now / still do not understand:** Not yet stated by me.
+- **Evidence and next step:** `glossary/notes/2026-11-30-exam-notes.md`. Next: the student cheat sheet, the three student files, and whether epistemic and aleatoric uncertainty are priority terms.
+
 ## GitHub pushes
 
 One line per push to GitHub: the date and the commit note. The commit ID for each push is in `git log`; a commit can't contain its own ID.
@@ -1421,3 +1431,4 @@ One line per push to GitHub: the date and the commit note. The commit ID for eac
 | 2026-11-19 | docs(exam): one multiple-answer question gives examples and asks whether each is rung 1 or rung 2 |
 | 2026-11-19 | docs(exam): causal graphs are not on the exam; they stay in the glossary to look up and study |
 | 2026-11-20 | feat(fall-2026): Epic Games and Google join the Lectern watch list; seven more are listed to check by hand (terms forbid a script or are unclear) |
+| 2026-11-30 | docs(exam): the reliability diagram (calibration curve) is not on the exam; calibration and its numbers stay |

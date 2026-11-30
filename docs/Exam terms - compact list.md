@@ -1,6 +1,6 @@
 # Exam terms: the compact list, with the limited scope
 
-What is on this list: Chapters 1 to 9, the "what uncertainty is and calibration" half of Chapter 11, the one accountability point of Chapter 12, and observability from the two opening agent chapters (Bear, 2026-11-19). Not on it: Chapter 10 (visualization), the communicating half of Chapter 11, the rest of Chapter 12, Chapter 13 (marked not on the exam; to be confirmed in class), and the Chapter 5 methods LIME and SHAP (learn them, not on the exam). Table columns: term, the chapters that teach it, one plain sentence, and a flag. Full definitions, book sentences and examples are in "Exam terms - shortlist.md".
+What is on this list: Chapters 1 to 9, the "what uncertainty is and calibration" half of Chapter 11, the one accountability point of Chapter 12, and observability from the two opening agent chapters (Bear, 2026-11-19). Not on it: Chapter 10 (visualization), the communicating half of Chapter 11, the rest of Chapter 12, Chapter 13 (marked not on the exam; to be confirmed in class), the calibration curve, also called the reliability diagram (Bear, 2026-11-30), and the Chapter 5 methods LIME and SHAP (learn them, not on the exam). Table columns: term, the chapters that teach it, one plain sentence, and a flag. Full definitions, book sentences and examples are in "Exam terms - shortlist.md".
 
 Flags: **book** = defined in one sentence in the book; *spread* = the book explains it across passages; *not in book* = common usage Bear named.
 
@@ -10,7 +10,7 @@ Flags: **book** = defined in one sentence in the book; *spread* = the book expla
 |---|---|---|
 | 0a and 0b, the opening agent chapters | 1 | 1 |
 | 1, The Skeptic's Toolkit | 15 | 9 |
-| 2, The Confidence Illusion | 18 | 13 |
+| 2, The Confidence Illusion | 17 | 12 |
 | 3, Data Validation | 12 | 7 |
 | 4, Robustness | 7 | 5 |
 | 5, Model Explainability | 14 | 6 |
@@ -19,11 +19,11 @@ Flags: **book** = defined in one sentence in the book; *spread* = the book expla
 | 8, Validating Agentic AI | 15 | 14 |
 | 9, Delegation and Trust | 13 | 5 |
 | 10, Visualization Under Validation (not on the exam) | 1 | 0 |
-| 11, Communicating Uncertainty (half) | 12 | 8 |
+| 11, Communicating Uncertainty (half) | 11 | 7 |
 | 12, Accountability (one point) | 4 | 1 |
 | 13, The Limits of AI (not on the exam) | 4 | 1 |
 
-## Bear's priority terms, by theme (116)
+## Bear's priority terms, by theme (115)
 
 ### The five supervisory capacities (8)
 
@@ -122,15 +122,14 @@ Flags: **book** = defined in one sentence in the book; *spread* = the book expla
 | **point of failure** | 9, 11 | A place where a pipeline can go wrong; the phrase is not in the chapter, whose nearest wording is where failures happen and where they surface. | *spread* |
 | **single point of failure** | 9 | One place where a single lapse lets a failure through; the phrase is not in the chapter. | *spread* |
 
-### Calibration and temperature (11)
+### Calibration and temperature (10)
 
 | Term | Ch | In plain words | Flag |
 |---|---|---|---|
 | **calibration** | 2, 11 | How closely the confidence a model states matches how often it is actually right, so that among 1,000 cases where it says 70%, about 700 turn out pos… | book |
 | **ECE** | 2 | A calibration score named in the LLM exercise: Chapter 11 will compute it, together with the Brier score, from the calibration data your plan collect… | book |
-| **overconfidence** | 2, 11 | The model claims more certainty than its track record justifies; on a reliability diagram the curve sits below the diagonal. | book |
-| **calibration curve** | 2, 11 | A plot of what the model says against what actually happens: stated probability on one axis, the actual share of positives on the other. | *spread* |
-| **miscalibrated** | 2, 11 | A model is miscalibrated when its stated probabilities do not match what happens, so its calibration curve peels off the diagonal; overconfident and… | *spread* |
+| **overconfidence** | 2, 11 | The model claims more certainty than its track record justifies; a model that says 90% and is right 70% of the time. | book |
+| **miscalibrated** | 2, 11 | A model is miscalibrated when its stated probabilities do not match what happens; overconfident and… | *spread* |
 | **Brier score** | 11 | The average squared gap between the predicted probability and what actually happened (1 or 0). | *spread* |
 | **temperature scaling** | 2, 11 | A cheap fix for an overconfident model: divide its raw pre-softmax scores by one learned number T, fit on held-out data, which softens its stated con… | *spread* |
 | **Maximum Calibration Error** | 11 | The largest bin gap between mean confidence and actual accuracy, instead of the average gap. | book |
@@ -301,5 +300,6 @@ Flags: **book** = defined in one sentence in the book; *spread* = the book expla
 - Chapter 5: LIME, SHAP and the other attribution methods (35 terms in the inventory): learn them, not on the exam.
 - Chapter 6: Cohen's kappa (agreement between two labelers, corrected for chance): not on the exam, but it stays in the glossary because it matters for study after the class (Bear, 2026-11-19).
 - Chapter 6: causal graphs (Pearl-style DAGs): not on the exam, but in the glossary as things to look up and study (Bear, 2026-11-19). Leverage analysis, whose first step draws a causal graph, is still listed above until Bear says otherwise.
+- Chapters 2 and 11: the calibration curve (reliability diagram), the plot of stated probability against the actual share of positives: not on the exam, because visualization is not on the exam (Bear, 2026-11-30). Calibration itself, overconfidence, the Brier score, ECE, MCE, temperature scaling and conformal prediction stay.
 - Chapter 10 (visualization), the communicating half of Chapter 11, the rest of Chapter 12 and Chapter 13: 265 terms.
 

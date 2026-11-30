@@ -139,7 +139,7 @@ Then say it exactly: not “a human reviews it”, but “three ticks and one of
 Then say it exactly: not “make it clear”, but “zero baseline, one axis, label the bar”.
 
 ### Chapter 11. Communicating Uncertainty: Before you trust a claim about uncertainty
-*Half on the exam: what uncertainty is, and calibration. Communicating it is not on the exam.*
+*Half on the exam: what uncertainty is, and calibration. Communicating it is not on the exam, and neither is the reliability diagram (the calibration plot).*
 
 - [ ] Does the verb match the evidence level, or is it one notch too strong?
 - [ ] For AI-written text, has every strong verb been checked and downgraded?
