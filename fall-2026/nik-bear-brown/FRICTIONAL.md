@@ -1354,6 +1354,16 @@ Where to check each claim in this log. Commits are listed in the push table belo
 - **What I understand now / still do not understand:** Not yet stated by me.
 - **Evidence and next step:** `glossary/notes/2026-11-30-exam-notes.md`. Next: the student cheat sheet, the three student files, and whether epistemic and aleatoric uncertainty are priority terms.
 
+### 2026-11-30 — A page that says what is on the exam, and the question bank cut to match
+
+- **Date and what I was working on:** 2026-11-30. Making the Computational Skepticism exam materials agree with the exam scope.
+- **I tried / expected:** After the reliability-diagram call I said to update the student cheat sheet, to list and then remove the question-bank questions that are off the exam, and to reword the ones with one or two off-scope statements. Then I said *"Okay, I want you to create a cheat sheet for people and a document if it doesn't already exist. What's on the exam? That should be posted to the GitHub. Once that's there, give me the links of where they are."*
+- **What happened:** The cheat sheet already existed in the interview-bank repository and had just been rewritten to the scope (draft v0.2). No page said what is on the exam: this folder's README still told students the exam draws on Chapters 1 to 13. A new page, `fall-2026-exam/WHAT-IS-ON-THE-EXAM.md`, now lists it chapter by chapter, and the README points to it. In the question bank, 35 questions were moved to a `not-on-exam` folder (445 remain), two questions in multiple-answer practice exam 03 were swapped, and statements in sixteen questions were reworded with the same answers.
+- **What I did:** Made the calls and asked for the page.
+- **What Claude or another person contributed:** Claude Code wrote the page from my exam notes, rewrote the cheat sheet, chose which questions were off the exam (it read all 35 before moving them and kept one it had first listed), wrote the replacement statements, and removed the two visualization lines from the prep guides. The reworded statements and the cheat sheet's new one-line summaries are Claude's wording, not yet checked by me.
+- **What I understand now / still do not understand:** Not yet stated by me.
+- **Evidence and next step:** `fall-2026-exam/WHAT-IS-ON-THE-EXAM.md`; the interview-bank git log for 2026-11-30. Next: read the cheat sheet and the reworded statements; decide rung 3, the rest of Chapter 4, and Chapter 13.
+
 ## GitHub pushes
 
 One line per push to GitHub: the date and the commit note. The commit ID for each push is in `git log`; a commit can't contain its own ID.
@@ -1432,3 +1442,4 @@ One line per push to GitHub: the date and the commit note. The commit ID for eac
 | 2026-11-19 | docs(exam): causal graphs are not on the exam; they stay in the glossary to look up and study |
 | 2026-11-20 | feat(fall-2026): Epic Games and Google join the Lectern watch list; seven more are listed to check by hand (terms forbid a script or are unclear) |
 | 2026-11-30 | docs(exam): the reliability diagram (calibration curve) is not on the exam; calibration and its numbers stay |
+| 2026-11-30 | docs(exam): add a page listing what is on the exam and what is not; the exam README and prep guides now agree with it |

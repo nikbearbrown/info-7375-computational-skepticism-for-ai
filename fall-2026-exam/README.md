@@ -10,7 +10,7 @@ The Fall 2026 exam is worth **100 points** in two parts: **5 case questions at 1
 
 Whether you can use the course's terms precisely. A vague worry ("the model might be biased") earns little. The exact term ("selection bias", "target leakage", "covariate shift", "demographic parity is not equalized odds") shows you could tell an AI analyst exactly what to check, and could tell when its answer does not check out. Polish does not matter: grammar, spelling and length earn nothing, so short plain answers are fine.
 
-The exam draws on the whole course: the foundations (probability and statistics) and chapters 1 to 13. Every technical term on the exam, in both parts, is a term that the chapters or the probability-statistics lessons use and explain; a term that appears only in a glossary or a question bank is not on the exam. Prepare all of the book; you will not be told in advance which topics appear.
+**What is on the exam, and what is not, is listed in [WHAT-IS-ON-THE-EXAM.md](WHAT-IS-ON-THE-EXAM.md)** (updated 2026-11-30). In short: the foundations (probability and statistics), Chapters 1 to 9, the calibration half of Chapter 11, one point from Chapter 12, and what observability means. Chapter 10 (visualization) and Chapter 13 are not on the exam. Every technical term on the exam, in both parts, is a term that the chapters or the probability-statistics lessons use and explain; a term that appears only in a glossary or a question bank is not on the exam.
 
 ## Format
 
@@ -89,6 +89,7 @@ The two practice exams share no case and no multiple-answer question. Together t
 
 The book is the source: **[the chapters](../chapters/)** and the **[probability-statistics lessons](../probability-statistics/)**. The links below are study aids from outside the book. They can contain terms the book does not use, and those terms are not on the exam.
 
+- **[WHAT-IS-ON-THE-EXAM.md](WHAT-IS-ON-THE-EXAM.md):** what is on the exam and what is not, chapter by chapter.
 - **[CHEAT-SHEET.md](https://github.com/nikbearbrown/interview-bank/tree/main/info-7375-computational-skepticism-for-ai/ma-exams/CHEAT-SHEET.md):** the terms on one page.
 - **[GLOSSARY-jargon-midterm.md](https://github.com/nikbearbrown/interview-bank/tree/main/info-7375-computational-skepticism-for-ai/ma-exams/GLOSSARY-jargon-midterm.md):** every tested term with a one-line meaning.
 - **[question-bank/](https://github.com/nikbearbrown/interview-bank/tree/main/info-7375-computational-skepticism-for-ai/ma-exams/question-bank/INDEX.md):** the multiple-answer bank by chapter, with keys and reasons in `questions.json`.

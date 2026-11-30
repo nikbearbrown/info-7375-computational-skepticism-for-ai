@@ -69,7 +69,7 @@ Course-specific clusters:
 2. Data provenance, missingness and evaluation.
 3. Robustness, explanations and bias.
 4. Fairness criteria and group metrics.
-5. Agent verification, delegation, visualization, uncertainty and accountability.
+5. Agent verification, delegation, calibration and accountability.
 
 When repeating a question, explain the reasoning before recalling the answer. A familiar score is not evidence that you can transfer the concept to a new case.
 
@@ -99,7 +99,6 @@ Short preparation cannot reproduce two weeks of spacing. Focus on accurate reaso
 - **Evaluation:** Was the evidence used to choose the model also used to claim final performance?
 - **Uncertainty:** What assumptions justify the interval, probability or causal interpretation?
 - **Explanation and fairness:** Which precise criterion was actually measured? Does it support the claim being made?
-- **Visualization:** What do axes, aggregation, baselines and omitted variation make easy to miss?
 - **Supervision:** What final state, independent evidence and accountable review support the action?
 
 ### Write five short answers to the case-specific questions

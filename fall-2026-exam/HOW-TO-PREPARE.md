@@ -95,7 +95,6 @@ You lose most of the spacing benefit. Make up for it by testing, never by reread
 - Explanation: Does the explanation show what the model actually used, or only a plausible story?
 - Fairness: Which fairness criterion? Is one criterion claimed while another was measured? Does an average hide a subgroup?
 - Confidence words: Do "always", "proves", "guarantees", "ready to deploy" match the evidence? Is a probability treated as calibrated without a check?
-- Charts: Axis, time window, aggregation: could another honest chart of the same data tell a different story?
 - Handoffs and approvals: Is there a condition someone can actually check? Does the approval cover this action?
 - Replication: One run, one seed, one split, one dataset?
 
