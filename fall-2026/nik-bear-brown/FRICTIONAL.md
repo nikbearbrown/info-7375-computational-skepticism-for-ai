@@ -1364,6 +1364,16 @@ Where to check each claim in this log. Commits are listed in the push table belo
 - **What I understand now / still do not understand:** Not yet stated by me.
 - **Evidence and next step:** `fall-2026-exam/WHAT-IS-ON-THE-EXAM.md`; the interview-bank git log for 2026-11-30. Next: read the cheat sheet and the reworded statements; decide rung 3, the rest of Chapter 4, and Chapter 13.
 
+### 2026-11-30 — Four pairs: in the glossary, not on the exam
+
+- **Date and what I was working on:** 2026-11-30. Reading the rewritten Computational Skepticism cheat sheet.
+- **I tried / expected:** I pasted four rows of its look-alike table (FWER vs FDR; ECE vs MCE; aggregate vs subgroup calibration; MCAR / MAR / MNAR) and wrote *"same for this in glossary ... not exam"*. Then: *"Update this with the changes and push it"*, with the cheat sheet's link.
+- **What happened:** The four pairs are now marked not on the exam in the cheat sheet (v0.3), the page that lists what is on the exam, the term lists, the case checklist and the practice prompt. ECE, MCE, subgroup ECE and the three missingness types were already in the course glossary; FWER and FDR are only in the interview-bank jargon glossary.
+- **What I did:** Made the call.
+- **What Claude or another person contributed:** Claude Code made the changes and wrote this entry. Claude read the call as covering the named terms and kept the ideas next to them (multiple comparisons, missing values can bias a result, calibration parity across groups). I have not confirmed that reading.
+- **What I understand now / still do not understand:** Not yet stated by me.
+- **Evidence and next step:** `glossary/notes/2026-11-30-exam-notes.md`. Next: confirm the reading; the question bank still has questions on these four pairs.
+
 ## GitHub pushes
 
 One line per push to GitHub: the date and the commit note. The commit ID for each push is in `git log`; a commit can't contain its own ID.
@@ -1443,3 +1453,4 @@ One line per push to GitHub: the date and the commit note. The commit ID for eac
 | 2026-11-20 | feat(fall-2026): Epic Games and Google join the Lectern watch list; seven more are listed to check by hand (terms forbid a script or are unclear) |
 | 2026-11-30 | docs(exam): the reliability diagram (calibration curve) is not on the exam; calibration and its numbers stay |
 | 2026-11-30 | docs(exam): add a page listing what is on the exam and what is not; the exam README and prep guides now agree with it |
+| 2026-11-30 | docs(exam): four pairs move to the glossary, not on the exam (FWER vs FDR, ECE vs MCE, aggregate vs subgroup calibration, MCAR / MAR / MNAR) |

@@ -6,6 +6,7 @@
 
 - **On the exam:** Chapters 1 to 9, the calibration half of Chapter 11, one point from Chapter 12 (the AI is not accountable, you are), and what observability means.
 - **Not on the exam:** Chapter 10 (visualization), the reliability diagram, the communicating half of Chapter 11, the rest of Chapter 12, and Chapter 13 (to be confirmed in class).
+- **In the glossary to study, not on the exam:** FWER versus FDR; ECE versus MCE; aggregate versus subgroup calibration; MCAR / MAR / MNAR; Cohen's kappa; causal graphs.
 - **Ideas, not techniques:** you need to know what explainability and robustness mean. You do not need to know how SHAP, LIME or particular attacks work.
 - **Format:** 100 points on paper. Five cases at 10 points each, and ten multiple-answer questions at 5 points each. The format, the scoring and how to practise are in the [README](README.md).
 - **One page of the terms:** the [cheat sheet](https://github.com/nikbearbrown/interview-bank/blob/main/info-7375-computational-skepticism-for-ai/ma-exams/CHEAT-SHEET.md).
@@ -16,8 +17,8 @@
 |---|---|---|
 | The two opening agent chapters | What observability is: measuring and recording what a running model or agent does, so you can investigate it. Observability is not evaluation | The rest |
 | 1. The Skeptic's Toolkit | All of it, including the five supervisory capacities, Goodhart's law, falsifiability and the fluency trap | |
-| 2. The Confidence Illusion | All of it: probability and likelihood, base rates, Bayes, calibration, overconfidence, detecting distribution shift | The reliability diagram |
-| 3. Data Validation | All of it. Why exploratory data analysis matters can be a multiple-answer question | A case about exploratory data analysis |
+| 2. The Confidence Illusion | Probability and likelihood, base rates, Bayes, calibration, overconfidence, detecting distribution shift | The reliability diagram; FWER versus FDR; ECE |
+| 3. Data Validation | The rest of the chapter. Why exploratory data analysis matters can be a multiple-answer question | A case about exploratory data analysis; the missingness types MCAR, MAR and MNAR |
 | 4. Robustness | What robustness is, what an adversarial example is, what a perturbation is; prompt injection; natural adversarial examples | The other attack classes (gradient-based, query-based, transfer, patch). For later, to be confirmed: FGSM and the budget, PGD, adversarial training, randomized smoothing, verification |
 | 5. Model Explainability | What explainability, interpretability and transparency mean; faithful versus plausible; counterfactual explanation | How LIME, SHAP and the other attribution methods work |
 | 6. Bias | The ten ways bias gets in; whether it lives in the sample, the labels or the structure; bias of an estimator; inverse probability weighting; Pearl's ladder, rungs 1 and 2 | Cohen's kappa and causal graphs (both stay in the glossary to study) |
@@ -25,7 +26,7 @@
 | 8. Validating Agentic AI | All of it: prediction system versus consequence system, and the named agent failures | |
 | 9. Delegation and Trust | All of it: the delegation map, handoff conditions, verification cost against stakes, what not to delegate | |
 | 10. Visualization Under Validation | Nothing | The whole chapter |
-| 11. Communicating Uncertainty | The chapter opening and the section "Metrics and measures of trust calibration": the Brier score, Expected Calibration Error, Maximum Calibration Error, subgroup calibration, temperature scaling, conformal prediction, what calibration cannot see | The reliability diagram; the verb taxonomy; two readers, one document; saying you do not know in writing; the peer critique sections |
+| 11. Communicating Uncertainty | The chapter opening and the section "Metrics and measures of trust calibration": the Brier score, temperature scaling, conformal prediction, what calibration cannot see | ECE versus MCE; aggregate versus subgroup calibration; the reliability diagram; the verb taxonomy; two readers, one document; saying you do not know in writing; the peer critique sections |
 | 12. Accountability | One point: the AI is not accountable, you are. When you sign off, it is as if you did the work | The rest of the chapter |
 | 13. The Limits of AI | Nothing | The whole chapter (to be confirmed in class) |
 

@@ -132,7 +132,6 @@ Example pairs. Every term comes from the book's chapters or the probability-stat
 | Explainability / interpretability | Does the output come with a reason (explainability, a property of the output)? Or can a person build a working understanding from it (interpretability, a property of the human's understanding)? |
 | Observability / evaluation | Do the recorded signals (inputs, outputs, tool calls, errors, outcomes) let you investigate what the system did (observability)? Or does a criterion judge whether what it did was right (evaluation)? A complete trace of a failure is still a failure. |
 | Type I / Type II error | Rejecting a true null hypothesis, or failing to reject a false one? |
-| MAR / MNAR | Does missingness depend on something observed, or on the missing value itself? |
 | Demographic parity / equalized odds | Equal positive rates across groups, or equal error rates given the true outcome? |
 | Sensitivity / specificity | Of the cases that really have it, how many were caught? Or of those that do not, how many were cleared? |
 

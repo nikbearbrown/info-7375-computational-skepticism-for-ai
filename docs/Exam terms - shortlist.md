@@ -8,10 +8,10 @@ Built 2026-11-09 from the 13 chapter inventories (1,193 entries, merged to 1,054
 
 ## Contents
 
-- Part A: Bear's priority terms (115)
+- Part A: Bear's priority terms (112)
 - Part B: other strong candidates (59)
 - Part C: terms Bear named that are not in the book
-- Part D: not on the exam: Chapter 5 methods to learn (35), Cohen's kappa and causal graphs from Chapter 6 (2), the calibration curve from Chapters 2 and 11 (1), and what is out of Chapters 10, 11, 12 and 13 (265)
+- Part D: not on the exam: Chapter 5 methods to learn (35), Cohen's kappa and causal graphs from Chapter 6 (2), the calibration curve from Chapters 2 and 11 (1), the four pairs moved to the glossary on 2026-11-30 (3 entries), and what is out of Chapters 10, 11, 12 and 13 (265)
 
 # Part A: Bear's priority terms
 
@@ -731,7 +731,7 @@ Example: If the Step 4 researcher waves through a HIGH-confidence extraction, a 
 
 Not to be confused with: failures that distribute across the team with no accountable human (the opposite problem)
 
-## Calibration and temperature (10)
+## Calibration and temperature (7)
 
 **calibration**  *(also: calibrating; calibration diagnostic)*
 *in the chapter text: Ch 2 ×44, Ch 4 ×6, Ch 6 ×8, Ch 7 ×25, Ch 8 ×1, Ch 9 ×10, Ch 10 ×19, Ch 11 ×107, Ch 12 ×2, Ch 13 ×10 · kind: concept*
@@ -744,17 +744,6 @@ In plain words: How closely the confidence a model states matches how often it i
 Example: A net that says 99% when it should say 85% is badly miscalibrated at the high end; your own 90% intervals that contain the answer only about half the time show the same problem in a person.
 
 Not to be confused with: accuracy (a model can be very accurate without being calibrated)
-
-**ECE**
-*in the chapter text: Ch 2 ×1, Ch 11 ×60, Ch 13 ×1 · kind: metric*
-
-> Chapter 11 will use the calibration plan to compute Brier and ECE.
-> — *the book, Ch 2 line 633*
-
-In plain words: A calibration score named in the LLM exercise: Chapter 11 will compute it, together with the Brier score, from the calibration data your plan collects. This chapter does not define it or spell out the name.
-
-Example: The calibration plan's log of stated confidence against ground truth is what Chapter 11 will score.
-
 
 **overconfidence**
 *in the chapter text: Ch 2 ×1, Ch 11 ×6, Ch 13 ×1 · kind: failure mode*
@@ -802,18 +791,6 @@ In plain words: A cheap fix for an overconfident model: divide its raw pre-softm
 
 Example: It repairs a net that says 99% when it should say 85%, but not after distribution shift.
 
-**Maximum Calibration Error**  *(also: MCE)*
-*in the chapter text: Ch 11 ×1 · kind: metric*
-
-> A companion metric — not an escape from bin-dependence, since it is computed over the same bins and is if anything more sensitive to how they are drawn — is the Maximum Calibration Error (MCE), which reports the worst-case gap across bins rather than the weighted average:
-> — *the book, Ch 11 line 162*
-
-In plain words: The largest bin gap between mean confidence and actual accuracy, instead of the average gap. It matters in safety-critical deployments, because a low ECE can hide one confidence range where the model is badly overconfident.
-
-Example: A system with low ECE but high MCE in one confidence bin may be dangerous even though the aggregate looks acceptable.
-
-Not to be confused with: ECE (average gap, not worst case)
-
 **decorative number**  *(also: decorative claim)*
 *in the chapter text: Ch 2 ×4 · kind: concept*
 
@@ -825,18 +802,6 @@ In plain words: A confident-looking number that nobody has checked against reali
 Example: A net says 99% when it should say 85%, and says it fluently.
 
 Not to be confused with: a calibrated number (one backed by a calibration curve on deployment data)
-
-**Expected Calibration Error**  *(also: ECE)*
-*in the chapter text: Ch 11 ×4 · kind: metric*
-
-> The Expected Calibration Error (ECE) is the most commonly reported calibration metric in deployed systems. It operates by binning predictions into equal-width intervals and measuring the weighted average gap between mean predicted confidence and mean actual accuracy in each bin:
-> — *the book, Ch 11 line 152; explained across several passages, no single defining sentence*
-
-In plain words: Sort predictions into equal-width confidence bins, then average, weighted by bin size, the gap between mean predicted confidence and actual accuracy in each bin. Zero is perfect calibration; the chapter's rules of thumb (about 0.02 to 0.05 good, above 0.10 systematic miscalibration) are unsourced heuristics, not facts.
-
-Example: "We observe ECE = 0.04 on the global test set" is the chapter's example of a correctly worded ECE claim.
-
-Not to be confused with: Maximum Calibration Error (worst bin instead of weighted average)
 
 **conformal prediction**
 *in the chapter text: Ch 11 ×8 · kind: method*
@@ -2472,9 +2437,48 @@ Example: Figure 2.8: the model is reasonably calibrated in the middle of its ran
 
 Not to be confused with: accuracy (a calibration curve shows what accuracy metrics hide)
 
+## Four pairs moved to the glossary, not on the exam (3 entries)
+
+Bear (2026-11-30), pasting four rows of the cheat sheet's look-alike table: *"same for this in glossary ... not exam"*. The four pairs are FWER versus FDR, ECE versus MCE, aggregate versus subgroup calibration, and MCAR / MAR / MNAR. They stay in the glossary to study after the class. Only ECE and MCE had entries in Part A; they are below. Calibration itself, overconfidence, the Brier score, temperature scaling and conformal prediction stay in Part A.
+
+**ECE**
+*NOT ON THE EXAM: in the glossary to study (Bear, 2026-11-30) · in the chapter text: Ch 2 ×1, Ch 11 ×60, Ch 13 ×1 · kind: metric*
+
+> Chapter 11 will use the calibration plan to compute Brier and ECE.
+> — *the book, Ch 2 line 633*
+
+In plain words: A calibration score named in the LLM exercise: Chapter 11 will compute it, together with the Brier score, from the calibration data your plan collects. This chapter does not define it or spell out the name.
+
+Example: The calibration plan's log of stated confidence against ground truth is what Chapter 11 will score.
+
+
+**Maximum Calibration Error**  *(also: MCE)*
+*NOT ON THE EXAM: in the glossary to study (Bear, 2026-11-30) · in the chapter text: Ch 11 ×1 · kind: metric*
+
+> A companion metric — not an escape from bin-dependence, since it is computed over the same bins and is if anything more sensitive to how they are drawn — is the Maximum Calibration Error (MCE), which reports the worst-case gap across bins rather than the weighted average:
+> — *the book, Ch 11 line 162*
+
+In plain words: The largest bin gap between mean confidence and actual accuracy, instead of the average gap. It matters in safety-critical deployments, because a low ECE can hide one confidence range where the model is badly overconfident.
+
+Example: A system with low ECE but high MCE in one confidence bin may be dangerous even though the aggregate looks acceptable.
+
+Not to be confused with: ECE (average gap, not worst case)
+
+**Expected Calibration Error**  *(also: ECE)*
+*NOT ON THE EXAM: in the glossary to study (Bear, 2026-11-30) · in the chapter text: Ch 11 ×4 · kind: metric*
+
+> The Expected Calibration Error (ECE) is the most commonly reported calibration metric in deployed systems. It operates by binning predictions into equal-width intervals and measuring the weighted average gap between mean predicted confidence and mean actual accuracy in each bin:
+> — *the book, Ch 11 line 152; explained across several passages, no single defining sentence*
+
+In plain words: Sort predictions into equal-width confidence bins, then average, weighted by bin size, the gap between mean predicted confidence and actual accuracy in each bin. Zero is perfect calibration; the chapter's rules of thumb (about 0.02 to 0.05 good, above 0.10 systematic miscalibration) are unsourced heuristics, not facts.
+
+Example: "We observe ECE = 0.04 on the global test set" is the chapter's example of a correctly worded ECE claim.
+
+Not to be confused with: Maximum Calibration Error (worst bin instead of weighted average)
+
 ## Chapters 10, 11, 12 and 13: not on the exam beyond the core (265)
 
-Bear: Chapter 10 will not be on the exam, and in Chapter 11 the exam covers what uncertainty is and calibration, not how to visualize or show it; he will put up separate material on that. For Chapter 11 the split is by section: not on the exam are The verb taxonomy, Two readers one document, Saying you do not know in writing, Why solitary review does not work, Glimmer 11.1, What survives review and Where this leaves us. On the exam: the chapter opening and all of Metrics and measures of trust calibration (Brier score, ECE, subgroup calibration, temperature scaling, conformal prediction, what calibration cannot see), except the reliability diagram, which is a chart and is not on the exam (Bear, 2026-11-30). This split is a first reading and is easy to change. Chapter 13 (The Limits of AI) will not be on the exam (to be confirmed in class). Chapter 12 is simplified to one point: AI is not accountable, you are. Only the terms about that point stay on the exam (accountability, sign-off, signing your name, responsibility, validation); the tiers, the responsibility-gap detail, recourse and the rest are out. Terms shared with other chapters stay in Parts A and B.
+Bear: Chapter 10 will not be on the exam, and in Chapter 11 the exam covers what uncertainty is and calibration, not how to visualize or show it; he will put up separate material on that. For Chapter 11 the split is by section: not on the exam are The verb taxonomy, Two readers one document, Saying you do not know in writing, Why solitary review does not work, Glimmer 11.1, What survives review and Where this leaves us. On the exam: the chapter opening and all of Metrics and measures of trust calibration (Brier score, temperature scaling, conformal prediction, what calibration cannot see; ECE, MCE and subgroup calibration moved to the glossary, not on the exam, 2026-11-30), except the reliability diagram, which is a chart and is not on the exam (Bear, 2026-11-30). This split is a first reading and is easy to change. Chapter 13 (The Limits of AI) will not be on the exam (to be confirmed in class). Chapter 12 is simplified to one point: AI is not accountable, you are. Only the terms about that point stay on the exam (accountability, sign-off, signing your name, responsibility, validation); the tiers, the responsibility-gap detail, recourse and the rest are out. Terms shared with other chapters stay in Parts A and B.
 
 **accountability**
 *NOT ON THE EXAM: Chapter 10 visualization, Chapter 11 communicating uncertainty, Chapter 12 beyond the core point, or Chapter 13 (Bear) · in the chapter text: Ch 1 ×1, Ch 3 ×1, Ch 5 ×1, Ch 6 ×7, Ch 7 ×3, Ch 8 ×6, Ch 9 ×2, Ch 11 ×1, Ch 12 ×100, Ch 13 ×28 · kind: concept*

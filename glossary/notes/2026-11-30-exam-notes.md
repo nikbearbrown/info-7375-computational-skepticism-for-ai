@@ -27,6 +27,22 @@ Claude answered that the required half of Chapter 11 is what uncertainty is and 
 - `glossary/CASE-CHECKLIST.md`: the Chapter 11 note says the reliability diagram is not on the exam.
 - `fall-2026-exam/EXAM-GENERATOR-PROMPT.md`: the practice coach is told not to test the reliability diagram or ask students to read one.
 
+## Later the same day: four pairs moved to the glossary
+
+Bear pasted four rows from the cheat sheet's look-alike table and wrote: *"same for this in glossary ... not exam"*.
+
+| Pair | On this exam? |
+|---|---|
+| FWER versus FDR (family-wise error rate, false discovery rate) | No: glossary, to study |
+| ECE versus MCE (Expected and Maximum Calibration Error) | No: glossary, to study |
+| Aggregate versus subgroup calibration | No: glossary, to study |
+| MCAR / MAR / MNAR (the missingness types) | No: glossary, to study |
+
+- **Already in the course glossary** (`glossary/GLOSSARY.md`): ECE, MCE, Subgroup ECE, MCAR, MAR and MNAR. **Not in it:** FWER and FDR. That glossary is generated from the chapter decks, and no deck has those two terms; they are in the jargon glossary in the interview-bank repository.
+- **Changed:** the compact term list (ECE, Expected Calibration Error and Maximum Calibration Error moved out of the priority terms, which go from 115 to 112), the shortlist (the three entries moved to Part D), the case checklist (three checks marked), the practice prompt (do not test the four pairs), `fall-2026-exam/WHAT-IS-ON-THE-EXAM.md`, `HOW-TO-PREPARE.md` (the MAR / MNAR look-alike row removed) and the student cheat sheet (v0.3).
+- **Claude's reading, for Bear to confirm:** the call covers the named terms. The ideas next to them stay: that running many tests raises the chance of a false positive (multiple comparisons, p-hacking, the Bonferroni correction); that dropping rows with missing values can bias a result; and calibration parity across groups in Chapter 7, which the impossibility theorem needs.
+- **Also today:** a page listing what is on the exam, `fall-2026-exam/WHAT-IS-ON-THE-EXAM.md`; the student cheat sheet rewritten to the scope; and the multiple-answer question bank cut to the scope (questions on off-exam topics moved to a `not-on-exam` folder in interview-bank).
+
 ## Not changed
 
 - The student cheat sheet in the interview-bank repo still names the reliability diagram in its Chapter 2 line. It is draft v0.1 and stops at Chapter 7.
