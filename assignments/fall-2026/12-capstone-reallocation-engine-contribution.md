@@ -1,104 +1,158 @@
-<!-- Source: Canvas export info7375-21966-st-computational-skepticism-sec-08-fall-2026-bos-1-tr-export.imscc, assignment text as exported. Due date converted from the export's UTC. -->
+<!-- Source: Canvas export info7375-21966-st-computational-skepticism-sec-08-fall-2026-bos-1-tr-export.imscc. Rewritten 2026-12-10 at the instructor's direction: the final project can be any project, not only a Reallocation Engine contribution; repository access, process evidence and the no-API-key route were added. A Canvas copy-paste version was made from this text the same day. -->
 
 > **Canvas assignment · 250 points · NOT PUBLISHED in Canvas yet · exported due date Sun Aug 16, 2026, 11:59 PM ET** (a summer 2026 date; reset it if this assignment is used this term)
 
-# Capstone — A Working Professional Contribution to the Reallocation Engine (250 points)
+# Final Project — A Working Professional Build (250 points)
 
-**Companion project for *The Reallocation Engine* · final project** **Type:** a real, mergeable contribution to a live evidence-first system — built to the standard a working professional would ship, not a class exercise thrown away after grading. **Choose-your-focus:** you pick the contribution. It must clear the book's quality bar and solve a real gap the book names. **Deliverables:** the contribution (code + recipe/card) · a verified-data attestation · an honest run · a GitHub PR to the real repo · a **portfolio piece** you can show an employer · an **explainer video**.
+## Executive summary
 
-> *"Can the model verify this against reality, or only against itself? If only against itself, it's yours."* — Ch 16, The Build and the Honest Run
+**What this is.** The course's final project: one real piece of software or research work, built to the standard a working professional would ship, run honestly, and packaged so a hiring manager can open it. **It can be any project.** A contribution to the Reallocation Engine is one option, not a requirement.
+
+**What you hand in.** The project, in a working GitHub repository that Nik Bear Brown (GitHub user `nikbearbrown`) can open · the evidence of how you made it: your commit history, your `FRICTIONAL.md` log and your run logs · a verified-data attestation · an honest run · a pull request · a portfolio piece you can show an employer · an explainer video.
+
+**Validation is the point.** This course is about validating AI, so the question this project must answer is: *why do you believe its output?* A web app that works but shows no validation tops out at about 80%, roughly 200 of 250. The rest is earned by showing how you know it works, and where it does not. See [Why do you believe it?](#why-do-you-believe-it-validation-is-the-point)
+
+**How it is checked.** The instructor's auditing tool, [Frictional](https://github.com/nikbearbrown/frictional), runs on every final-project repository. It reads the project, its commit history and your `FRICTIONAL.md`, and it can install and run the project on a clean Linux machine. It reports evidence; it does not grade. People grade, against the table at the end.
+
+**What you do not need.** An API key. See [No API key needed](#no-api-key-needed).
+
+> *"Can the model verify this against reality, or only against itself? If only against itself, it's yours."* — *The Reallocation Engine*, Ch 16, The Build and the Honest Run
 >
-> This is the project that turns the course's skepticism into a résumé line. You are not writing about the engine. You are adding something to it that runs, that a maintainer could merge, and that a hiring manager could open.
+> This is the project that turns the course's skepticism into a résumé line. You are not writing about a system. You are building something that runs, that a maintainer could merge, and that a hiring manager could open.
 
 ------------------------------------------------------------------------
 
-## The engine (one paragraph, so the contribution lands in the right place)
+## No API key needed
 
-The Reallocation Engine is an evidence-first job-search system that fights **information asymmetry** for international students and early-career technical workers. Its floor is the **verified-data contract**: *"Run the script and read the audit before you prompt. Never invent a count, a rate, or a coverage number."* Its components are the SEC Form D funding detector, the 80-Days sponsorship scorer, ATS detection + liveness, BLS/O\*NET role quality, the visa-timeline gate, the Bayesian role scorer, the OPT framing generator, the ATS-safe résumé renderer, the recipe runtime, and the pipeline tracker with its **skip-rate** metric (a healthy run *skips ≥50%* — skipping is a successful outcome). Governance lives in `SNICKERDOODLE.md`, `DOMAIN.md`, `DATA_CONTRACT.md`, and `recipes/_shared.md`. Repo: `github.com/nikbearbrown/the-reallocation-engine/`.
+An API key only gives your code access to a language model, and every call made with it is billed to whoever owns the key. Northeastern does not pay for API keys. It does give you Claude through your Northeastern account, so you do not need a key for any part of this project:
+
+- **Use Claude Code with your Northeastern account.** The Claude desktop app's Code tab, or the `claude` command in a terminal, works in a folder on your computer. For scripted or batch work, call it headless: `claude -p "your prompt"`. At Northeastern, Claude Code comes with a Claude Premium seat, which you request. Step-by-step setup: [Claude Desktop with your Northeastern account: no API key needed](https://github.com/nikbearbrown/info-7375-computational-skepticism-for-ai/blob/main/prerequisites/claude-desktop/README.md).
+- **Or run an open-weights model on your own computer**, for example through Ollama, if your project needs a model inside its own code.
+
+The app, your files and the commands Claude runs are on your computer; Claude itself answers from Anthropic's servers, through Northeastern's plan and within its usage limits. Every `claude -p` call counts against your limit, so run five and read the answers before you run a thousand.
+
+If you already have an API key and choose to pay for it, you may use it; it does the same job. The key lives in an environment variable or an ignored `.env` file, never in the repository or its history. If `ANTHROPIC_API_KEY` is set on your computer, `claude -p` uses it instead of your Northeastern login; the setup page shows how to remove it.
+
+The audit's clean-machine run is not signed in to any model. Make sure your tests run without one (recorded or mocked model responses are fine), and say in your README which steps need a model.
 
 ------------------------------------------------------------------------
 
-## Step 1 — Choose your contribution (and clear the bar before you start)
+## What every submission must include: the repository and the evidence
 
-Pick **one** real contribution. The book names these gaps directly; any of them is fair game, and you may propose your own if it clears the same bar. Each entry says which chapters it satisfies.
+These are entry conditions. Without them, the project cannot be graded.
 
-**Data connectors (the most-named openings)**
+1. **A working repository Nik Bear Brown can open.** Public, or private with GitHub user `nikbearbrown` added as a collaborator (read access is enough). "Working" means a reader on a clean machine can follow your README to install the project and run its tests. We have to be able to run the code.
+2. **The evidence of your work.** Your real commit history, not one squashed upload at the end · `FRICTIONAL.md` with dated entries written as you worked (the course's [Frictional log rubric](../../prerequisites/frictional.md)) · `RUN_LOG.md` · the audit and test outputs your gates produce.
+3. **Nothing private.** No credentials, API keys, personal data or private conversation transcripts in the repository or its history.
 
-- **A new ATS provider connector** — Workday, iCIMS, SmartRecruiters, embedded-Greenhouse, or an Ashby variant (Ch 8 ships only Greenhouse/Lever/Ashby). Must be **zero-token**, write to the unified postings schema, and **separate EMPTY from ERROR**.
-- **An entity-resolution / employer-name-matching module** (Ch 5, 7) — normalize punctuation, case, and legal suffixes to join DOL ↔ USCIS ↔ SEC names. Must emit **before/after join-coverage counts** and a sample of rescued rows, and must never enable fuzzy matching without a human sign-off. This one directly flips artifact-"Unknown" sponsorship tiers into real ones.
-- **An H-1B lottery-calendar / USCIS processing-time connector** feeding the visa-timeline gate's `expected_time_to_start` (Ch 10).
-- **A local/metro wage-adjustment layer** over BLS OEWS national numbers (Ch 9 flags this gap explicitly).
+Run the same audit yourself before you submit, and fix what its **Next steps** list, most urgent first. It needs Python 3.10+ and Git, and nothing to install:
 
-**Scorers & validation harnesses**
+```bash
+git clone https://github.com/nikbearbrown/frictional
+cd frictional
+./frictional audit /path/to/your-project --out ~/frictional-report-1
+```
 
-- **A gate-behavior unit-test harness** (Ch 11, 16) — prove liveness and timeline **zero** the composite, catching the *gate-as-vote* bug that is the capstone's named build failure. High value, tight scope.
-- **An automated ATS paste-test / parse harness** (Ch 13) — programmatic PDF text extraction with per-field PASS/FAIL for name, titles, dates, headings; optional multi-parser comparison.
-- **A calibration-curve harness** for the sponsorship scorer (Ch 5) — "has anyone checked this scorer's calibration curve?"
-- **A provenance inspector** (Ch 14) certifying each recipe run finding-grade vs. judgment-grade, or a **recipe↔card drift checker** (Ch 4).
-- **A "one-question test" / verb-taxonomy output linter** (Ch 3, 5) — flag unsourced sentences and over-warranted verbs in engine outputs.
+Then open `report.md` in the report folder. Add `--run` to have it install and test your project in a container (needs Docker or Podman).
 
-**Modes, ledgers, dashboards**
+------------------------------------------------------------------------
 
-- **A fourth verify pipeline** or a **draft recipe promoted to runnable** (`apply`, `followup`, `interview-prep`, … are scaffolds awaiting real scripts).
-- **An override ledger + weights-profile switcher** (Ch 11) — domestic vs. international binding-constraint profiles; overrides logged with the private fact that justified them.
-- **A skip-rate / allocation dashboard** (Ch 15) read against the ≥50% target with sample-size caveats, or a **ghost-job prevalence dataset + visualization** (Ch 8) — both must respect the `data/ats/` privacy rule.
+## Why do you believe it? Validation is the point
 
-**The bar every contribution must clear (from Ch 16 + Appendix 98) — read this before you commit to one:**
+Every grader and every audit agent asks one question of your project: **why do you believe its output?** A web app that works but shows no validation tops out at about 80%, roughly 200 of 250 points.
 
-1.  **Every number traces to a record** (or is explicitly labeled *model-judgment* / *your-input*).
-2.  It ships as a **two-customer pair**: an AI recipe with the nine required sections **and** a human `.card.md` with **≥4 named failure modes** including drift and contract-violation.
+Answer the question at the top of your README, in four parts. A README that explains your thinking is what makes the project easy for the audit agents, and for people, to check:
+
+1. **What it is**, in one or two sentences.
+2. **How to run it**: the exact commands, from a fresh clone, to install it, run it and run its tests.
+3. **How you validated it**: the tests, the cases with known right answers, the comparison against an existing tool or a human check, and the results, with the commands that reproduce them.
+4. **Why you made the decisions you made**: the choices, the alternatives you rejected, and your reasoning. `FRICTIONAL.md` holds the dated record; the README gives the summary.
+
+**Ask yourself: "If I wanted to validate this, how would I do it?" Then do it.** For example, take a tool that reviews AI-generated code, says whether it is right or wrong, and labels the security bugs it finds by OWASP category and CWE number. Its validation could look like this:
+
+- **Known answers.** Run it on code with documented vulnerabilities and known CWE labels, such as the NIST Juliet test suites or the OWASP Benchmark, and on clean code that has none.
+- **Count both kinds of error.** Per CWE: how many of the real bugs it caught (recall), and how many of its flags were real (precision). A checker that flags everything catches every bug and is useless.
+- **Compare against a baseline.** Run an existing static analyzer (for example Semgrep, Bandit or CodeQL) on the same files. Where do they disagree, and which one was right?
+- **Check the labels, not just the flags.** Is the OWASP category and CWE number it names the right one for each finding?
+- **Say what it cannot know.** A clean report is not proof of safe code. Name the bug classes your test set never covered.
+
+Every number in that section comes from your own runs, never from a dataset's or a tool's own claims.
+
+**Questions.** You can ask the instructor questions during the week before the deadline: about scope, your validation plan, or anything else. Ask early.
+
+------------------------------------------------------------------------
+
+## Step 1 — Choose your project (and clear the bar before you start)
+
+Your final project is the one you pitched in the [Final Project Pitch Film](05-final-project-pitch-film.md). You may change it; log the change and the reason in `FRICTIONAL.md`. Any domain and any stack are fine. Name them.
+
+Two shapes work:
+
+- **Your own project:** a tool, pipeline, test harness, agent workflow, dataset or analysis in your own repository. For example: a Claude Code workflow for a specific profession, with tests and an evaluation log · a document-question-answering tool with a source-grounded test set and an honest failure analysis · a prompt-contract library with a test harness for one domain, built on synthetic data · a small tool plus a write-up of where Claude's output was wrong and how you caught it.
+- **A contribution to an existing project:** a real, mergeable change to someone else's open repository, including the Reallocation Engine (below).
+
+**If you contribute to the Reallocation Engine.** The engine ([`github.com/nikbearbrown/the-reallocation-engine`](https://github.com/nikbearbrown/the-reallocation-engine/)) is an evidence-first job-search system for international students and early-career technical workers. Its floor is the verified-data contract: *"Run the script and read the audit before you prompt. Never invent a count, a rate, or a coverage number."* Governance lives in `SNICKERDOODLE.md`, `DOMAIN.md`, `DATA_CONTRACT.md` and `recipes/_shared.md`. Gaps the book names, with their chapters:
+
+- **Connectors:** a new ATS provider (Workday, iCIMS, SmartRecruiters, embedded Greenhouse, an Ashby variant; Ch 8), zero-token, writing to the unified postings schema, separating EMPTY from ERROR · employer-name entity resolution joining DOL ↔ USCIS ↔ SEC names (Ch 5, 7), with before/after join-coverage counts, a sample of rescued rows, and no fuzzy matching without human sign-off · an H-1B lottery-calendar / USCIS processing-time connector for the visa-timeline gate (Ch 10) · a metro wage-adjustment layer over BLS OEWS national numbers (Ch 9).
+- **Scorers and harnesses:** a gate-behavior test harness proving liveness and timeline zero the composite (Ch 11, 16) · an ATS paste-test / parse harness with per-field PASS/FAIL (Ch 13) · a calibration-curve harness for the sponsorship scorer (Ch 5) · a provenance inspector or recipe↔card drift checker (Ch 14, 4) · a one-question-test / verb-taxonomy output linter (Ch 3, 5).
+- **Modes, ledgers, dashboards:** a draft recipe promoted to runnable (`apply`, `followup`, `interview-prep`) · an override ledger + weights-profile switcher (Ch 11) · a skip-rate dashboard read against the ≥50% target, or a ghost-job prevalence dataset (Ch 15, 8), both respecting the `data/ats/` privacy rule.
+
+**The bar every project must clear — read this before you commit to one:**
+
+1.  **Every number traces to a record**: a file, a script output, a dataset row, a test result. Otherwise it is explicitly labeled *model-judgment* or *your-input*.
+2.  It ships as a **two-customer pair**: an AI-facing instructions file (a recipe, `SKILL.md`, `AGENTS.md` or `CLAUDE.md`) with the nine required sections, **and** a human-facing card (`.card.md` or a README section) with **≥4 named failure modes**, including drift and contract-violation.
 3.  It declares its **phase gates, each with a failure path** — *"if a gate has no failure path, it is not a gate, it is decoration."*
-4.  It writes an **audit** and a **`RUN_LOG.md`** entry.
+4.  It writes an **audit** and a **`RUN_LOG.md`** entry every run.
 5.  It prefers **"not implemented yet"** to fabrication.
-6.  It keeps **`data/ats/` and all private data uncommitted**, and **never self-certifies honesty** — a human signs the attestation.
-7.  A contribution that produces **finding-shaped output with no script behind it** is, by the book's own definition, the failure the engine exists to prevent — and is graded as such.
+6.  It keeps **all private data uncommitted**, and **never self-certifies honesty**: a human signs the attestation.
+7.  **No finding-shaped output without a script behind it.** Output that looks like a finding but has no code or record behind it is the failure this course exists to prevent, and is graded as such.
 
-If your chosen contribution can't meet all seven, pick a smaller one that can. A tight, correct gate-behavior harness is worth more than an ambitious connector that fabricates coverage.
+If your project can't meet all seven, pick a smaller one that can. A tight, correct test harness is worth more than an ambitious tool that fabricates coverage.
 
 ------------------------------------------------------------------------
 
-## Step 2 — Build the contribution (code + the two-customer pair) (90 pts)
+## Step 2 — Build it (code + the two-customer pair) (90 pts)
 
-Build it into the real repo's structure (`scripts/` lowercase, `recipes/`, `data/`, `reports/`, `output/` for generated artifacts). The contribution is judged as a working professional's, on three axes:
+Give the repository a clear structure: code under `scripts/` or `src/`, the instructions file and card under `recipes/` or `docs/`, data under `data/` (private data gitignored), reports under `reports/`, generated artifacts under `output/`. It is judged as a working professional's work, on two axes:
 
-- **It works (60).** The code runs, does what it claims, and clears its own **testable handoff conditions** — *"The scan returns real postings with provenance,"* never *"it looks done."* If it's a connector, it pulls real feeds and separates EMPTY from ERROR. If it's a harness, it actually fails on the bug it targets and passes when fixed. If it's an entity-resolver, it reports real before/after coverage on real data.
-- **The two-customer pair (30).** An **AI recipe** (complete, explicit, imperative, read-first order, verbatim commands, stop conditions, log template — the **nine required sections**: executive summary, required reads, phase gates, primary stored tools *or* "no stored script exists," workflow, output contract, verification checks, logging rules, stop conditions) **and** a human **`.card.md`** (purpose, what it can/can't verify, dependencies, annotated commands, what it produces, **≥4 failure modes** including **drift** and **contract-violation**). Update both in the same commit.
+- **It works (60).** The code runs, does what it claims, and clears its own **testable handoff conditions**: *"the scan returns real records with provenance,"* never *"it looks done."* A connector pulls real data and separates EMPTY from ERROR. A harness fails on the bug it targets and passes when that bug is fixed. A matcher or resolver reports real before/after coverage on real data. A model-backed step shows what the model was given and what came back.
+- **The two-customer pair (30).** The **AI instructions file**: complete, explicit, imperative, read-first order, verbatim commands, stop conditions, log template, with the **nine required sections** (executive summary, required reads, phase gates, primary stored tools *or* "no stored script exists," workflow, output contract, verification checks, logging rules, stop conditions). The **human card**: purpose, what it can and can't verify, dependencies, annotated commands, what it produces, and **≥4 failure modes**, including **drift** and **contract-violation**. Update both in the same commit.
 
 ------------------------------------------------------------------------
 
 ## Step 3 — The verified-data attestation (35 pts)
 
-Prove the contract holds for your contribution:
+Prove the contract holds for your project:
 
-- **The verified-vs-inferred boundary table** — the book's "Give to AI / Keep for yourself" split, applied to your component: every field/number your contribution emits, labeled *record* / *script-output* / *local-evidence* / *external-source* / *model-inference* / *your-input* / *missing*.
-- **Every number traces.** For each figure your component reports (a coverage count, a rate, a score, a PASS/FAIL), name the script and the record it came from. If a number is a model judgment, it is labeled as one, not printed as a fact.
-- **The ethics gate, passing (Ch 16):** (a) **Privacy** — no `data/ats/` or private file staged for commit; `npm run doctor` clean. (b) **Honesty** — nothing your component generates misrepresents status or invents a metric. *If either fails, the run does not happen.* Show the gate passing.
+- **The verified-vs-inferred boundary table** — the "Give to AI / Keep for yourself" split, applied to your project: every field and number it emits, labeled *record* / *script-output* / *local-evidence* / *external-source* / *model-inference* / *your-input* / *missing*.
+- **Every number traces.** For each figure your project reports (a coverage count, a rate, a score, a PASS/FAIL), name the script and the record it came from. A model judgment is labeled as one, not printed as a fact.
+- **The ethics gate, passing:** (a) **Privacy**: no private file, credential or personal data staged for commit, and your privacy check clean. In the Reallocation Engine that is `npm run doctor`; in your own repository it is a check you write or adopt (for example a secret scan plus `git status` against your `.gitignore`). Show its output. (b) **Honesty**: nothing your project generates misrepresents status or invents a metric. *If either fails, the run does not happen.* Show the gate passing.
 
 ------------------------------------------------------------------------
 
 ## Step 4 — The honest run (35 pts)
 
-Run your contribution for real and report it the way Ch 16 requires:
+Run your project for real and report it:
 
-- **Plausibility audit before you trust the output** — sanity-check a batch. Does a ~0 sponsorship collapse the composite? Does a role past the OPT window get gated, not merely down-weighted? Catch the failure that *"ran, looked reasonable, and was wrong in exactly the way fluency hides."*
+- **A plausibility audit before you trust the output.** Sanity-check a batch with the checks your domain needs. Does a zero in a hard constraint collapse the result, or only lower it? Does an out-of-range input get rejected, or quietly scored? (In the Reallocation Engine: does a ~0 sponsorship collapse the composite; does a role past the OPT window get gated, not merely down-weighted?) Catch the failure that *"ran, looked reasonable, and was wrong in exactly the way fluency hides."*
 - **Real terminal output, pasted, not described** — the actual commands and their actual output.
-- **A deliberate break attempt** — try to make your own contribution produce a wrong answer (a fuzzy-match false join, a ghost posting scored live, a gate that behaves like a vote). Report what you found. *The break attempt is worth more than a clean run.*
-- **The metric readout, if your component touches decisions** — e.g. the **skip rate** in its working range, coverage before/after, parse PASS-rate, calibration error.
-- **A "what the machine could not know" account** — the honest close: the judgment your contribution cannot make, the record it cannot see, the human call it hands back.
+- **A deliberate break attempt.** Try to make your own project produce a wrong answer: a false match, a stale record scored as current, a gate that behaves like a vote, a model answer accepted without its source. Report what you found. *The break attempt is worth more than a clean run.*
+- **The metric readout, if your project touches decisions**: coverage before/after, PASS rate, error rate, calibration error, skip rate.
+- **A "what the machine could not know" account**: the judgment your project cannot make, the record it cannot see, the human call it hands back.
 
 ------------------------------------------------------------------------
 
-## Step 5 — The GitHub PR (25 pts)
+## Step 5 — The repository and the PR (25 pts)
 
 Ship it where a maintainer would review it:
 
-- **Fork** the repo; branch `contrib/<name>-<component>`.
-- Contribution code under `scripts/` + `recipes/`; docs/audit under the right folder; nothing generated committed as source of truth.
-- **Run `npm run verify` and `npm run doctor` before you push.** A PR that fails conformance or leaks private data **is not gradeable** — the same bar the engine holds every run to.
-- **No PII, no `data/ats/` contents.**
-- PR description names: the gap it closes, the chapters it satisfies, the verified-vs-inferred boundary, and the one limitation it cannot verify.
+- The repository meets the [entry conditions](#what-every-submission-must-include-the-repository-and-the-evidence): `nikbearbrown` can open it, and the evidence is in it.
+- Work on a branch named `contrib/<first-name-last-initial>-<component>` and open a pull request: into your own repository's main branch, or, for a contribution to someone else's project, from your fork into theirs. If the upstream repository doesn't accept outside pull requests, open it against your fork with the full diff and a maintainer-ready description; the discipline, not the merge, is what's graded.
+- **Run your project's own checks (tests, lint, verify; in the Reallocation Engine, `npm run verify` and `npm run doctor`) before you push.** A PR that fails its own checks or leaks private data **is not gradeable**.
+- No PII, no private data, nothing generated committed as the source of truth.
+- The PR description names: the gap it closes, the course chapters it draws on, the verified-vs-inferred boundary, and the one limitation it cannot verify.
 
-Submit the PR link. (If the upstream repo doesn't accept external PRs, submit the PR against your own fork with the full diff and a maintainer-ready description — the discipline, not the merge, is what's graded.)
+Submit in Canvas: the repository URL, the PR link, the final commit hash, the portfolio link, and the video. As with every assignment, add `fall-2026/first-name-last-initial/final-project/README.md` to the course repository with the same links and hash.
 
 ------------------------------------------------------------------------
 
@@ -106,12 +160,12 @@ Submit the PR link. (If the upstream repo doesn't accept external PRs, submit th
 
 The artifact you show an employer. A professional case study (2–4 pages or a clean single-page site), written for a technical hiring manager, not for the grader:
 
-- **The problem** — the specific information asymmetry your contribution attacks, for a specific person.
-- **What you built** — the component, in plain professional language, with the architecture in a diagram or a few sentences.
-- **The measurable improvement** — the number that makes it real: join-coverage before/after, artifact- Unknowns rescued, skip-rate moved into range, parse PASS-rate, calibration error reduced, a bug the harness now catches. One honest metric beats three vague claims.
-- **Verified vs. inferred** — the boundary, stated plainly, because *that* is the professional signal: you know what your system does and does not know.
-- **The failure modes and the one limitation it cannot verify** — naming what it can't do is the strongest thing on the page.
-- **A demo** — a short screen capture, a linked PR, or a runnable snippet. Something a reader can open.
+- **The problem**: the specific information gap, cost or risk your project attacks, for a specific person.
+- **What you built**: the project in plain professional language, with the architecture in a diagram or a few sentences.
+- **The measurable improvement**: the number that makes it real, such as coverage before/after, cases rescued, a PASS rate, error or calibration reduced, a bug the harness now catches. One honest metric beats three vague claims.
+- **Verified vs. inferred**: the boundary, stated plainly, because *that* is the professional signal: you know what your system does and does not know.
+- **The failure modes and the one limitation it cannot verify.** Naming what it can't do is the strongest thing on the page.
+- **A demo**: a short screen capture, the linked PR, or a runnable snippet. Something a reader can open.
 
 Portfolio-grade writing: calibrated verbs, no fabricated metrics, no `[ASK ME]` placeholders left in. This is the piece that outlives the course.
 
@@ -119,13 +173,13 @@ Portfolio-grade writing: calibrated verbs, no fabricated metrics, no `[ASK ME]` 
 
 ## Step 7 — The explainer video (20 pts)
 
-3–6 minutes. Its graded core is **at least one unscripted, uncut segment showing a live terminal run** — the real command, the real output appearing in real time, no cut inside the take. Arc:
+3–6 minutes. Its graded core is **at least one unscripted, uncut segment showing a live terminal run**: the real command, the real output appearing in real time, no cut inside the take. Arc:
 
-- The domain and the asymmetry (~45s).
-- **The uncut live run** — your contribution executing (or `npm run verify && doctor`), on a **fictional scenario and public example data — never real PII on screen**. If it errors on camera, **leave it in and narrate the fix**; that is the most honest footage you can submit.
+- The domain and the problem (~45s).
+- **The uncut live run**: your project executing, or its test and verify commands, on a **fictional scenario and public or synthetic data — never real PII on screen**. If it errors on camera, **leave it in and narrate the fix**; that is the most honest footage you can submit.
 - **One thing you learned** from running or failing to run it, and **one honest limitation** it cannot verify.
 
-You may build the video with the brutalist explainer pipeline (the same one used for the 25-point progress report), but the uncut run must be real screen capture, not a slide of pasted output.
+You may build the video with the Brutalist explainer pipeline (the same one used for the 25-point progress report), but the uncut run must be real screen capture, not a slide of pasted output.
 
 ------------------------------------------------------------------------
 
@@ -133,19 +187,23 @@ You may build the video with the brutalist explainer pipeline (the same one used
 
 | Component | Pts | What earns full marks |
 |----|----|----|
-| Contribution works | 60 | Runs, does what it claims, clears its testable handoff conditions; connectors separate EMPTY from ERROR; harnesses fail on the target bug and pass when fixed. |
-| Two-customer pair | 30 | AI recipe with all nine sections + human card with ≥4 failure modes incl. drift and contract-violation; both updated together. |
+| Project works | 60 | Runs, does what it claims, clears its testable handoff conditions; connectors separate EMPTY from ERROR; harnesses fail on the target bug and pass when fixed. |
+| Two-customer pair | 30 | AI instructions file with all nine sections + human card with ≥4 failure modes incl. drift and contract-violation; both updated together. |
 | Verified-data attestation | 35 | Every emitted number traces to a record or is labeled a judgment; the verified/inferred boundary table is complete; the privacy + honesty ethics gate is shown passing. |
 | The honest run | 35 | Real pasted output, a real plausibility audit, a real break attempt, the relevant metric readout, and a genuine "what the machine could not know" account. |
-| GitHub PR | 25 | Forks and branches correctly; `verify` + `doctor` clean; no PII; a maintainer-ready description naming the gap and the limitation. |
+| Repository + PR | 25 | `nikbearbrown` can open the repository; the evidence is in it (real commit history, `FRICTIONAL.md`, `RUN_LOG.md`); correct branch and PR; the project's own checks clean; no PII; a maintainer-ready description naming the gap and the limitation. |
 | Portfolio piece | 35 | Employer-ready: the problem, the build, **one honest measurable improvement**, the verified/inferred line, the failure modes, and an openable demo. |
 | Explainer video | 20 | 3–6 min with a real uncut live-terminal-run segment; one lesson, one honest limitation; no real PII on screen. |
 | Honesty overlay | 10 | Nothing self-certified; verbs calibrated throughout; a fabricated metric or a finding with no script behind it forfeits this and caps the run/attestation components. |
 
-**The zero condition (non-negotiable, from the verified-data contract):** any number your contribution prints that did not come from a record and is not labeled as a judgment — an invented coverage rate, a fabricated liveness call, a made-up calibration figure — is not a deduction. It is the exact failure the engine exists to prevent, and it caps the affected components at zero. *"Prefer 'not implemented yet' over pretending the system can do more than it can verify."*
+**The validation ceiling:** a working app with no validation tops out at about 200 of 250 (80%). The points above it are for showing why the output can be believed.
+
+**Entry conditions:** no repository access for `nikbearbrown`, or no process evidence (commit history and `FRICTIONAL.md`), means the project cannot be graded.
+
+**The zero condition (non-negotiable, from the verified-data contract):** any number your project prints that did not come from a record and is not labeled as a judgment — an invented coverage rate, a fabricated status, a made-up calibration figure — is not a deduction. It is the exact failure this course exists to prevent, and it caps the affected components at zero. *"Prefer 'not implemented yet' over pretending the system can do more than it can verify."*
 
 ------------------------------------------------------------------------
 
 ## How this connects to the rest of the course
 
-The two 100-point Computational-Skepticism assignments teach the instruments — auditing a system you didn't build, and breaking one you did. This capstone is where those instruments earn money: a real contribution to a live system, attested to the verified-data contract, run honestly, and packaged as something a professional would ship and a hiring manager would open. The **25-point progress report** (the brutalist-explainer milestone) sits between kickoff and this final submission — it is your `/v0` gate, your phase-gate plan, and your first honest run, on the record, before the full build is due.
+The two 100-point Computational-Skepticism assignments teach the instruments: auditing a system you didn't build, and breaking one you did. This final project is where those instruments earn money: a real project, attested to the verified-data contract, run honestly, and packaged as something a professional would ship and a hiring manager would open. The **25-point progress report** (the Brutalist explainer milestone) sits between kickoff and this final submission. It is your `/v0` gate, your phase-gate plan, and your first honest run, on the record, before the full build is due.

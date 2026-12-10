@@ -17,7 +17,7 @@ The matching working folders for the instructor's own example work are in [`fall
 | 09 | [The Reallocation Engine, Audited: build a useful tool that doubts itself](09-reallocation-engine-audited.md) | 100 | Mon Jul 27, 11:59 PM (summer date) | Not published |
 | 10 | [The Agentic Casebook: Red-team one system](10-agentic-casebook-red-team.md) | 100 | Tue Aug 4, 11:59 PM (summer date) | Not published |
 | 11 | [Build It, Then Break It: A Skeptic's Portfolio](11-build-it-then-break-it.md) | 100 | Sat Aug 8, 11:59 PM (summer date) | Not published |
-| 12 | [Capstone: A working professional contribution to the Reallocation Engine](12-capstone-reallocation-engine-contribution.md) | 250 | Sun Aug 16, 11:59 PM (summer date) | Not published |
+| 12 | [Final Project: A working professional build (any project)](12-capstone-reallocation-engine-contribution.md) | 250 | Sun Aug 16, 11:59 PM (summer date) | Not published |
 
 ## Notes
 
