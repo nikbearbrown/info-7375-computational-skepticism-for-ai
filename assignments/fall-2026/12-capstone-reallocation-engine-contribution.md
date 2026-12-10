@@ -16,7 +16,7 @@
 
 **How it is checked.** The instructor's auditing tool, [Frictional](https://github.com/nikbearbrown/frictional), runs on every final-project repository. It reads the project, its commit history and your `FRICTIONAL.md`, and it can install and run the project on a clean Linux machine. It reports evidence; it does not grade. People grade, against the table at the end.
 
-**What you do not need.** An API key. See [No API key needed](#no-api-key-needed).
+**What you do not need.** An API key, and none may appear in your project. See [No API key needed](#no-api-key-needed).
 
 > *"Can the model verify this against reality, or only against itself? If only against itself, it's yours."* — *The Reallocation Engine*, Ch 16, The Build and the Honest Run
 >
@@ -33,9 +33,9 @@ An API key only gives your code access to a language model, and every call made 
 
 The app, your files and the commands Claude runs are on your computer; Claude itself answers from Anthropic's servers, through Northeastern's plan and within its usage limits. Every `claude -p` call counts against your limit, so run five and read the answers before you run a thousand.
 
-If you already have an API key and choose to pay for it, you may use it; it does the same job. The key lives in an environment variable or an ignored `.env` file, never in the repository or its history. If `ANTHROPIC_API_KEY` is set on your computer, `claude -p` uses it instead of your Northeastern login; the setup page shows how to remove it.
+**No API key anywhere.** Do not put an API key in your code, a notebook, a config or `.env` file, your repository or GitHub, and write your code so it never reads `ANTHROPIC_API_KEY`. Model calls go through `claude -p`. If `ANTHROPIC_API_KEY` is set on your computer, `claude -p` uses it instead of your Northeastern login; the setup page shows how to remove it.
 
-The audit's clean-machine run is not signed in to any model. Make sure your tests run without one (recorded or mocked model responses are fine), and say in your README which steps need a model.
+Your project is run two ways. The instructor runs it on their own computer, signed in to Claude the same way, with no API key: code that needs a key will not run there. The Frictional audit's clean-machine run is not signed in to any model, so make sure your tests run without one (recorded or mocked model responses are fine), and say in your README which steps need a model and an internet connection.
 
 ------------------------------------------------------------------------
 
