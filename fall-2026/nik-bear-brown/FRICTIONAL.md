@@ -1394,6 +1394,16 @@ Where to check each claim in this log. Commits are listed in the push table belo
 - **What I understand now / still do not understand:** Not yet stated by me.
 - **Evidence and next step:** `assignments/fall-2026/12-capstone-reallocation-engine-contribution.md`, `assignments/fall-2026/README.md`. Pushed, with the log row below. Next: I paste the Canvas version and set its due date there.
 
+### 2026-12-10 — No API key in student work, and Claude needs an internet connection
+
+- **Date and what I was working on:** 2026-12-10. The Claude Desktop setup page (the entry above).
+- **I tried / expected:** I said *"Yeah, so they should not include any API key because, again, you should not be putting API keys on the GitHub. And the entire point is that they don't need an API key. Yes, the model does not run on their laptop. So they need an internet connection. If you think the obvious, that they need an internet connection, is added, add that. Yes, they need an internet connection to run. The entire point is they do not need an API key to run, nor do I need an API key to validate because I'll run it locally as well."*
+- **What happened:** The Claude Desktop page now says, in its summary and in Step 6, that no API key goes in code, a repository or GitHub, and that work is checked by running it locally on the instructor's computer, signed in to Claude, so code that needs a key will not run there. It also says Claude needs an internet connection and does not work offline: a "What you need" list and a troubleshooting row. The same change is in the other two course repositories.
+- **What I did:** Made the calls.
+- **What Claude or another person contributed:** Claude Code (Opus 5.5) made the changes and wrote this entry.
+- **What I understand now / still do not understand:** Not yet stated by me.
+- **Evidence and next step:** `prerequisites/claude-desktop/README.md`. Next: read it.
+
 ## GitHub pushes
 
 One line per push to GitHub: the date and the commit note. The commit ID for each push is in `git log`; a commit can't contain its own ID.
@@ -1477,3 +1487,4 @@ One line per push to GitHub: the date and the commit note. The commit ID for eac
 | 2026-11-30 | docs(exam): practice prompt no longer lists expected calibration error as in scope (it contradicted the same day's call) |
 | 2026-12-10 | docs(prerequisites): Claude Desktop with the Northeastern account, no API key needed |
 | 2026-12-10 | docs(assignments): the final project can be any project; repository access, process evidence, validation, no API key |
+| 2026-12-10 | docs(prerequisites): Claude needs an internet connection; no API key in code, repositories or GitHub |
