@@ -10,7 +10,9 @@
 
 **What you hand in.** The project, in a working GitHub repository that Nik Bear Brown (GitHub user `nikbearbrown`) can open · the evidence of how you made it: your commit history, your `FRICTIONAL.md` log and your run logs · a verified-data attestation · an honest run · a pull request · a portfolio piece you can show an employer · an explainer video.
 
-**Validation is the point.** This course is about validating AI, so the question this project must answer is: *why do you believe its output?* A web app that works but shows no validation tops out at about 80%, roughly 200 of 250. The rest is earned by showing how you know it works, and where it does not. See [Why do you believe it?](#why-do-you-believe-it-validation-is-the-point)
+**How it is graded.** Doing the project, meeting every requirement below, earns up to 200 points (80%). The other 50 points (20%) are entirely relative: your work compared with everyone else's in the class.
+
+**Validation is the point.** This course is about validating AI, so the question this project must answer is: *why do you believe its output?* A web app that works but shows no validation gets close to 200 at best. The rest is earned by showing how you know it works, and where it does not. See [Why do you believe it?](#why-do-you-believe-it-validation-is-the-point)
 
 **How it is checked.** The instructor's auditing tool, [Frictional](https://github.com/nikbearbrown/frictional), runs on every final-project repository. It reads the project, its commit history and your `FRICTIONAL.md`, and it can install and run the project on a clean Linux machine. It reports evidence; it does not grade. People grade, against the table at the end.
 
@@ -59,7 +61,7 @@ Then open `report.md` in the report folder. Add `--run` to have it install and t
 
 ## Why do you believe it? Validation is the point
 
-Every grader and every audit agent asks one question of your project: **why do you believe its output?** A web app that works but shows no validation tops out at about 80%, roughly 200 of 250 points.
+Every grader and every audit agent asks one question of your project: **why do you believe its output?** A web app that works but shows no validation gets close to 200 of 250 points (80%) at best.
 
 Answer the question at the top of your README, in four parts. A README that explains your thinking is what makes the project easy for the audit agents, and for people, to check:
 
@@ -111,16 +113,16 @@ If your project can't meet all seven, pick a smaller one that can. A tight, corr
 
 ------------------------------------------------------------------------
 
-## Step 2 — Build it (code + the two-customer pair) (90 pts)
+## Step 2 — Build it (code + the two-customer pair) (72 pts)
 
 Give the repository a clear structure: code under `scripts/` or `src/`, the instructions file and card under `recipes/` or `docs/`, data under `data/` (private data gitignored), reports under `reports/`, generated artifacts under `output/`. It is judged as a working professional's work, on two axes:
 
-- **It works (60).** The code runs, does what it claims, and clears its own **testable handoff conditions**: *"the scan returns real records with provenance,"* never *"it looks done."* A connector pulls real data and separates EMPTY from ERROR. A harness fails on the bug it targets and passes when that bug is fixed. A matcher or resolver reports real before/after coverage on real data. A model-backed step shows what the model was given and what came back.
-- **The two-customer pair (30).** The **AI instructions file**: complete, explicit, imperative, read-first order, verbatim commands, stop conditions, log template, with the **nine required sections** (executive summary, required reads, phase gates, primary stored tools *or* "no stored script exists," workflow, output contract, verification checks, logging rules, stop conditions). The **human card**: purpose, what it can and can't verify, dependencies, annotated commands, what it produces, and **≥4 failure modes**, including **drift** and **contract-violation**. Update both in the same commit.
+- **It works (48).** The code runs, does what it claims, and clears its own **testable handoff conditions**: *"the scan returns real records with provenance,"* never *"it looks done."* A connector pulls real data and separates EMPTY from ERROR. A harness fails on the bug it targets and passes when that bug is fixed. A matcher or resolver reports real before/after coverage on real data. A model-backed step shows what the model was given and what came back.
+- **The two-customer pair (24).** The **AI instructions file**: complete, explicit, imperative, read-first order, verbatim commands, stop conditions, log template, with the **nine required sections** (executive summary, required reads, phase gates, primary stored tools *or* "no stored script exists," workflow, output contract, verification checks, logging rules, stop conditions). The **human card**: purpose, what it can and can't verify, dependencies, annotated commands, what it produces, and **≥4 failure modes**, including **drift** and **contract-violation**. Update both in the same commit.
 
 ------------------------------------------------------------------------
 
-## Step 3 — The verified-data attestation (35 pts)
+## Step 3 — The verified-data attestation (28 pts)
 
 Prove the contract holds for your project:
 
@@ -130,7 +132,7 @@ Prove the contract holds for your project:
 
 ------------------------------------------------------------------------
 
-## Step 4 — The honest run (35 pts)
+## Step 4 — The honest run (28 pts)
 
 Run your project for real and report it:
 
@@ -142,7 +144,7 @@ Run your project for real and report it:
 
 ------------------------------------------------------------------------
 
-## Step 5 — The repository and the PR (25 pts)
+## Step 5 — The repository and the PR (20 pts)
 
 Ship it where a maintainer would review it:
 
@@ -156,7 +158,7 @@ Submit in Canvas: the repository URL, the PR link, the final commit hash, the po
 
 ------------------------------------------------------------------------
 
-## Step 6 — The portfolio piece (35 pts)
+## Step 6 — The portfolio piece (28 pts)
 
 The artifact you show an employer. A professional case study (2–4 pages or a clean single-page site), written for a technical hiring manager, not for the grader:
 
@@ -171,7 +173,7 @@ Portfolio-grade writing: calibrated verbs, no fabricated metrics, no `[ASK ME]` 
 
 ------------------------------------------------------------------------
 
-## Step 7 — The explainer video (20 pts)
+## Step 7 — The explainer video (16 pts)
 
 3–6 minutes. Its graded core is **at least one unscripted, uncut segment showing a live terminal run**: the real command, the real output appearing in real time, no cut inside the take. Arc:
 
@@ -183,20 +185,25 @@ You may build the video with the Brutalist explainer pipeline (the same one used
 
 ------------------------------------------------------------------------
 
-## Grading (250 points)
+## Grading (250 points: 200 for the project, 50 relative)
 
 | Component | Pts | What earns full marks |
 |----|----|----|
-| Project works | 60 | Runs, does what it claims, clears its testable handoff conditions; connectors separate EMPTY from ERROR; harnesses fail on the target bug and pass when fixed. |
-| Two-customer pair | 30 | AI instructions file with all nine sections + human card with ≥4 failure modes incl. drift and contract-violation; both updated together. |
-| Verified-data attestation | 35 | Every emitted number traces to a record or is labeled a judgment; the verified/inferred boundary table is complete; the privacy + honesty ethics gate is shown passing. |
-| The honest run | 35 | Real pasted output, a real plausibility audit, a real break attempt, the relevant metric readout, and a genuine "what the machine could not know" account. |
-| Repository + PR | 25 | `nikbearbrown` can open the repository; the evidence is in it (real commit history, `FRICTIONAL.md`, `RUN_LOG.md`); correct branch and PR; the project's own checks clean; no PII; a maintainer-ready description naming the gap and the limitation. |
-| Portfolio piece | 35 | Employer-ready: the problem, the build, **one honest measurable improvement**, the verified/inferred line, the failure modes, and an openable demo. |
-| Explainer video | 20 | 3–6 min with a real uncut live-terminal-run segment; one lesson, one honest limitation; no real PII on screen. |
-| Honesty overlay | 10 | Nothing self-certified; verbs calibrated throughout; a fabricated metric or a finding with no script behind it forfeits this and caps the run/attestation components. |
+| Project works | 48 | Runs, does what it claims, clears its testable handoff conditions; connectors separate EMPTY from ERROR; harnesses fail on the target bug and pass when fixed. |
+| Two-customer pair | 24 | AI instructions file with all nine sections + human card with ≥4 failure modes incl. drift and contract-violation; both updated together. |
+| Verified-data attestation | 28 | Every emitted number traces to a record or is labeled a judgment; the verified/inferred boundary table is complete; the privacy + honesty ethics gate is shown passing. |
+| The honest run | 28 | Real pasted output, a real plausibility audit, a real break attempt, the relevant metric readout, and a genuine "what the machine could not know" account. |
+| Repository + PR | 20 | `nikbearbrown` can open the repository; the evidence is in it (real commit history, `FRICTIONAL.md`, `RUN_LOG.md`); correct branch and PR; the project's own checks clean; no PII; a maintainer-ready description naming the gap and the limitation. |
+| Portfolio piece | 28 | Employer-ready: the problem, the build, **one honest measurable improvement**, the verified/inferred line, the failure modes, and an openable demo. |
+| Explainer video | 16 | 3–6 min with a real uncut live-terminal-run segment; one lesson, one honest limitation; no real PII on screen. |
+| Honesty overlay | 8 | Nothing self-certified; verbs calibrated throughout; a fabricated metric or a finding with no script behind it forfeits this and caps the run/attestation components. |
+| **Project subtotal** | **200** | Doing the project: every requirement above, met. |
+| Relative Quartile | 50 | Your work compared with everyone else's in the class (below). |
+| **Total** | **250** | |
 
-**The validation ceiling:** a working app with no validation tops out at about 200 of 250 (80%). The points above it are for showing why the output can be believed.
+**Relative Quartile (50).** Assigned after every final project has been reviewed. It compares specificity, refinement, demonstrated understanding, inspectable execution evidence, validation and honest limits, and professional communication across the whole class. Meeting every requirement above earns the 200 project points; it does not guarantee any of these 50. Top 25%: 40–50 · Second 25%: 25–39 · Third 25%: 13–24 · Bottom 25%: 0–12. It is never ranked by commit counts, hours, presumed effort or tool spending, and placement alone does not imply misconduct.
+
+**Validation and the ceiling:** a working app with no validation gets close to 200 at best. The points above it are for showing why the output can be believed.
 
 **Entry conditions:** no repository access for `nikbearbrown`, or no process evidence (commit history and `FRICTIONAL.md`), means the project cannot be graded.
 
