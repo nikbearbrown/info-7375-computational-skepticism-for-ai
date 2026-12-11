@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ship a Contribution Another Person Can Verify | Week 15</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+
+/* ---------- weeks 14–15: floor slide type at 22px so nothing renders under 18px at 1600×900 ---------- */
+.source{font-size:22px}
+.evidence{font-size:22px}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Ship a contribution another person can verify">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="Ship a contribution another person can verify">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Week 15 · Capstone and transfer</p>
+      <h1 class="t-opening rise g2">Ship a contribution another person can verify</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">The gate: the attestation you sign</p>
+      <div class="speaker-notes" hidden>
+        <p>The last week. Last week's studio build becomes a coherent project with documented inputs, reproducible commands, tests, evidence and an explicit decision boundary, plus one transfer case outside your development examples.</p>
+        <p>Reading: Chapter 12, "The gate: the attestation you sign", reread.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="The question">
+      <div class="rule"></div>
+      <p class="eyebrow rise">Predict</p>
+      <h2 class="t-intro rise g2">Can a new reader reproduce your headline result from what you shipped?</h2>
+      <div class="speaker-notes" hidden>
+        <p>This is the week's Predict question. Answer it in PREDICTIONS.md before you try: yes or no, a confidence, and the most likely point of failure. Then find out.</p>
+        <p>Your confidence is a prediction about the packet. A reader's reproduction is the test of it.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Where it breaks">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Predict the point of failure</p>
+      <h2 class="t-chart">Predict where a fresh reproduction will break before a reader finds out for you</h2>
+      <div class="diagram build" data-build="breaks" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the path a reader takes: your shipped packet, an empty directory, only the inputs you declared, one command, the headline result.</p>
+        <p><strong>Step 2:</strong> the usual places it breaks, one per link: a file you never committed, a path to your own machine, an input you never declared, a step you did by hand, output that depends on the clock. These are common candidates, not findings; your prediction names the one you think is likeliest for your packet.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The attestation">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">The attestation</h2>
+      <p class="sub-section rise g3">A document that documents its own edges</p>
+      <div class="speaker-notes" hidden><p>Chapter 12: not a sign-off that asserts validation, but a document that documents it, and specifically documents its own edges. Your VERIFICATION.md is one.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Four parts">
+      <div class="rule"></div>
+      <span class="evidence">Chapter 12</span>
+      <p class="eyebrow">The gate</p>
+      <h2 class="t-chart">An honest attestation has four parts, and the second one is the heart of it</h2>
+      <div class="diagram build" data-build="four" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the four parts. What was tested: this test, this threshold, this outcome. What was not tested. Who cleared which gate: a named human per decision. The verbs, calibrated to the evidence.</p>
+        <p><strong>Step 2:</strong> part two is the part an AI-generated sign-off never writes, because it doesn't know what it didn't do. It's also what makes the attestation honest.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What was not tested">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Declared limits</p>
+      <h2 class="t-chart">A list of passed tests reads as a clean bill of health; the untested region is where harm lives</h2>
+      <div class="diagram build" data-build="heart" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> an attestation that lists only what you tested reads like a clean bill of health, and the affected party can't act on a clean bill of health.</p>
+        <p><strong>Step 2:</strong> the value of the document is in its declared limits. A reviewer should see what the validation does and does not warrant, as the product itself, not in fine print. The crosses mark where harm can sit; their places are illustrative.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Calibrated verbs">
+      <div class="rule"></div>
+      <span class="evidence">Chapters 11–12</span>
+      <p class="eyebrow">The verbs, calibrated</p>
+      <h2 class="t-chart">Each verb in the handoff promises exactly as much as the evidence behind it</h2>
+      <div class="diagram build" data-build="verbs" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p>The discipline from the uncertainty material, applied to your handoff. "Reproduced" needs a second run from a fresh directory with only declared inputs; if a classmate ran it, say so, and if not, don't imply it. "Passed" means passed a stated test. "Observed" is one run. "Believe" is weaker and says so. And what wasn't tested is written down, not left implicit.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Named humans">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 15</span>
+      <p class="eyebrow">Who cleared which gate</p>
+      <h2 class="t-chart">Put a named human on every gate, and name a reviewer only if someone actually reviewed</h2>
+      <div class="diagram build" data-build="named" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> three gates in your packet: the candidate is ready, it was reproduced, it may be shared. Each has a person, by name, who can be asked.</p>
+        <p><strong>Step 2:</strong> not "the team". And the lesson is explicit: record reviewer identity only for actual reviewers. If nobody else ran it, the honest entry is "no reviewer". An invented review is a fabricated approval.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Reproduce it from nothing">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Reproduce it from nothing</h2>
+      <p class="sub-section rise g3">Declared inputs, one command, two empty directories</p>
+      <div class="speaker-notes" hidden><p>The lab, done once on the case: reproduce the engine's baseline run from a fresh directory with only the declared inputs, twice, and compare what should match and what legitimately differs. Claude ran this offline on 2026-12-11; a classmate's reproduction is yours to record.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Declared inputs">
+      <div class="rule"></div>
+      <span class="evidence">Observed · run 2026-12-11</span>
+      <p class="eyebrow">The lab, on the case</p>
+      <h2 class="t-chart">Two declared inputs and one pinned engine are all a fresh run may use</h2>
+      <div class="diagram build" data-build="inputs" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the declared inputs, each with the first characters of its SHA-256: the persona's résumé, the board as fetched on 2026-09-16, and the engine's script at commit 522711d. The script's hash matches the file served by GitHub at that commit. One command, run in two empty directories.</p>
+        <p><strong>Step 2:</strong> both runs printed the same baseline line and exited 0. Claude ran them offline in a scratch directory with the two inputs copied in; the paths are shorter than the lab's, the command is the same.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Field by field">
+      <div class="rule"></div>
+      <span class="evidence">Computed live from both records</span>
+      <p class="eyebrow">fresh-a against fresh-b</p>
+      <h2 class="t-chart">The two run records agree on 16 of 19 fields, and the 3 that differ name each run's own time and files</h2>
+      <div class="diagram build" data-build="fields" style="flex-basis:540px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Both run records are embedded unchanged; the comparison is computed in the page.</p>
+        <p><strong>Step 1:</strong> the 19 fields of a run record. <strong>Step 2:</strong> 16 are identical, including every count, the scheme version and the gate. <strong>Step 3:</strong> the 3 that differ: the run time, and the two paths, which name each directory's own state file and raw response. Those differences are expected; whether they are acceptable is a decision you write down before comparing.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Hashes">
+      <div class="rule"></div>
+      <span class="evidence">Computed live from both runs</span>
+      <p class="eyebrow">Compare bytes, then fields</p>
+      <h2 class="t-chart">The raw response is byte-identical; the other files differ only where they describe their own run</h2>
+      <div class="diagram build" data-build="hashes" style="flex-basis:540px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the raw response each run saved has the same SHA-256 in both directories: the strongest kind of agreement.</p>
+        <p><strong>Step 2:</strong> the state file, run record and report hash differently. Comparing inside them shows why: the state's seen ids are identical and only its last-run time differs; the record differs in 3 fields; the report differs in the one line that names its own files. Equality of bytes, then equality of the fields that should match.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Decide first">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 15</span>
+      <p class="eyebrow">Before you compare</p>
+      <h2 class="t-chart">Decide what should match before you compare, or every difference becomes easy to excuse</h2>
+      <div class="diagram build" data-build="should" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> what should match on the case, and what may differ and why: the clock, each directory's own paths, and time stamps in file names whenever the runs fall in different seconds.</p>
+        <p><strong>Step 2:</strong> write this list before the comparison. Written afterwards, it tends to grow to cover whatever differed.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Packaged, not dev">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Verify</p>
+      <h2 class="t-chart">Run the checks on the packaged candidate, because the development copy holds things a reader won't have</h2>
+      <div class="diagram build" data-build="packaged" style="flex-basis:540px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the development copy carries things the packaged candidate doesn't: a cache, an environment variable, a scratch file, a path on your machine. The packaged candidate has only what you shipped. The items are typical examples, not from any student's packet.</p>
+        <p><strong>Step 2:</strong> a check that passes only in the development copy verifies the development copy.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Name the commit">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 15</span>
+      <p class="eyebrow">If verification fails</p>
+      <h2 class="t-chart">When verification fails, revise, ship, verify again, and name the commit that passed</h2>
+      <div class="diagram build" data-build="loop" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> a candidate commit, verified from a fresh directory. If it passes, VERIFICATION.md names that commit: the reviewer needs to know exactly which version the evidence is about.</p>
+        <p><strong>Step 2:</strong> if it fails, revise, identify the newly submitted commit, and verify again. Keep the limitations you didn't resolve on the page.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Handoff and transfer">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">Handoff and transfer</h2>
+      <p class="sub-section rise g3">What another person needs, and what only you can decide</p>
+      <div class="speaker-notes" hidden><p>The README a reviewer checks, one transfer case outside your development examples, and the decision boundary that you, not Claude, draw.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The README is a claim">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 15</span>
+      <p class="eyebrow">Use It</p>
+      <h2 class="t-chart">A handoff README is a set of claims that a reviewer checks against the actual files</h2>
+      <div class="diagram build" data-build="readme" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> every README section points at files: the inputs at the fixtures, the run and test commands at main.py and test_main.py, the known limitations at VERIFICATION.md.</p>
+        <p><strong>Step 2:</strong> use Claude to review the README against the actual files and list every claim it can't find support for. The human chooses what is ready, what remains unsupported and what may be shared.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A transfer case">
+      <div class="rule"></div>
+      <span class="evidence">Observed · run 2026-12-11</span>
+      <p class="eyebrow">One case outside the development examples</p>
+      <h2 class="t-chart">On a transfer case, an empty board after a baseline, the report calls the run healthy</h2>
+      <div class="diagram build" data-build="transfer" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Run by Claude offline on 2026-12-11: a baseline on the board fixture, then the same command on a board that returns no postings at all.</p>
+        <p><strong>Step 1:</strong> the engine exits 0 and prints seen=0. The state keeps its 3 ids. The report says 0 postings appeared and calls it a normal, healthy, successful outcome.</p>
+        <p><strong>Step 2:</strong> a board that returned nothing isn't the same as a quiet day, when the board returns its postings and none are new. The record can't tell them apart, so "nothing new" is a claim this version can't support. That's what a transfer case is for.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The decision boundary">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 15 · on the case</span>
+      <p class="eyebrow">An explicit decision boundary</p>
+      <h2 class="t-chart">Draw the boundary yourself: what is ready, what is unsupported and what may be shared</h2>
+      <div class="diagram build" data-build="boundary" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Filled in for the case, from what we just observed. <strong>Step 1:</strong> ready: the baseline reproduces from the declared inputs. <strong>Step 2:</strong> unsupported: reading seen=0 as nothing new. <strong>Step 3:</strong> may be shared: the packet and the fixtures, which come from a public MIT-licensed repository.</p>
+        <p>Claude can draft these lists. The human decides each line, because the human owns the handoff.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Confidence against result">
+      <div class="rule"></div>
+      <span class="evidence">Irreducibly Human · Ch. 4</span>
+      <p class="eyebrow">Metacognitive and supervisory work</p>
+      <h2 class="t-chart">Compare the confidence you wrote down with what the reproduction actually did</h2>
+      <div class="diagram build" data-build="confidence" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p>From the companion book's Chapter 4: record confidence before seeing results, monitor the mismatch, and revise a concrete judgment.</p>
+        <p><strong>Step 1:</strong> PREDICTIONS.md against VERIFICATION.md. <strong>Step 2:</strong> the split for this lesson. AI should draft candidate code, calculate metrics, propose counterexamples and help organize the evidence. The human should make the prediction, work through one case, choose the criterion that matters, inspect the evidence, and own the conclusion and the handoff. Record what you accepted, changed, rejected or still don't understand in CONTRIBUTIONS.md.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What remains">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 15</span>
+      <p class="eyebrow">After the final verification</p>
+      <h2 class="t-chart">What remains is a bounded conclusion with its limits still visible</h2>
+      <div class="diagram build" data-build="remains" style="flex-basis:540px"></div>
+      <div class="speaker-notes" hidden>
+        <p>The lesson's own answer to "what remains after the final verification?": a bounded conclusion and an accountable handoff, with unresolved limits still visible.</p>
+        <p>And a rigorous bounded audit is a professional contribution. It doesn't have to be a deployed product.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Finished">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">The gate</p>
+      <h2 class="t-closing rise g2">A contribution is finished when another person can verify it from what you shipped, not when you are confident in it.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>That's the week's point, and the course's last one. Confidence is a prediction. Someone else's reproduction, from a fresh directory with only what you declared, is the test.</p>
+        <p>Ship the packet, name the commit that passed, keep the limits on the page.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces (weeks 14–15) =================
+     Every SVG label is 22px or larger in deck units, so nothing renders under 18px at 1600×900. */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 22, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function arrow(g, x1, y1, x2, y2, color, w) { g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", color || INK).attr("stroke-width", w || 2.5); var a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; g.append("path").attr("d", "M" + (x2 - 14) + "," + (y2 - 8) + " L" + x2 + "," + y2 + " L" + (x2 - 14) + "," + (y2 + 8) + " Z").attr("fill", color || INK).attr("transform", "rotate(" + a + " " + x2 + " " + y2 + ")"); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function personIcon(g, x, y, s, color) { s = s || 1; color = color || INK; g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); }
+  /* wrap s into lines no wider than width, measured on the rendered font (estimated while the slide is hidden);
+     returns the y of the next free line */
+  function wrapText(g, x, y, s, width, o) {
+    o = o || {};
+    var size = o.size || 24, per = o.family === MONO ? 0.61 : (o.weight >= 700 ? 0.57 : 0.53);
+    var lh = o.lh || Math.round(size * 1.32), words = String(s).split(" "), line = "", ly = y, probe = txt(g, x, y, "", o);
+    function fits(t) { probe.text(t); var L = probe.node().getComputedTextLength(); return L > 0 ? L <= width : t.length * size * per <= width; }
+    words.forEach(function (w) { var t = line ? line + " " + w : w; if (line && !fits(t)) { txt(g, x, ly, line, o); ly += lh; line = w; } else line = t; });
+    probe.remove();
+    if (line) txt(g, x, ly, line, o);
+    return ly + lh;
+  }
+  /* a boxed card: an uppercase head and a wrapped body */
+  function card(g, x, y, w, h, head, body, o) {
+    o = o || {};
+    var c = g.append("g");
+    box(c, x, y, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash });
+    if (head) label(c, x + 24, y + 40, head, { fill: o.headFill || MUTED });
+    if (body) wrapText(c, x + 24, y + (head ? 84 : 46), body, w - 48, { size: o.size || 26, fill: o.color || INK, weight: o.weight || 400, family: o.family });
+    return c;
+  }
+  function node(g, cx, cy, w, h, t, o) { o = o || {}; box(g, cx - w / 2, cy - h / 2, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash }); return txt(g, cx, cy + (o.size || 26) * 0.35, t, { size: o.size || 26, weight: o.weight || 400, anchor: "middle", fill: o.color || INK, family: o.family }); }
+  function show(g, anim, delay) { if (anim) fadeIn(g, delay || 0, 400); return g; }
+  function stagger(g, anim, sel, gap) { if (anim) g.selectAll(sel).each(function (d, i) { fadeIn(d3.select(this), i * (gap || 160), 300); }); return g; }
+  function fmt1(v) { return (v > 0 ? "+" : "") + v.toFixed(1); }
+
+  /* ================= the evidence: real runs, embedded unchanged =================
+     A, B: two baseline runs of the engine's greenhouse_watch.py (the-reallocation-engine @522711d), run by Claude offline on
+          2026-12-11 in two empty directories with only the declared inputs: stdout, exit code, the run record, the state file,
+          the report lines and the SHA-256 of each file the run wrote.
+     EMPTY: the transfer case, run the same day: a baseline, then the same command on a board with no postings.
+     INPUTS: the declared inputs and their SHA-256. All comparisons below are computed in the page. */
+  var A_RUN = {"exit": 0, "stdout": "BASELINE airbnb: seen=3 new=0 relevant=0 skipped=0", "record": {"workflow": "greenhouse-watch", "board": "airbnb", "ats": "greenhouse", "source": "fixture:airbnb-board-2026-09-16.json", "run_at": "2026-12-11T06:14:26+00:00", "baseline": true, "last_run_at": null, "jobs_seen": 3, "jobs_new": 0, "jobs_relevant": 0, "jobs_skipped": 0, "scheme_version": "default-0.1", "resume_path": "aarav-patel.resume.json", "state_path": "fresh-a/run/state.json", "raw_response_path": "fresh-a/run/out/raw-2026-12-11T06-14-26.json", "dry_run": false, "gate": "human: decide which relevant job, if any, is worth applying to", "relevant": [], "skipped": []}, "state": {"board": "airbnb", "last_run_at": "2026-12-11T06:14:26+00:00", "seen_ids": ["8184174", "8189374", "8192330"]}, "report": ["# New jobs at airbnb that mention what is on your résumé — 2026-12-11", "", "## Executive summary", "", "**What this is.** A once-a-day look at airbnb's public job board. It compares every posting that is new since the last look against a résumé and keeps only the ones that mention the same skills, titles, or location. Nothing is applied for, nothing is sent anywhere.", "", "**Why read it.** It is the shortest honest list of what is new and plausibly relevant at airbnb today, with the reason each item is on it. The decision — whether any of these is worth a day of your life — is yours and has not been made for you.", "", "**What it found.** This was the first look at this board, so it only memorised the 3 postings that are open today. Nothing is listed below; the next run will show only what has been added since.", "", "**What it did not do.** It did not judge fit. Every item below is a word-for-word match between the résumé and the posting; a high score means many words matched, not that the job is good for you. Read the posting before deciding anything.", "", "---", "", "## Run record", "", "| Seen | New since last check | Relevant | Skipped |", "|---:|---:|---:|---:|", "| 3 | 0 | 0 | 0 |", "", "Scheme `default-0.1` · threshold 3.0 · every verdict below is a record-based rule match (no model judgment). State: `fresh-a/run/state.json` · raw: `fresh-a/run/out/raw-2026-12-11T06-14-26.json`", "", "**Baseline run.** Every job id on the board was recorded; nothing is reported as new. Run again later."], "sha": {"raw": "af6e76f9e8e061cc8c9c0c443e41851ba7d69f421605c97b1ce117c7c2a92aef", "state": "f31964ccc9d0839e8309beb0bca0886050ba92b7ba699e266124732bdb32e661", "record": "6f5d3a3acf9b6adae457f3affefb47ee61e227c6d5b57d6f5eaeca89e80486d6", "report": "1760ea8582af5cf026cc3dbb33c868c89329f96fc5beb67cda858ed8663d1b15"}};
+  var B_RUN = {"exit": 0, "stdout": "BASELINE airbnb: seen=3 new=0 relevant=0 skipped=0", "record": {"workflow": "greenhouse-watch", "board": "airbnb", "ats": "greenhouse", "source": "fixture:airbnb-board-2026-09-16.json", "run_at": "2026-12-11T06:14:27+00:00", "baseline": true, "last_run_at": null, "jobs_seen": 3, "jobs_new": 0, "jobs_relevant": 0, "jobs_skipped": 0, "scheme_version": "default-0.1", "resume_path": "aarav-patel.resume.json", "state_path": "fresh-b/run/state.json", "raw_response_path": "fresh-b/run/out/raw-2026-12-11T06-14-27.json", "dry_run": false, "gate": "human: decide which relevant job, if any, is worth applying to", "relevant": [], "skipped": []}, "state": {"board": "airbnb", "last_run_at": "2026-12-11T06:14:27+00:00", "seen_ids": ["8184174", "8189374", "8192330"]}, "report": ["# New jobs at airbnb that mention what is on your résumé — 2026-12-11", "", "## Executive summary", "", "**What this is.** A once-a-day look at airbnb's public job board. It compares every posting that is new since the last look against a résumé and keeps only the ones that mention the same skills, titles, or location. Nothing is applied for, nothing is sent anywhere.", "", "**Why read it.** It is the shortest honest list of what is new and plausibly relevant at airbnb today, with the reason each item is on it. The decision — whether any of these is worth a day of your life — is yours and has not been made for you.", "", "**What it found.** This was the first look at this board, so it only memorised the 3 postings that are open today. Nothing is listed below; the next run will show only what has been added since.", "", "**What it did not do.** It did not judge fit. Every item below is a word-for-word match between the résumé and the posting; a high score means many words matched, not that the job is good for you. Read the posting before deciding anything.", "", "---", "", "## Run record", "", "| Seen | New since last check | Relevant | Skipped |", "|---:|---:|---:|---:|", "| 3 | 0 | 0 | 0 |", "", "Scheme `default-0.1` · threshold 3.0 · every verdict below is a record-based rule match (no model judgment). State: `fresh-b/run/state.json` · raw: `fresh-b/run/out/raw-2026-12-11T06-14-27.json`", "", "**Baseline run.** Every job id on the board was recorded; nothing is reported as new. Run again later."], "sha": {"raw": "af6e76f9e8e061cc8c9c0c443e41851ba7d69f421605c97b1ce117c7c2a92aef", "state": "06f1aaf1d9090e10003afc65f1c39d58d0994db58fbac280be42e1533013e8e1", "record": "1e750f08aa6fd8f2b35638f9ce957f60ce6009d9f2bbd5dc86afc8e72e0dbf42", "report": "f8bd71a4fc4199bce3e9362d45658f35672257801544f5f2001fe44c00ce3f1b"}};
+  var EMPTY = {"exit": 0, "stdout": "RUN airbnb: seen=0 new=0 relevant=0 skipped=0", "record": {"baseline": false, "jobs_seen": 0, "jobs_new": 0, "jobs_relevant": 0, "jobs_skipped": 0, "source": "fixture:empty-board.json"}, "seen_before": 3, "seen_after": 3, "found": "**What it found.** 0 postings appeared since the last check and none of them mention the things on the résumé. That is a normal, healthy result — most of what a company posts is not for you.", "verdict": "No new job cleared the scheme. That is a successful outcome; a healthy run skips most of what it sees."};
+  var INPUTS = [{"name": "aarav-patel.resume.json", "role": "the résumé (fictional persona)", "sha": "f6ee24e4174370794da5a8c43167020e012821a9dcbfc04a99874ec379495c6e"}, {"name": "airbnb-board-2026-09-16.json", "role": "the board, as fetched 2026-09-16", "sha": "42592064b3f854882377c2b1a4cad2e286d60f759eafd554fc5bd7c733f35fb0"}, {"name": "greenhouse_watch.py", "role": "the engine at commit 522711d", "sha": "a065a08b6f0e8700d1f80c5df8d8af473ab98fb25d6288dd5b3497e6f1d3bc28"}];
+
+  function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function keysOf(a, b) { var k = Object.keys(a); Object.keys(b).forEach(function (x) { if (k.indexOf(x) < 0) k.push(x); }); return k; }
+  var FIELDS = keysOf(A_RUN.record, B_RUN.record).map(function (f) { return { name: f, same: eq(A_RUN.record[f], B_RUN.record[f]), a: A_RUN.record[f], b: B_RUN.record[f] }; });
+  var N_SAME = FIELDS.filter(function (f) { return f.same; }).length;
+  var DIFF = FIELDS.filter(function (f) { return !f.same; });
+  var STATE_DIFF = keysOf(A_RUN.state, B_RUN.state).filter(function (k) { return !eq(A_RUN.state[k], B_RUN.state[k]); });
+  var SEEN_SAME = eq(A_RUN.state.seen_ids, B_RUN.state.seen_ids);
+  var REPORT_DIFF = A_RUN.report.filter(function (l, i) { return l !== B_RUN.report[i]; }).length + Math.abs(A_RUN.report.length - B_RUN.report.length);
+  function short(v) { var s = typeof v === "string" ? v : JSON.stringify(v); return s.length > 38 ? "…" + s.slice(-37) : s; }
+  function plain(s) { return s.replace(/\*\*/g, ""); }
+
+  /* ---------- where it breaks ---------- */
+  function renderBreaks(el, k, anim) {
+    var svg = svgFor(el, W, 560, "The path of a fresh reproduction, with a likely point of failure under each link",
+      "Conceptual illustration. Path: the shipped packet, an empty directory, declared inputs only, one command, the headline result. Likely failures: a file never committed, a path to your own machine, an input you never declared, a step you did by hand, output that depends on the clock.");
+    var steps = ["the shipped packet", "an empty directory", "declared inputs only", "one command", "the headline result"];
+    var fails = ["a file never committed", "a path to your own machine", "an input you never declared", "a step you did by hand", "output that depends on the clock"];
+    var g = svg.append("g");
+    steps.forEach(function (s, i) {
+      var x = i * 290;
+      box(g, x, 30, 240, 110, { fill: i === 4 ? INK : "#FFFFFF", stroke: INK });
+      wrapText(g, x + 20, 76, s, 200, { size: 28, weight: 700, fill: i === 4 ? "#FFFFFF" : INK });
+      if (i > 0) arrow(g, x - 46, 85, x - 4, 85, INK);
+    });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var f = svg.append("g");
+      fails.forEach(function (s, i) {
+        var x = i * 290;
+        f.append("line").attr("x1", x + 120).attr("x2", x + 120).attr("y1", 144).attr("y2", 206).attr("stroke", RED).attr("stroke-width", 2.5).attr("stroke-dasharray", "6 5");
+        box(f, x, 210, 240, 150, { fill: TINT, stroke: RED, sw: 2, dash: "8 6" });
+        wrapText(f, x + 20, 256, s, 200, { size: 26, fill: RED });
+      });
+      txt(f, 0, 440, "Write your predicted point of failure in PREDICTIONS.md before you try.", { size: 30, weight: 700 });
+      stagger(f, A(anim, k, 2), "rect", 140);
+    }
+  }
+
+  /* ---------- four parts ---------- */
+  function renderFour(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The four parts of an honest attestation; the second, what was not tested, is the heart",
+      "What was tested: this test, this threshold, this outcome. What was not tested: the conditions, distributions and failure modes you did not probe. Who cleared which gate: a named human per decision. The verbs, calibrated: passed means passed a stated test; believe safe is weaker, and says so.");
+    var parts = [["1 · WHAT WAS TESTED", "This test, this threshold, this outcome. Not “validated”."],
+                 ["2 · WHAT WAS NOT TESTED", "The conditions, distributions and failure modes you didn't probe."],
+                 ["3 · WHO CLEARED WHICH GATE", "A named human per decision. Not “the team”."],
+                 ["4 · THE VERBS, CALIBRATED", "“Passed” means passed a stated test. “Believe safe” is weaker, and says so."]];
+    var g = svg.append("g");
+    parts.forEach(function (p, i) {
+      var hot = k >= 2 && i === 1;
+      card(g, (i % 2) * 720, Math.floor(i / 2) * 290, 680, 250, p[0], p[1], { size: 32, stroke: hot ? RED : INK, sw: hot ? 4 : 1.5, fill: hot ? TINT : "#FFFFFF", headFill: hot ? RED : MUTED });
+      if (hot) txt(g, 1376, 40, "THE HEART", { size: 22, weight: 700, fill: RED, anchor: "end", ls: 1.5 });
+    });
+    if (A(anim, k, 1)) stagger(g, true, "g", 180);
+  }
+
+  /* ---------- the heart: declared limits ---------- */
+  function renderHeart(el, k, anim) {
+    var svg = svgFor(el, W, 560, "A small tested region inside everything the contribution could meet; harm sits in the untested region",
+      "Conceptual illustration. A large rectangle stands for every condition the contribution could meet. A small region in one corner was tested. Crosses in the untested region mark where harm can sit. A clean bill of health lists only the tested region; declared limits put the untested region on the page.");
+    var g = svg.append("g");
+    box(g, 0, 20, 880, 500, { fill: "#FFFFFF", stroke: INK });
+    label(g, 24, 60, "EVERYTHING IT COULD MEET");
+    box(g, 40, 90, 300, 210, { fill: SUBTLE, stroke: INK, sw: 2 });
+    txt(g, 64, 210, "tested", { size: 32, weight: 700 });
+    if (k >= 2) {
+      var u = g.append("g");
+      [[470, 170], [700, 120], [560, 380], [210, 420], [780, 330]].forEach(function (p) { cross(u, p[0], p[1], 16, RED); });
+      txt(u, 420, 470, "not tested, and now on the page", { size: 28, weight: 700, fill: RED });
+      show(u, A(anim, k, 2));
+    }
+    var t = svg.append("g");
+    wrapText(t, 940, 90, "A list of what passed reads as a clean bill of health.", 440, { size: 32, weight: 700 });
+    show(t, A(anim, k, 1));
+    if (k >= 2) {
+      var r = svg.append("g");
+      wrapText(r, 940, 300, "Declared limits show what the validation does not warrant, where the affected party can act on it.", 440, { size: 30, fill: RED });
+      show(r, A(anim, k, 2), 200);
+    }
+  }
+
+  /* ---------- calibrated verbs ---------- */
+  function renderVerbs(el, k, anim) {
+    var rows = [["reproduced", "a second run from a fresh directory, only the declared inputs", INK],
+                ["passed", "a stated test with a stated threshold", INK],
+                ["observed", "one run, in one environment, on one day", INK],
+                ["believe", "weaker than all of the above, and the sentence says so", SUBTLE],
+                ["not tested", "declared on the page, never left implicit", TINT]];
+    var svg = svgFor(el, W, 580, "Five verbs from strongest to weakest evidence: reproduced, passed, observed, believe, not tested",
+      rows.map(function (r) { return r[0] + ": " + r[1]; }).join(". ") + ".");
+    var g = svg.append("g");
+    rows.forEach(function (r, i) {
+      var y = 10 + i * 112, dark = r[2] === INK;
+      box(g, 0, y, 320, 92, { fill: r[2], stroke: r[2] === TINT ? RED : INK, sw: r[2] === TINT ? 2.5 : 1.5 });
+      txt(g, 28, y + 60, r[0], { size: 38, weight: 700, fill: dark ? "#FFFFFF" : (r[2] === TINT ? RED : INK) });
+      txt(g, 360, y + 58, r[1], { size: 30 });
+    });
+    if (A(anim, k, 1)) stagger(g, true, "rect", 150);
+  }
+
+  /* ---------- named humans ---------- */
+  function renderNamed(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Three gates, each with a named human; the reviewer is named only if someone actually ran it",
+      "Candidate ready: your name. Reproduced: the classmate who actually ran it, or no reviewer. Shareable: your name. Crossed out: the team, and a peer review with no peer.");
+    var gates = [["CANDIDATE READY", "‹your name›"], ["REPRODUCED", "‹the classmate who ran it›, or “no reviewer”"], ["SHAREABLE", "‹your name›"]];
+    var g = svg.append("g");
+    gates.forEach(function (c, i) {
+      var x = i * 490;
+      box(g, x, 0, 420, 60, { fill: INK, stroke: INK });
+      txt(g, x + 24, 39, c[0], { size: 22, weight: 700, fill: "#FFFFFF", ls: 1.5 });
+      personIcon(g, x + 60, 150, 1.6);
+      wrapText(g, x + 120, 130, c[1], 290, { size: 28 });
+    });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var n = svg.append("g");
+      label(n, 0, 330, "NEVER", { fill: RED });
+      [["“reviewed by the team”", 0], ["“peer reviewed”, with no peer", 1]].forEach(function (s) {
+        var y = 390 + s[1] * 64;
+        cross(n, 18, y - 10, 12, RED);
+        var e = txt(n, 50, y, s[0], { size: 30, weight: 700, fill: RED });
+        n.append("line").attr("x1", 46).attr("x2", 56 + (e.node().getComputedTextLength() || 400)).attr("y1", y - 10).attr("y2", y - 10).attr("stroke", RED).attr("stroke-width", 3);
+      });
+      wrapText(n, 640, 390, "An invented review is a fabricated approval. If nobody else ran it, write “no reviewer”.", 760, { size: 28, weight: 700 });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- declared inputs ---------- */
+  function renderInputs(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Three declared inputs with their SHA-256, one command, and two fresh directories that print the same baseline line",
+      "Inputs: " + INPUTS.map(function (f) { return f.name + " (" + f.role + "), sha256 " + f.sha.slice(0, 12); }).join("; ") + ". The same command ran in fresh-a and fresh-b. Both printed: " + A_RUN.stdout + " / " + B_RUN.stdout + "; exit codes " + A_RUN.exit + " and " + B_RUN.exit + ".");
+    var g = svg.append("g");
+    INPUTS.forEach(function (f, i) {
+      var y = i * 176;
+      box(g, 0, y, 440, 150, { fill: "#FFFFFF", stroke: INK });
+      txt(g, 22, y + 44, f.name, { size: 24, weight: 700 });
+      txt(g, 22, y + 82, f.role, { size: 22, fill: BODY });
+      txt(g, 22, y + 124, "sha256 " + f.sha.slice(0, 16) + "…", { size: 22, family: MONO, fill: MUTED });
+      arrow(g, 444, y + 75, 494, 280, INK, 2);
+    });
+    var c = g.append("g"), cmd = ["python3 greenhouse_watch.py", "--board airbnb", "--resume aarav-patel.resume.json", "--state fresh-a/run/state.json", "--out fresh-a/run/out", "--fixture", "  airbnb-board-2026-09-16.json"];
+    box(c, 500, 140, 500, 300, { fill: INK, stroke: INK });
+    label(c, 524, 178, "ONE COMMAND", { fill: FAMILIAR });
+    cmd.forEach(function (l, i) { txt(c, 524, 218 + i * 31, l, { size: 22, family: MONO, fill: "#FFFFFF" }); });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var o = svg.append("g");
+      [A_RUN, B_RUN].forEach(function (r, i) {
+        var y = 40 + i * 270;
+        arrow(o, 1004, 290, 1056, y + 100, INK, 2);
+        box(o, 1060, y, 340, 220, { fill: SUBTLE, stroke: INK });
+        txt(o, 1082, y + 42, i ? "fresh-b/" : "fresh-a/", { size: 26, weight: 700, family: MONO });
+        var parts = r.stdout.split(" ");
+        [parts.slice(0, 2).join(" "), parts.slice(2, 4).join(" "), parts.slice(4).join(" "), "exit " + r.exit].forEach(function (l, j) {
+          txt(o, 1082, y + 88 + j * 32, l, { size: 22, family: MONO, fill: j === 3 ? MUTED : INK });
+        });
+      });
+      show(o, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- field by field ---------- */
+  function renderFields(el, k, anim) {
+    var svg = svgFor(el, W, 540, "Run-record fields compared across the two fresh runs: " + N_SAME + " of " + FIELDS.length + " identical",
+      "Computed from both run records. Identical: " + FIELDS.filter(function (f) { return f.same; }).map(function (f) { return f.name; }).join(", ") + ". Different: " + DIFF.map(function (f) { return f.name + " (" + short(f.a) + " against " + short(f.b) + ")"; }).join("; ") + ".");
+    var g = svg.append("g");
+    label(g, 0, 26, "RUN RECORD · " + FIELDS.length + " FIELDS");
+    if (k >= 2) txt(g, 1400, 26, N_SAME + " of " + FIELDS.length + " identical · " + DIFF.length + " differ", { size: 26, weight: 700, anchor: "end", fill: RED });
+    FIELDS.forEach(function (f, i) {
+      var x = (i % 5) * 283, y = 46 + Math.floor(i / 5) * 70, hot = k >= 2 && !f.same, c = g.append("g");
+      box(c, x, y, 268, 58, { fill: hot ? TINT : (k >= 2 ? "#FFFFFF" : SUBTLE), stroke: hot ? RED : FAMILIAR, sw: hot ? 2.5 : 1 });
+      txt(c, x + 14, y + 37, f.name, { size: 22, family: MONO, weight: hot ? 700 : 400, fill: hot ? RED : INK });
+      if (k >= 2 && f.same) check(c, x + 250, y + 28, 8, INK);
+    });
+    if (A(anim, k, 1)) stagger(g, true, "g", 25);
+    if (k >= 3) {
+      var t = svg.append("g");
+      label(t, 0, 372, "FIELD"); label(t, 300, 372, "FRESH-A"); label(t, 850, 372, "FRESH-B");
+      DIFF.forEach(function (f, i) {
+        var y = 384 + i * 50;
+        box(t, 0, y, 1400, 42, { fill: i % 2 ? "#FFFFFF" : SUBTLE, stroke: SUBTLE });
+        txt(t, 12, y + 30, f.name, { size: 22, family: MONO, weight: 700, fill: RED });
+        txt(t, 300, y + 30, short(f.a), { size: 22, family: MONO });
+        txt(t, 850, y + 30, short(f.b), { size: 22, family: MONO });
+      });
+      show(t, A(anim, k, 3));
+    }
+  }
+
+  /* ---------- hashes ---------- */
+  function renderHashes(el, k, anim) {
+    var rows = [
+      { name: "raw response", key: "raw", why: function () { return "nothing: the same bytes"; } },
+      { name: "state.json", key: "state", why: function () { return "seen ids " + (SEEN_SAME ? "identical (" + A_RUN.state.seen_ids.length + ")" : "differ") + "; differs in " + STATE_DIFF.join(", "); } },
+      { name: "run record", key: "record", why: function () { return DIFF.length + " of " + FIELDS.length + " fields: " + DIFF.map(function (f) { return f.name; }).join(", "); } },
+      { name: "report", key: "report", why: function () { return REPORT_DIFF + " of " + A_RUN.report.length + " lines: the one naming its own files"; } }
+    ];
+    var svg = svgFor(el, W, 540, "SHA-256 of each file the two runs wrote: the raw response matches; the others differ where they describe their own run",
+      rows.map(function (r) { return r.name + ": " + A_RUN.sha[r.key].slice(0, 12) + " against " + B_RUN.sha[r.key].slice(0, 12) + ", " + (A_RUN.sha[r.key] === B_RUN.sha[r.key] ? "same" : "different") + "; " + r.why(); }).join(". ") + ".");
+    var g = svg.append("g");
+    label(g, 0, 30, "FILE"); label(g, 250, 30, "FRESH-A SHA-256"); label(g, 520, 30, "FRESH-B SHA-256"); label(g, 790, 30, "WHAT DIFFERS");
+    rows.forEach(function (r, i) {
+      if (k < (i === 0 ? 1 : 2)) return;
+      var y = 52 + i * 118, same = A_RUN.sha[r.key] === B_RUN.sha[r.key], c = g.append("g");
+      box(c, 0, y, 1400, 102, { fill: same ? "#FFFFFF" : SUBTLE, stroke: same ? INK : FAMILIAR, sw: same ? 2.5 : 1 });
+      txt(c, 20, y + 60, r.name, { size: 28, weight: 700 });
+      txt(c, 250, y + 60, A_RUN.sha[r.key].slice(0, 12) + "…", { size: 22, family: MONO });
+      txt(c, 520, y + 60, B_RUN.sha[r.key].slice(0, 12) + "…", { size: 22, family: MONO, fill: same ? INK : RED, weight: same ? 400 : 700 });
+      if (same) check(c, 760, y + 50, 12, INK);
+      wrapText(c, 790, y + 60, r.why(), 590, { size: 24, fill: BODY });
+      if (A(anim, k, i === 0 ? 1 : 2)) fadeIn(c, i * 150, 300);
+    });
+  }
+
+  /* ---------- decide first ---------- */
+  function renderShould(el, k, anim) {
+    var svg = svgFor(el, W, 560, "What should match across fresh runs, and what may differ and why",
+      "Should match: raw response bytes; seen ids; the counts seen, new, relevant and skipped; scheme version and threshold; every verdict and its reasons. May differ: run_at and last_run_at, because of the clock; state_path and raw_response_path, because each directory names its own files; time stamps in file names, whenever runs fall in different seconds.");
+    var g = svg.append("g");
+    box(g, 0, 0, 660, 60, { fill: INK, stroke: INK }); txt(g, 24, 39, "SHOULD MATCH", { size: 22, weight: 700, fill: "#FFFFFF", ls: 1.5 });
+    ["raw response bytes", "seen ids", "counts: seen, new, relevant, skipped", "scheme version and threshold", "every verdict and its reasons"].forEach(function (s, i) {
+      var y = 112 + i * 62; check(g, 20, y - 10, 11, INK); txt(g, 52, y, s, { size: 28 });
+    });
+    box(g, 740, 0, 660, 60, { fill: SUBTLE, stroke: FAMILIAR }); txt(g, 764, 39, "MAY DIFFER, AND WHY", { size: 22, weight: 700, fill: MUTED, ls: 1.5 });
+    [["run_at, last_run_at", "the clock"], ["state_path, raw_response_path", "each directory names its own files"], ["time stamps in file names", "runs in different seconds"]].forEach(function (s, i) {
+      var y = 112 + i * 96;
+      txt(g, 764, y, s[0], { size: 24, family: MONO, weight: 700 });
+      txt(g, 764, y + 36, s[1], { size: 26, fill: BODY });
+    });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var n = svg.append("g");
+      box(n, 0, 440, 1400, 100, { fill: TINT, stroke: RED, sw: 2 });
+      txt(n, 28, 502, "Write this list before you compare. Written afterwards, it grows to fit the differences.", { size: 28, weight: 700, fill: RED });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- packaged, not dev ---------- */
+  function renderPackaged(el, k, anim) {
+    var dev = [["main.py", 0], ["test_main.py", 0], ["fixtures/", 0], [".cache/", 1], [".env", 1], ["scratch-notes.txt", 1], ["a path under /Users/you/", 1]];
+    var pkg = ["main.py", "test_main.py", "fixtures/", "README.md", "VERIFICATION.md"];
+    var svg = svgFor(el, W, 540, "A development copy holds files a packaged candidate does not; a check that passes only there verifies the development copy",
+      "Conceptual illustration. Development copy: main.py, test_main.py, fixtures, plus a cache, an environment file, a scratch file and a path under your home folder. Packaged candidate: main.py, test_main.py, fixtures, README.md, VERIFICATION.md.");
+    var g = svg.append("g");
+    box(g, 0, 0, 620, 470, { fill: SUBTLE, stroke: FAMILIAR });
+    label(g, 24, 42, "DEVELOPMENT COPY");
+    dev.forEach(function (d, i) { txt(g, 44, 100 + i * 52, d[0], { size: 26, family: MONO, fill: d[1] && k >= 2 ? RED : INK, weight: d[1] && k >= 2 ? 700 : 400 }); });
+    box(g, 780, 0, 620, 470, { fill: "#FFFFFF", stroke: INK, sw: 2.5 });
+    label(g, 804, 42, "PACKAGED CANDIDATE", { fill: INK });
+    pkg.forEach(function (d, i) { txt(g, 824, 100 + i * 52, d, { size: 26, family: MONO }); });
+    arrow(g, 630, 240, 770, 240, INK, 3);
+    txt(g, 700, 220, "ship", { size: 24, weight: 700, anchor: "middle" });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var n = svg.append("g");
+      txt(n, 0, 524, "A check that passes only in the development copy verifies the development copy.", { size: 28, weight: 700, fill: RED });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- name the commit ---------- */
+  function renderLoop(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Verify a candidate commit from a fresh directory; on a pass, name that commit; on a fail, revise and verify the new commit",
+      "A candidate commit is verified from a fresh directory. If it passes, VERIFICATION.md names the verified commit. If it fails, revise, ship a new commit, and verify again, keeping unresolved limitations visible.");
+    var g = svg.append("g");
+    box(g, 0, 190, 280, 120, { fill: "#FFFFFF", stroke: INK });
+    txt(g, 24, 240, "candidate", { size: 28, weight: 700 }); txt(g, 24, 280, "‹commit›", { size: 26, family: MONO, fill: MUTED });
+    arrow(g, 284, 250, 346, 250, INK);
+    box(g, 350, 190, 340, 120, { fill: "#FFFFFF", stroke: INK });
+    wrapText(g, 374, 240, "verify from a fresh directory", 300, { size: 28 });
+    arrow(g, 694, 250, 752, 250, INK);
+    g.append("path").attr("d", "M860,150 L960,250 L860,350 L760,250 Z").attr("fill", SUBTLE).attr("stroke", INK).attr("stroke-width", 2);
+    txt(g, 860, 260, "passes?", { size: 28, weight: 700, anchor: "middle" });
+    arrow(g, 964, 250, 1016, 250, INK);
+    txt(g, 990, 230, "yes", { size: 22, weight: 700, anchor: "middle", fill: MUTED });
+    box(g, 1020, 170, 380, 160, { fill: INK, stroke: INK });
+    wrapText(g, 1044, 220, "VERIFICATION.md names the verified commit", 330, { size: 28, weight: 700, fill: "#FFFFFF" });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var f = svg.append("g");
+      f.append("path").attr("d", "M860,354 L860,440").attr("stroke", RED).attr("stroke-width", 3);
+      txt(f, 880, 410, "no", { size: 22, weight: 700, fill: RED });
+      box(f, 560, 444, 600, 96, { fill: TINT, stroke: RED, sw: 2 });
+      wrapText(f, 584, 488, "revise, ship a new ‹commit›, keep unresolved limits", 560, { size: 26, fill: RED, weight: 700 });
+      f.append("path").attr("d", "M556,492 L140,492 L140,318").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3);
+      f.append("path").attr("d", "M131,334 L140,314 L149,334 Z").attr("fill", RED);
+      show(f, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- the README is a claim ---------- */
+  function renderReadme(el, k, anim) {
+    var secs = [["Purpose", "main.py"], ["Inputs", "fixtures/"], ["Run and test commands", "test_main.py"], ["Known limitations", "VERIFICATION.md"]];
+    var svg = svgFor(el, W, 560, "Each README section is a claim that points at a file a reviewer can open",
+      "README sections and the files they point at: purpose to main.py, inputs to fixtures, run and test commands to main.py and test_main.py, known limitations to VERIFICATION.md. Claude reviews the README against the actual files; the human decides what is ready, unsupported or shareable.");
+    var g = svg.append("g");
+    box(g, 0, 0, 560, 420, { fill: "#FFFFFF", stroke: INK });
+    label(g, 24, 42, "README.md", { fill: INK });
+    secs.forEach(function (s, i) {
+      var y = 70 + i * 86;
+      box(g, 24, y, 512, 68, { fill: SUBTLE, stroke: FAMILIAR });
+      txt(g, 44, y + 44, s[0], { size: 28 });
+      box(g, 900, y, 500, 68, { fill: "#FFFFFF", stroke: INK });
+      txt(g, 924, y + 44, s[1], { size: 26, family: MONO });
+      g.append("path").attr("d", "M540," + (y + 34) + " C720," + (y + 34) + " 720," + (y + 34) + " 896," + (y + 34)).attr("fill", "none").attr("stroke", BASE).attr("stroke-width", 2);
+    });
+    g.append("path").attr("d", "M540,276 C720,276 720,104 896,104").attr("fill", "none").attr("stroke", BASE).attr("stroke-width", 2);
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var n = svg.append("g");
+      box(n, 600, 160, 260, 110, { fill: TINT, stroke: RED, sw: 2 });
+      wrapText(n, 616, 200, "Claude checks each claim", 230, { size: 24, weight: 700, fill: RED });
+      box(n, 0, 450, 1400, 100, { fill: SUBTLE, stroke: INK });
+      txt(n, 28, 512, "The human decides what is ready, what is unsupported and what may be shared.", { size: 30, weight: 700 });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- a transfer case ---------- */
+  function renderTransfer(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Transfer case: an empty board after a baseline exits 0, prints seen=0, and the report calls it a successful outcome",
+      "Observed on 2026-12-11. Command on an empty board after a baseline: " + EMPTY.stdout + ", exit " + EMPTY.exit + ". State seen ids: " + EMPTY.seen_before + " before, " + EMPTY.seen_after + " after. Report: " + plain(EMPTY.found) + " " + EMPTY.verdict);
+    var g = svg.append("g");
+    box(g, 0, 0, 660, 250, { fill: INK, stroke: INK });
+    label(g, 24, 40, "THE RUN", { fill: FAMILIAR });
+    ["$ greenhouse_watch.py …", "    --fixture empty-board.json", EMPTY.stdout, "exit " + EMPTY.exit].forEach(function (l, i) {
+      txt(g, 24, 92 + i * 40, l, { size: 22, family: MONO, fill: i === 2 ? "#FFFFFF" : FAMILIAR, weight: i === 2 ? 700 : 400 });
+    });
+    box(g, 0, 270, 660, 80, { fill: SUBTLE, stroke: FAMILIAR });
+    txt(g, 24, 320, "state: " + EMPTY.seen_before + " seen ids before, " + EMPTY.seen_after + " after", { size: 26, family: MONO });
+    box(g, 720, 0, 680, 350, { fill: "#FFFFFF", stroke: INK });
+    label(g, 744, 40, "THE REPORT SAYS");
+    var y = wrapText(g, 744, 88, plain(EMPTY.found).replace("What it found. ", ""), 632, { size: 24 });
+    wrapText(g, 744, y + 8, EMPTY.verdict, 632, { size: 24, weight: 700, fill: RED });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var n = svg.append("g");
+      box(n, 0, 384, 1400, 170, { fill: TINT, stroke: RED, sw: 2 });
+      wrapText(n, 28, 430, "A board that returned nothing is not a quiet day, when the board returns its postings and none are new. The record can't tell them apart, so “nothing new” is a claim this version can't support.", 1340, { size: 28, weight: 700, fill: RED });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- the decision boundary ---------- */
+  function renderBoundary(el, k, anim) {
+    var cols = [
+      ["READY", "The baseline reproduces from the declared inputs in two fresh directories: same raw bytes, same seen ids, same counts.", INK],
+      ["UNSUPPORTED", "Reading seen=0 as “nothing new”: an empty board is reported as a healthy, successful run.", RED],
+      ["MAY BE SHARED", "The packet and the fixtures, copied from a public MIT-licensed repository. No private files, no student names.", MUTED]];
+    var svg = svgFor(el, W, 560, "The decision boundary on the case: ready, unsupported, may be shared",
+      cols.map(function (c) { return c[0] + ": " + c[1]; }).join(" ") + " The human decides each line.");
+    cols.forEach(function (c, i) {
+      if (k < i + 1) return;
+      var x = i * 480, g = svg.append("g");
+      box(g, x, 0, 440, 64, { fill: c[2], stroke: c[2] });
+      txt(g, x + 24, 42, c[0], { size: 24, weight: 700, fill: "#FFFFFF", ls: 1.5 });
+      box(g, x, 64, 440, 360, { fill: i === 1 ? TINT : "#FFFFFF", stroke: c[2], sw: 2 });
+      wrapText(g, x + 24, 116, c[1], 392, { size: 28, fill: i === 1 ? RED : INK });
+      show(g, A(anim, k, i + 1));
+    });
+    if (k >= 3) {
+      var n = svg.append("g");
+      txt(n, 0, 492, "Claude can draft the three lists. The human decides each line, and owns the handoff.", { size: 30, weight: 700 });
+      show(n, A(anim, k, 3), 300);
+    }
+  }
+
+  /* ---------- confidence against result ---------- */
+  function renderConfidence(el, k, anim) {
+    var svg = svgFor(el, W, 560, "PREDICTIONS.md compared with VERIFICATION.md, and the split of work between AI and the human",
+      "Template: PREDICTIONS.md asks whether a new reader can reproduce the headline result, with a confidence and a likely point of failure; VERIFICATION.md records the fresh-directory run and what happened. AI should draft candidate code, calculate metrics, propose counterexamples and help organize evidence. The human should make the prediction, work one case, choose the criterion, inspect the evidence, and own the conclusion and handoff.");
+    var g = svg.append("g");
+    box(g, 0, 0, 600, 250, { fill: "#FFFFFF", stroke: INK });
+    label(g, 24, 40, "PREDICTIONS.md · BEFORE", { fill: INK });
+    wrapText(g, 24, 90, "Can a new reader reproduce the headline result?", 552, { size: 26 });
+    txt(g, 24, 180, "confidence ‹your %›", { size: 26, fill: MUTED });
+    txt(g, 24, 222, "likely failure ‹your guess›", { size: 26, fill: MUTED });
+    box(g, 800, 0, 600, 250, { fill: "#FFFFFF", stroke: INK });
+    label(g, 824, 40, "VERIFICATION.md · AFTER", { fill: INK });
+    wrapText(g, 824, 90, "Fresh directory, declared inputs only.", 552, { size: 26 });
+    txt(g, 824, 180, "command ‹exactly as run›", { size: 26, fill: MUTED });
+    txt(g, 824, 222, "observed ‹what happened›", { size: 26, fill: MUTED });
+    label(g, 700, 110, "COMPARE", { anchor: "middle", fill: RED });
+    arrow(g, 610, 132, 790, 132, RED, 3);
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var s = svg.append("g");
+      [["AI SHOULD", "draft candidate code, calculate metrics, propose counterexamples, organize the evidence", SUBTLE, MUTED],
+       ["HUMAN SHOULD", "make the prediction, work one case, choose the criterion, inspect the evidence, own the conclusion and the handoff", INK, "#FFFFFF"]].forEach(function (r, i) {
+        var y = 290 + i * 130;
+        box(s, 0, y, 1400, 112, { fill: r[2], stroke: r[2] === INK ? INK : FAMILIAR });
+        txt(s, 24, y + 44, r[0], { size: 22, weight: 700, fill: r[3], ls: 1.5 });
+        wrapText(s, 260, y + 44, r[1], 1110, { size: 26, fill: r[2] === INK ? "#FFFFFF" : INK });
+      });
+      show(s, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- what remains ---------- */
+  function renderRemains(el, k, anim) {
+    var items = ["a bounded conclusion", "evidence a stranger can rerun", "limits that are still visible", "the verified commit, by name"];
+    var svg = svgFor(el, W, 540, "What remains after the final verification: a bounded conclusion, rerunnable evidence, visible limits, the verified commit",
+      "The packet holds a bounded conclusion, evidence a stranger can rerun, limits that are still visible, and the verified commit by name. A rigorous bounded audit is a professional contribution; it need not be a deployed product.");
+    var g = svg.append("g");
+    items.forEach(function (s, i) {
+      var y = 20 + i * 112;
+      box(g, i * 24, y, 760, 92, { fill: i === 2 ? TINT : "#FFFFFF", stroke: i === 2 ? RED : INK, sw: i === 2 ? 2.5 : 1.5 });
+      txt(g, i * 24 + 28, y + 58, s, { size: 32, weight: i === 2 ? 700 : 400, fill: i === 2 ? RED : INK });
+    });
+    box(g, 880, 20, 520, 316, { fill: SUBTLE, stroke: INK });
+    var y = wrapText(g, 908, 86, "A rigorous bounded audit is a professional contribution.", 470, { size: 32, weight: 700 });
+    wrapText(g, 908, y + 24, "It need not be a deployed product.", 470, { size: 30, fill: BODY });
+    if (A(anim, k, 1)) stagger(g, true, "rect", 150);
+  }
+
+  var BUILDS = {
+    breaks: { steps: 2, render: renderBreaks },
+    four: { steps: 2, render: renderFour },
+    heart: { steps: 2, render: renderHeart },
+    verbs: { steps: 1, render: renderVerbs },
+    named: { steps: 2, render: renderNamed },
+    inputs: { steps: 2, render: renderInputs },
+    fields: { steps: 3, render: renderFields },
+    hashes: { steps: 2, render: renderHashes },
+    should: { steps: 2, render: renderShould },
+    packaged: { steps: 2, render: renderPackaged },
+    loop: { steps: 2, render: renderLoop },
+    readme: { steps: 2, render: renderReadme },
+    transfer: { steps: 2, render: renderTransfer },
+    boundary: { steps: 3, render: renderBoundary },
+    confidence: { steps: 2, render: renderConfidence },
+    remains: { steps: 1, render: renderRemains }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

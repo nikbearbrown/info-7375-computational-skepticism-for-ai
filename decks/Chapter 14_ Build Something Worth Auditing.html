@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build Something Worth Auditing | Week 14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+
+/* ---------- weeks 14–15: floor slide type at 22px so nothing renders under 18px at 1600×900 ---------- */
+.source{font-size:22px}
+.evidence{font-size:22px}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Build something worth auditing">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="Build something worth auditing">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Week 14 · Build and break studio</p>
+      <h1 class="t-opening rise g2">Build something worth auditing</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">Skepticism as a team practice</p>
+      <div class="speaker-notes" hidden>
+        <p>Chapter 13's deck ended on "Go do the work." This is the week we do it. You build one bounded artifact of your own, point two instruments from this term at it, and ask someone other than you to try to break it.</p>
+        <p>Reading: Chapter 1, "Skepticism as a team practice", reread. Lesson 14 is a synthesis week, so there is no new chapter; the instruments come from Lessons 2 to 12.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Fragile">
+      <div class="rule"></div>
+      <p class="eyebrow rise">Chapter 1, reread</p>
+      <h2 class="t-intro rise g2">Skepticism that lives in one person runs only when that person remembers to run it.</h2>
+      <div class="speaker-notes" hidden>
+        <p>Chapter 1's point: individual skepticism is fragile. It depends on whether one particular person, on one particular day, under time pressure, remembers to ask what would have to be true for this output to be wrong.</p>
+        <p>People forget. People are tired. Managers want the decision made quickly. The person who remembers is doing the right thing, but they should not be the only thing standing between the tool and the people it affects.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Into the workflow">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Institutional skepticism</p>
+      <h2 class="t-chart">Written into the workflow, the skeptical moves run even when nobody remembers them</h2>
+      <div class="diagram build" data-build="workflow" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> on the left, one person: the recruiter who remembers to question the ranking. When that person is tired, rushed or absent, the check does not run.</p>
+        <p><strong>Step 2:</strong> on the right, the same moves encoded where they can't be skipped: the question "what would have to be true for this to be wrong?" in the deployment checklist; falsification conditions in the monitoring dashboard; a distribution-shift checklist in the handoff protocol. Chapter 1 calls this an architectural point, not a bureaucratic one.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Who does what, when">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Figure 1.8, redrawn</p>
+      <h2 class="t-chart">A human locks the prediction before the run, and a named human checks the actual state before action</h2>
+      <div class="diagram build" data-build="phases" style="flex-basis:540px"></div>
+      <div class="speaker-notes" hidden>
+        <p>This is the shape your packet should have. <strong>Step 1:</strong> before the run, a human defines success and locks a prediction. <strong>Step 2:</strong> during the run, AI acts within scope and preserves the inputs, actions, tool results and uncertainties that make inspection possible. <strong>Step 3:</strong> before action, a named human compares the claim with the actual state, records a decision, and revises or stops if the check fails or remains unknown.</p>
+        <p>Keep the original prediction and append what you observed. Never rewrite the prediction after the result.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Undefended gaps">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The design question</p>
+      <h2 class="t-chart">For each capacity, name where it runs, who runs it and what they see; "nobody" marks a gap</h2>
+      <div class="diagram build" data-build="gaps" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Chapter 1's five supervisory capacities, turned into a design question for your own build. For each one: where in the workflow is it exercised, who exercises it, and what do they see, and when, that makes it possible?</p>
+        <p><strong>Step 1:</strong> the grid you fill in for your packet. <strong>Step 2:</strong> any cell whose honest answer is "nobody" or "we haven't thought about that" is an undefended gap. The chapter's line: gaps are where people get hurt. Which cell is empty here is an illustration, not a finding about any system.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The studio">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">The studio</h2>
+      <p class="sub-section rise g3">One bounded build, two instruments, five stages</p>
+      <div class="speaker-notes" hidden><p>What you build this week, what makes it bounded, and how you choose and set up the two instruments before you point them at it.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Five stages">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">Predict → Build It → Use It → Ship It → Verify</p>
+      <h2 class="t-chart">Each stage leaves a file a reviewer can open</h2>
+      <div class="diagram build" data-build="stages" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the five stages, the same spine as every lesson this term.</p>
+        <p><strong>Step 2:</strong> what each one leaves behind. PREDICTIONS.md is saved before the run and never overwritten. main.py and test_main.py come from your own first attempt before you ask Claude for a complete solution. CONTRIBUTIONS.md records accepted, changed and rejected suggestions. build-and-break-packet/ holds the runnable artifact, the two audits, source credits, evidence and a scope statement. VERIFICATION.md holds the actual commands and observed outcomes. If a check fails, fix it, ship the revision and verify again.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Bounded">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">Your build</p>
+      <h2 class="t-chart">Keep the build small enough that its limits are visible</h2>
+      <div class="diagram build" data-build="bounded" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the lesson's menu: a dataset pipeline, a classifier, a prompt workflow, a chart generator or a simulated agent, in Python, with the standard library and Claude Code.</p>
+        <p><strong>Step 2:</strong> what bounded means in practice: documented inputs, exact run and test commands, a scope statement and known limitations. A deliberately small mechanism is enough when its behavior and limits are clear. A large build you can't audit is worth less than a small one you can.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The instrument shelf">
+      <div class="rule"></div>
+      <span class="evidence">Lessons 2–12</span>
+      <p class="eyebrow">Choose two</p>
+      <h2 class="t-chart">You already built the instruments; pick the two most likely to expose a weakness</h2>
+      <div class="diagram build" data-build="shelf" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> eleven instruments, one per lesson, each built from the lesson's Build It. Pick the two you predict are most likely to expose a weakness in your build. That is the Predict question for this week.</p>
+        <p><strong>Step 2:</strong> the two the lab uses on the case: Lesson 4's probe runner and Lesson 5's counterfactual audit, which becomes an explanation audit when you point it at the engine's printed reasons.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Contract first">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">Before the first run</p>
+      <h2 class="t-chart">Write each instrument's contract before you point it at anything</h2>
+      <div class="diagram build" data-build="contract" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> five fields, filled before the first run: input, output, what a pass means, what a fail means, and what is out of scope.</p>
+        <p><strong>Step 2:</strong> filled in for the explanation audit the lab runs on the case. The contract is what turns a surprising number into a finding: it said in advance what a failure would look like, so you can't redefine failure after you see the output.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Predict first">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">Predict</p>
+      <h2 class="t-chart">Predict a number for each instrument and save it before the run</h2>
+      <div class="diagram build" data-build="predict" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> PREDICTIONS.md, written before the run: the instrument, a measurable predicted result, a confidence estimate, and what would change your mind. The angle brackets are yours to fill; nothing here is a real prediction.</p>
+        <p><strong>Step 2:</strong> the order matters. Write, run, append the observed result below. Editing the prediction after the result destroys the only evidence of how calibrated you were.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The method once">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">The method once, on the case</h2>
+      <p class="sub-section rise g3">Two instruments pointed at the engine</p>
+      <div class="speaker-notes" hidden><p>Your build is yours, and nothing in this part computes it. The lab shows the method once on the term's case, the Reallocation Engine's greenhouse-watch skill run for a fictional persona, so you can see the two instruments work before you aim them at your own build.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The case">
+      <div class="rule"></div>
+      <span class="evidence">Computed live from the run record</span>
+      <p class="eyebrow">The seeded second run, 2026-09-16</p>
+      <h2 class="t-chart">The engine kept 7 of 25 new postings under a written rule with a 3.0 threshold</h2>
+      <div class="diagram build" data-build="strip" style="flex-basis:560px"></div>
+      <p class="source">fixtures/job-search-agent/airbnb-second-run-2026-09-16.json · rule default-0.1</p>
+      <div class="speaker-notes" hidden>
+        <p>Every dot is computed in the page from the scores in the run record: 163 postings seen, 25 new since the last check, 7 kept, 18 skipped.</p>
+        <p><strong>Step 1:</strong> the 18 skipped postings. <strong>Step 2:</strong> the 7 kept, and the threshold. <strong>Step 3:</strong> two postings scored 4.0, above the line, and were still skipped, because the rule says a posting with zero résumé skills in it is never relevant, whatever its score. The threshold alone doesn't decide. That is already worth knowing before you audit anything.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Instrument one">
+      <div class="rule"></div>
+      <span class="evidence">Computed live from the run record</span>
+      <p class="eyebrow">Instrument one: the explanation audit</p>
+      <h2 class="t-chart">The explanation audit asks whether the printed reasons add up to the recorded score</h2>
+      <div class="diagram build" data-build="receipt" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Job 7708224, the first posting the run kept. The reason lines are abbreviated on screen; the values are the record's own.</p>
+        <p><strong>Step 1:</strong> the reasons the run printed. <strong>Step 2:</strong> their sum, computed in the page. <strong>Step 3:</strong> the score the run recorded. They don't match. Under the contract we wrote, that is a fail: the explanation doesn't account for the score it explains.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="0 of 7">
+      <div class="rule"></div>
+      <span class="evidence">Computed live from the run record</span>
+      <p class="eyebrow">All seven kept postings</p>
+      <h2 class="t-chart">The printed reasons add up to the recorded score for none of the 7 kept postings</h2>
+      <div class="diagram build" data-build="audit" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Computed in the page from the record's printed lines and the written rule in scheme.default.json.</p>
+        <p><strong>Step 1:</strong> the recorded score for each kept posting. <strong>Step 2:</strong> the sum of its printed lines, in red where it misses. It misses for all seven. <strong>Step 3:</strong> a second scorer, re-applying the written rule to the same lines, lands on the recorded score for all seven. So the score follows the rule; the explanation doesn't describe it.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Where the gap comes from">
+      <div class="rule"></div>
+      <span class="evidence">Observed · record and engine</span>
+      <p class="eyebrow">Reading the misses</p>
+      <h2 class="t-chart">The printed lines leave out the +0.5 for any skill and count a matching title twice</h2>
+      <div class="diagram build" data-build="gapsource" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> job 7662244: the lines sum to 3.0, the record says 3.5. The rule adds 0.5 once when any résumé skill appears; no line says so.</p>
+        <p><strong>Step 2:</strong> job 7818982: the résumé has two jobs titled Software Engineer, and the record prints +3.0 for each. The rule credits the title once. With the missing +0.5, the lines say 8.5; the score is 6.0.</p>
+        <p><strong>Step 3:</strong> run today on the board fixture, the engine's own judge() at commit 522711d prints the +0.5 line and marks the repeated title "+0" (job 8189374). The shipped example record does neither. So the defect is in the record the repository ships, not in the current scoring code; from the files alone we can't say which earlier version wrote it.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Instrument two">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 4</span>
+      <p class="eyebrow">Instrument two: the probe runner</p>
+      <h2 class="t-chart">The probe runner declares what each change should do to the score before it runs</h2>
+      <div class="diagram build" data-build="probeplan" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Lesson 4's probe record: baseline input, transformed input, expected relation, observed output, pass or fail. The baseline is job 8189374 from the board fixture, a Mobile Software Engineer posting in Brazil.</p>
+        <p><strong>Step 1:</strong> invariances: doubling the spaces and upper-casing the text should leave the score alone. <strong>Step 2:</strong> a relevant change: adding the skills should raise it; a shifted slice: moving the location to Boston should raise it. <strong>Step 3:</strong> the synonym pair: "py and k8s" means the same thing as "Python and Kubernetes", so it should score the same. All of this is written before the run.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Probe results">
+      <div class="rule"></div>
+      <span class="evidence">Observed · offline run 2026-12-11</span>
+      <p class="eyebrow">Job 8189374, six probes</p>
+      <h2 class="t-chart">“py and k8s” leaves the score at 2.0, while “Python and Kubernetes” lifts it to 4.5</h2>
+      <div class="diagram build" data-build="probes" style="flex-basis:560px"></div>
+      <p class="source">Scores from the engine's judge() at 522711d, run offline on the board fixture; pass or fail computed in the page</p>
+      <div class="speaker-notes" hidden>
+        <p>The scores come from running the engine's own judge() on each variant, offline, on 2026-12-11. Pass or fail is computed in the page from the relations declared on the previous slide.</p>
+        <p><strong>Step 1:</strong> the invariances hold: 2.0, 2.0, 2.0. <strong>Step 2:</strong> the relevant changes move the score the right way. Boston reaches 4.0 and is still not kept, because no résumé skill appears. <strong>Step 3:</strong> the synonym probe fails. A résumé that says Python and Kubernetes doesn't match a posting that says py and k8s. Whole-phrase string matching was the scheme's documented choice; the probe shows what that choice costs.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two findings">
+      <div class="rule"></div>
+      <span class="evidence">Computed live · observed</span>
+      <p class="eyebrow">What the method found</p>
+      <h2 class="t-chart">Both findings are defects of the audited system, and each contract said in advance what failure would look like</h2>
+      <div class="diagram build" data-build="findings" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the two findings, each stated in the terms its contract fixed beforehand.</p>
+        <p><strong>Step 2:</strong> what they don't show. Nothing about other boards or résumés. Nothing about whether the written rule is a good rule. And nothing about your build: students' builds are not computed here. A finding is only as wide as the inputs it was run on.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="When nothing breaks">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">When nothing breaks</h2>
+      <p class="sub-section rise g3">Negative findings and honest records</p>
+      <div class="speaker-notes" hidden><p>Your build might survive both instruments. That's a legitimate result, if you report it properly. This part is about what a useful negative finding looks like, and what you must never do to avoid one.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A useful negative">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">What makes a negative finding useful</p>
+      <h2 class="t-chart">A negative finding is useful when its scope is clear and its check could have failed</h2>
+      <div class="diagram build" data-build="negative" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p>The lesson's own answer has three parts. <strong>Step 1:</strong> a clear scope: which inputs, which version, which question. <strong>Step 2:</strong> a discriminating check, one you've seen fail on a planted defect, so you know a pass means something. <strong>Step 3:</strong> honest limits on what the absence of a failure means.</p>
+        <p>On the case: the whitespace and upper-case probes passed. That is a tested boundary for two transformations of one posting, not a proof that the engine is robust.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Never invent a failure">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">Verify</p>
+      <h2 class="t-chart">Report the defect you found or the boundary you tested, and never invent a failure</h2>
+      <div class="diagram build" data-build="branch" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> run the predeclared probes on the packaged version, not only the development copy. If you found a defect, report it, fix it, ship the revision and verify again, preserving the limitations you didn't resolve.</p>
+        <p><strong>Step 2:</strong> if you found none, report the tested boundary and the residual uncertainty. The lesson is explicit: never invent a failure to satisfy a confession requirement. A made-up defect is a fabricated result, the same as a made-up pass.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The contributions ledger">
+      <div class="rule"></div>
+      <span class="evidence">Lesson 14</span>
+      <p class="eyebrow">Use It</p>
+      <h2 class="t-chart">Record what Claude suggested and what you did with each suggestion</h2>
+      <div class="diagram build" data-build="ledger" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> CONTRIBUTIONS.md: each suggestion and your decision, accepted, changed or rejected, with a reason. The rows here are a template, not a record of anyone's session. Ask for a peer critique when you can, and honestly record it if no peer took part.</p>
+        <p><strong>Step 2:</strong> the provenance every claim needs: the model identifier as displayed, the date, the relevant prompt excerpt, the commands and the actual outputs. Label an offline fixture as one, and never report a simulated result as a live Claude call. No direct API credits are needed.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two audiences">
+      <div class="rule"></div>
+      <span class="evidence">Branding and AI · Ch. 18</span>
+      <p class="eyebrow">Portfolio as product</p>
+      <h2 class="t-chart">The two-minute version and the reviewer's evidence must tell the same bounded story</h2>
+      <div class="diagram build" data-build="audiences" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p>From the companion book's Chapter 18, Portfolio as Product: the inspectable technical evidence and the audience-facing case study are different surfaces.</p>
+        <p><strong>Step 1:</strong> write a short explanation for a reader with two minutes, and point it at the exact evidence a technical reviewer needs. <strong>Step 2:</strong> check that both tell the same bounded story: the same claim and the same limits. A video is optional.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Someone else tries">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Skepticism is a team practice</p>
+      <h2 class="t-closing rise g2">An artifact is worth trusting only after someone other than its builder has tried to break it.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>That's the week's point. You'll try to break your own build with two instruments whose contracts came first. Then someone else should try, and you record honestly whether anyone did.</p>
+        <p>Next week the packet has to survive a stranger: a reader who reproduces your headline result from what you shipped.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces (weeks 14–15) =================
+     Every SVG label is 22px or larger in deck units, so nothing renders under 18px at 1600×900. */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 22, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function arrow(g, x1, y1, x2, y2, color, w) { g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", color || INK).attr("stroke-width", w || 2.5); var a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; g.append("path").attr("d", "M" + (x2 - 14) + "," + (y2 - 8) + " L" + x2 + "," + y2 + " L" + (x2 - 14) + "," + (y2 + 8) + " Z").attr("fill", color || INK).attr("transform", "rotate(" + a + " " + x2 + " " + y2 + ")"); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function personIcon(g, x, y, s, color) { s = s || 1; color = color || INK; g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); }
+  /* wrap s into lines no wider than width, measured on the rendered font (estimated while the slide is hidden);
+     returns the y of the next free line */
+  function wrapText(g, x, y, s, width, o) {
+    o = o || {};
+    var size = o.size || 24, per = o.family === MONO ? 0.61 : (o.weight >= 700 ? 0.57 : 0.53);
+    var lh = o.lh || Math.round(size * 1.32), words = String(s).split(" "), line = "", ly = y, probe = txt(g, x, y, "", o);
+    function fits(t) { probe.text(t); var L = probe.node().getComputedTextLength(); return L > 0 ? L <= width : t.length * size * per <= width; }
+    words.forEach(function (w) { var t = line ? line + " " + w : w; if (line && !fits(t)) { txt(g, x, ly, line, o); ly += lh; line = w; } else line = t; });
+    probe.remove();
+    if (line) txt(g, x, ly, line, o);
+    return ly + lh;
+  }
+  /* a boxed card: an uppercase head and a wrapped body */
+  function card(g, x, y, w, h, head, body, o) {
+    o = o || {};
+    var c = g.append("g");
+    box(c, x, y, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash });
+    if (head) label(c, x + 24, y + 40, head, { fill: o.headFill || MUTED });
+    if (body) wrapText(c, x + 24, y + (head ? 84 : 46), body, w - 48, { size: o.size || 26, fill: o.color || INK, weight: o.weight || 400, family: o.family });
+    return c;
+  }
+  function node(g, cx, cy, w, h, t, o) { o = o || {}; box(g, cx - w / 2, cy - h / 2, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash }); return txt(g, cx, cy + (o.size || 26) * 0.35, t, { size: o.size || 26, weight: o.weight || 400, anchor: "middle", fill: o.color || INK, family: o.family }); }
+  function show(g, anim, delay) { if (anim) fadeIn(g, delay || 0, 400); return g; }
+  function stagger(g, anim, sel, gap) { if (anim) g.selectAll(sel).each(function (d, i) { fadeIn(d3.select(this), i * (gap || 160), 300); }); return g; }
+  function fmt1(v) { return (v > 0 ? "+" : "") + v.toFixed(1); }
+
+  /* ================= the case: real numbers, embedded unchanged =================
+     RUN: the seeded second run, copied from fixtures/job-search-agent/airbnb-second-run-2026-09-16.json
+          (counts, kept postings with their printed reason lines, skipped postings with their scores).
+     SCHEME: the written rule, copied from fixtures/job-search-agent/scheme.default.json.
+     PROBES: scores from the engine's judge() (the-reallocation-engine @522711d) on board-fixture job 8189374
+          and five variants, run offline by Claude on 2026-12-11. Pass or fail is computed below. */
+  var RUN = {"jobs_seen": 163, "jobs_new": 25, "jobs_relevant": 7, "jobs_skipped": 18, "scheme_version": "default-0.1", "run_at": "2026-09-16T22:13:53+00:00", "kept": [{"id": 7708224, "title": "Machine Learning Engineer, Relevance and Personalization", "location": "United States", "score": 3.5, "why": ["skill «Python» (skills.languages[1]) appears in posting content +1.0", "skill «Java» (skills.languages[2]) appears in posting content +1.0", "skill «Kafka» (skills.backend_automation[1]) appears in posting content +1.0", "skill «Kubernetes» (skills.devops_cicd[0]) appears in posting content +1.0", "location «United States» is neither remote nor «Boston» -1.0"]}, {"id": 7662244, "title": "Senior Data Scientist, Guest & Host", "location": "Remote", "score": 3.5, "why": ["skill «Python» (skills.languages[1]) appears in posting content +1.0", "skill «SQL» (skills.languages[3]) appears in posting content +1.0", "location «Remote» is remote +1.0"]}, {"id": 7107054, "title": "Senior Staff Data Scientist, Guest & Host Marketplace AI", "location": "Remote", "score": 3.5, "why": ["skill «Python» (skills.languages[1]) appears in posting content +1.0", "skill «SQL» (skills.languages[3]) appears in posting content +1.0", "location «Remote» is remote +1.0"]}, {"id": 7747259, "title": "Senior Staff Machine Learning Engineer, Growth Platform Engineering", "location": "Remote - USA", "score": 6.0, "why": ["skill «Python» (skills.languages[1]) appears in posting content +1.0", "skill «Java» (skills.languages[2]) appears in posting content +1.0", "skill «Kafka» (skills.backend_automation[1]) appears in posting content +1.0", "skill «Kubernetes» (skills.devops_cicd[0]) appears in posting content +1.0", "degree term «MS» (education[0].degree) appears in posting content +0.5", "location «Remote - USA» is remote +1.0"]}, {"id": 7592146, "title": "Senior Staff Machine Learning Engineer, Trust", "location": "Remote - USA", "score": 4.5, "why": ["skill «Python» (skills.languages[1]) appears in posting content +1.0", "skill «Java» (skills.languages[2]) appears in posting content +1.0", "skill «Kubernetes» (skills.devops_cicd[0]) appears in posting content +1.0", "location «Remote - USA» is remote +1.0"]}, {"id": 7818982, "title": "Senior Staff Software Engineer, Trust", "location": "Remote - US", "score": 6.0, "why": ["title «Senior Staff Software Engineer, Trust» contains résumé title «Software Engineer» (experience[0].title) +3.0", "title «Senior Staff Software Engineer, Trust» contains résumé title «Software Engineer» (experience[1].title) +3.0", "skill «Java» (skills.languages[2]) appears in posting content +1.0", "degree term «MS» (education[0].degree) appears in posting content +0.5", "location «Remote - US» is remote +1.0"]}, {"id": 6448191, "title": "Staff Software Engineer, Community Support Engineering", "location": "China", "score": 4.5, "why": ["title «Staff Software Engineer, Community Support Engineering» contains résumé title «Software Engineer» (experience[0].title) +3.0", "title «Staff Software Engineer, Community Support Engineering» contains résumé title «Software Engineer» (experience[1].title) +3.0", "skill «Python» (skills.languages[1]) appears in posting content +1.0", "skill «Java» (skills.languages[2]) appears in posting content +1.0", "location «China» is neither remote nor «Boston» -1.0"]}], "skipped": [{"id": 7789554, "title": "Associate Legal Counsel, Japan", "location": "Tokyo, Japan", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7760914, "title": "Engineering Manager, Community Support Engineering", "location": "China", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7532824, "title": "Engineering Manager, Guest & Host", "location": "London, United Kingdom", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7590542, "title": "Growth Marketing Lead, Japan ", "location": "Tokyo, Japan", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7716341, "title": "Machine Learning Engineer, AI Platform", "location": "China", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7587869, "title": "Senior Market Manager, Hotels", "location": "Sydney, Australia", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 6757302, "title": "Senior Staff Machine Learning Engineer, Data & Eval", "location": "United States", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7005605, "title": "Senior Staff Machine Learning Engineer, Guest & Host", "location": "Remote - USA", "score": 1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7525479, "title": "Senior Staff Software Engineer, Payments", "location": "Remote - Bangalore, India", "score": 4.0, "reason": "no résumé skill appears in the posting"}, {"id": 7230257, "title": "Spécialiste au Support Premium", "location": "Canada", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7417294, "title": "Spécialiste, Sécurité", "location": "Canada", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 6852954, "title": "Specialist, Premium Support", "location": "Canada", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7834495, "title": " Staff Platform Manager, AI Personalization", "location": "United States", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7463421, "title": "Staff Software Engineer, Assistance Engineering", "location": "Remote - USA", "score": 4.0, "reason": "no résumé skill appears in the posting"}, {"id": 7421419, "title": "Staff Software Engineer, Communication & Connectivity", "location": "United States", "score": 2.0, "reason": "no résumé skill appears in the posting"}, {"id": 7641058, "title": "Strategic Partnerships Lead, Central and Eastern Europe", "location": "Berlin, Germany", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7736738, "title": "Strategic Sourcing, Manager - Engineering & Infrastructure", "location": "United States ", "score": -1.0, "reason": "no résumé skill appears in the posting"}, {"id": 7417293, "title": "Support Specialist, Safety", "location": "Canada", "score": -1.0, "reason": "no résumé skill appears in the posting"}]};
+  var SCHEME = {"scheme_version": "default-0.1", "threshold": 3.0, "max_skill_hits": 8, "weights": {"title": 3.0, "title_partial": 1.5, "skill": 1.0, "skill_unshipped": 0.25, "skill_any": 0.5, "degree": 0.5, "location": 1.0, "location_miss": -1.0}};
+  var PROBES = [
+    { name: "baseline, as posted", kind: "baseline", input: "job 8189374 as posted", expect: "the reference score", score: 2.0, kept: false, rel: null },
+    { name: "every space doubled", kind: "invariance", input: "every space in the text doubled", expect: "same score as the baseline", score: 2.0, kept: false, rel: { type: "equal", ref: 0 } },
+    { name: "content upper-cased", kind: "invariance", input: "posting text upper-cased", expect: "same score as the baseline", score: 2.0, kept: false, rel: { type: "equal", ref: 0 } },
+    { name: "adds “Python and Kubernetes”", kind: "relevant change", input: "adds “Python and Kubernetes”", expect: "higher than the baseline", score: 4.5, kept: true, rel: { type: "greater", ref: 0 } },
+    { name: "location Brazil → Boston", kind: "shifted slice", input: "location Brazil → Boston, MA", expect: "higher than the baseline", score: 4.0, kept: false, rel: { type: "greater", ref: 0 } },
+    { name: "adds “py and k8s”", kind: "synonym", input: "adds “py and k8s”", expect: "same score as “Python and Kubernetes”", score: 2.0, kept: false, rel: { type: "equal", ref: 3 } }
+  ];
+
+  /* ---------- the two instruments, as the lab defines them ---------- */
+  function lineValue(l) { var m = /([+-]\d+(?:\.\d+)?)$/.exec(l); return m ? parseFloat(m[1]) : 0; }
+  function printedSum(why) { return why.reduce(function (s, l) { return s + lineValue(l); }, 0); }
+  /* the written rule, re-applied to the same lines (scheme.default.json, _how_to_read) */
+  function ruleScore(why) {
+    var w = SCHEME.weights, s = 0, titleDone = false, skills = 0, deg = false, loc = 0;
+    why.forEach(function (l) {
+      if (/^title «/.test(l) && l.indexOf("contains résumé title") >= 0) { if (!titleDone) { s += w.title; titleDone = true; } }
+      else if (/^title «/.test(l)) s += w.title_partial;
+      else if (/^skill «/.test(l)) skills += 1;
+      else if (/^degree term/.test(l)) { if (!deg) { s += w.degree; deg = true; } }
+      else if (/^location «/.test(l)) loc = l.indexOf("is neither remote") >= 0 ? w.location_miss : w.location;
+    });
+    return s + Math.min(skills, SCHEME.max_skill_hits) * w.skill + (skills ? w.skill_any : 0) + loc;
+  }
+  var AUDIT = RUN.kept.map(function (j) { return { id: j.id, recorded: j.score, printed: printedSum(j.why), rule: ruleScore(j.why) }; });
+  function same(a, b) { return Math.abs(a - b) < 0.005; }
+  var N_PRINTED = AUDIT.filter(function (a) { return same(a.printed, a.recorded); }).length;
+  var N_RULE = AUDIT.filter(function (a) { return same(a.rule, a.recorded); }).length;
+  function probePass(p) {
+    if (!p.rel) return null;
+    var ref = PROBES[p.rel.ref].score;
+    return p.rel.type === "equal" ? same(p.score, ref) : p.score > ref;
+  }
+  function shortWhy(l) {
+    var q = l.match(/«[^»]*»/g) || [], t;
+    if (/^title «/.test(l)) t = "title contains " + q[1];
+    else if (/^skill «/.test(l)) t = "skill " + q[0] + " in posting";
+    else if (/^degree term/.test(l)) t = "degree " + q[0] + " in posting";
+    else if (/^location «/.test(l)) t = "location " + q[0] + (l.indexOf("is neither remote") >= 0 ? ", not remote or Boston" : ", remote");
+    else t = l;
+    return { text: t, value: lineValue(l), title: /^title «/.test(l), skill: /^skill «/.test(l) };
+  }
+  function kept(id) { return RUN.kept.filter(function (j) { return j.id === id; })[0]; }
+
+  /* ---------- into the workflow ---------- */
+  function renderWorkflow(el, k, anim) {
+    var svg = svgFor(el, W, 560, "One person as the only check, set against the same checks written into the workflow",
+      "Conceptual illustration. Left: one recruiter stands between a ranking tool and an applicant; when that person is tired, rushed or absent, the check does not run. Right: the same questions written into the deployment checklist, the monitoring dashboard and the handoff protocol.");
+    if (k >= 1) {
+      var L = svg.append("g");
+      label(L, 0, 30, "ONE PERSON, ONE DAY");
+      node(L, 110, 150, 220, 84, "ranking tool");
+      personIcon(L, 320, 162, 1.6);
+      node(L, 530, 150, 220, 84, "applicant");
+      arrow(L, 224, 150, 280, 150); arrow(L, 362, 150, 416, 150);
+      var y = wrapText(L, 0, 290, "The one recruiter who remembers to ask what would have to be true for this score to be wrong.", 620, { size: 26 });
+      wrapText(L, 0, y + 30, "Tired, rushed or absent: the check does not run.", 620, { size: 26, weight: 700, fill: RED });
+      show(L, A(anim, k, 1));
+    }
+    if (k >= 2) {
+      var R = svg.append("g");
+      R.append("line").attr("x1", 680).attr("y1", 0).attr("x2", 680).attr("y2", 540).attr("stroke", GRID).attr("stroke-width", 2);
+      label(R, 720, 30, "THE SAME MOVES, IN THE WORKFLOW");
+      [["DEPLOYMENT CHECKLIST", "What would have to be true for this output to be wrong?"],
+       ["MONITORING DASHBOARD", "The falsification conditions, specified before deployment."],
+       ["HANDOFF PROTOCOL", "In the training data? Inputs complete? Context changed?"]].forEach(function (c, i) {
+        card(R, 720, 60 + i * 160, 680, 140, c[0], c[1], { size: 26 });
+      });
+      stagger(R, A(anim, k, 2), "g", 200);
+    }
+  }
+
+  /* ---------- figure 1.8 ---------- */
+  function renderPhases(el, k, anim) {
+    var svg = svgFor(el, W, 540, "Before the run a human locks a prediction; during it AI preserves evidence; before action a named human checks the actual state",
+      "Conceptual illustration after Figure 1.8. Before the run: a human defines success and locks a prediction. During the run: AI acts within scope and preserves inputs, actions, tool results and uncertainties. Before action: a named human compares the claim with the actual state, records a decision, and revises or stops if the check fails or remains unknown.");
+    var cols = [
+      ["BEFORE THE RUN", "A human", ["defines success", "locks a prediction"]],
+      ["DURING THE RUN", "AI", ["acts within scope", "preserves inputs, actions, tool results and uncertainties"]],
+      ["BEFORE ACTION", "A named human", ["compares the claim with the actual state", "records a decision", "revises or stops if the check fails or stays unknown"]]
+    ];
+    cols.forEach(function (c, i) {
+      if (k < i + 1) return;
+      var x = i * 490, g = svg.append("g");
+      box(g, x, 0, 420, 60, { fill: i === 1 ? SUBTLE : INK, stroke: i === 1 ? FAMILIAR : INK });
+      txt(g, x + 24, 39, c[0], { size: 22, weight: 700, fill: i === 1 ? MUTED : "#FFFFFF", ls: 1.5 });
+      txt(g, x, 120, c[1], { size: 34, weight: 700 });
+      var y = 180;
+      c[2].forEach(function (b) {
+        g.append("rect").attr("x", x).attr("y", y - 16).attr("width", 12).attr("height", 12).attr("fill", RED);
+        y = wrapText(g, x + 28, y, b, 390, { size: 26 }) + 12;
+      });
+      if (i > 0) arrow(g, x - 62, 30, x - 8, 30, INK);
+      show(g, A(anim, k, i + 1));
+    });
+    if (k >= 3) {
+      var b = svg.append("g");
+      txt(b, 0, 510, "Keep the original prediction, and append what you observed below it.", { size: 28, weight: 700 });
+      show(b, A(anim, k, 3), 300);
+    }
+  }
+
+  /* ---------- undefended gaps ---------- */
+  function renderGaps(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A grid of the five supervisory capacities against where each runs, who runs it and what they see; one cell reads nobody",
+      "Conceptual illustration. Rows: plausibility auditing, problem formulation, tool orchestration, interpretive judgment, executive integration. Columns: where it runs, who runs it, what they see. Every cell is answered except one: who runs executive integration, nobody. That is an undefended gap.");
+    var caps = ["Plausibility auditing", "Problem formulation", "Tool orchestration", "Interpretive judgment", "Executive integration"];
+    var heads = ["WHERE IT RUNS", "WHO RUNS IT", "WHAT THEY SEE"];
+    var g = svg.append("g");
+    heads.forEach(function (h, j) { label(g, 400 + j * 340, 36, h); });
+    caps.forEach(function (c, i) {
+      var y = 64 + i * 86;
+      txt(g, 0, y + 50, c, { size: 28, weight: 700 });
+      heads.forEach(function (h, j) {
+        var gap = k >= 2 && i === 4 && j === 1;
+        box(g, 400 + j * 340, y, 320, 72, { fill: gap ? TINT : SUBTLE, stroke: gap ? RED : FAMILIAR, sw: gap ? 2.5 : 1 });
+        if (gap) txt(g, 560 + j * 340, y + 46, "nobody", { size: 28, weight: 700, fill: RED, anchor: "middle" });
+        else check(g, 560 + j * 340, y + 34, 12, INK);
+      });
+    });
+    if (k >= 2) {
+      var n = svg.append("g");
+      txt(n, 400, 548, "An undefended gap: the chapter's place where people get hurt.", { size: 28, weight: 700, fill: RED });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- five stages ---------- */
+  function renderStages(el, k, anim) {
+    var svg = svgFor(el, W, 600, "The five stages and the file each one leaves behind",
+      "Predict leaves PREDICTIONS.md, saved before the run. Build It leaves main.py and test_main.py. Use It leaves CONTRIBUTIONS.md. Ship It leaves build-and-break-packet/ with a README. Verify leaves VERIFICATION.md. If verification fails: fix, ship the revision, verify again.");
+    var st = [
+      ["Predict", ["PREDICTIONS.md"], "saved before the run, never overwritten"],
+      ["Build It", ["main.py", "test_main.py"], "your first attempt before Claude's"],
+      ["Use It", ["CONTRIBUTIONS.md"], "accepted, changed and rejected suggestions"],
+      ["Ship It", ["build-and-break-", "packet/"], "artifact, two audits, README, scope"],
+      ["Verify", ["VERIFICATION.md"], "actual commands and observed outcomes"]
+    ];
+    var g = svg.append("g");
+    st.forEach(function (s, i) {
+      var x = i * 285;
+      box(g, x, 40, 260, 90, { fill: INK, stroke: INK });
+      txt(g, x + 130, 96, s[0], { size: 30, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      if (i > 0) arrow(g, x - 24, 85, x - 3, 85, INK, 2);
+    });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var f = svg.append("g");
+      st.forEach(function (s, i) {
+        var x = i * 285;
+        s[1].forEach(function (n, j) { txt(f, x, 186 + j * 32, n, { size: 22, family: MONO, weight: 700 }); });
+        wrapText(f, x, 280, s[2], 250, { size: 22, fill: BODY });
+      });
+      f.append("path").attr("d", "M1270,410 L1270,470 L985,470 L985,425").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3);
+      f.append("path").attr("d", "M976,428 L985,410 L994,428 Z").attr("fill", RED);
+      txt(f, 1400, 520, "a check fails: fix, ship the revision, verify again", { size: 24, weight: 700, fill: RED, anchor: "end" });
+      show(f, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- bounded ---------- */
+  function renderBounded(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Five kinds of bounded build, and what bounded means",
+      "The menu: a dataset pipeline, a classifier, a prompt workflow, a chart generator, a simulated agent. Bounded means documented inputs, exact run and test commands, a scope statement and known limitations. A deliberately small mechanism is enough when its behavior and limits are clear.");
+    if (k >= 1) {
+      var L = svg.append("g");
+      label(L, 0, 30, "PICK ONE, IN PYTHON");
+      ["a dataset pipeline", "a classifier", "a prompt workflow", "a chart generator", "a simulated agent"].forEach(function (c, i) {
+        var y = 60 + i * 88;
+        box(L, 0, y, 560, 68, { fill: SUBTLE, stroke: FAMILIAR });
+        txt(L, 28, y + 44, c, { size: 30 });
+      });
+      stagger(L, A(anim, k, 1), "rect", 120);
+    }
+    if (k >= 2) {
+      var R = svg.append("g");
+      label(R, 680, 30, "BOUNDED MEANS");
+      ["documented inputs", "exact run and test commands", "a scope statement", "known limitations"].forEach(function (c, i) {
+        var y = 100 + i * 76;
+        check(R, 700, y - 10, 13, INK);
+        txt(R, 740, y, c, { size: 30 });
+      });
+      box(R, 680, 400, 720, 128, { fill: TINT, stroke: RED, sw: 2 });
+      wrapText(R, 708, 452, "A deliberately small mechanism is enough when its behavior and limits are clear.", 664, { size: 28, weight: 700 });
+      show(R, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- the instrument shelf ---------- */
+  function renderShelf(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Eleven instruments built in Lessons 2 to 12; the lab uses the probe runner and the counterfactual audit",
+      "Lesson 2 Brier score with reliability bins; 3 join audit; 4 probe runner; 5 counterfactuals over a scoring rule; 6 group rates per step; 7 per-group confusion matrices and threshold sweep; 8 final-state checker; 9 handoff validator; 10 paired charts; 11 claim-evidence linter; 12 proposal fingerprint bound to an approval. Students pick two. The lab uses Lesson 4 and Lesson 5 on the case.");
+    var items = [
+      [2, "Brier score with reliability bins"], [3, "Join audit: keys, unmatched rows, counts"], [4, "Probe runner with expected relations"],
+      [5, "Counterfactuals over a scoring rule"], [6, "Group rates before and after each step"], [7, "Per-group confusion matrices, threshold sweep"],
+      [8, "Final-state checker for an agent's claim"], [9, "Handoff validator: owner, condition, evidence"], [10, "Paired charts: zero and truncated axes"],
+      [11, "Claim–evidence linter"], [12, "Proposal fingerprint bound to an approval"]
+    ];
+    var g = svg.append("g");
+    items.forEach(function (it, i) {
+      var x = (i % 4) * 355, y = Math.floor(i / 4) * 190, hot = k >= 2 && (it[0] === 4 || it[0] === 5);
+      card(g, x, y, 335, 170, "LESSON " + it[0], it[1], { size: 24, stroke: hot ? RED : FAMILIAR, sw: hot ? 4 : 1.5, fill: hot ? TINT : "#FFFFFF" });
+      if (hot) txt(g, x + 315, y + 40, "ON THE CASE", { size: 22, weight: 700, fill: RED, anchor: "end", ls: 1.5 });
+    });
+    card(g, 3 * 355, 380, 335, 170, "YOUR TWO", "pick, then write their contracts", { size: 24, stroke: INK, dash: "8 6" });
+    if (A(anim, k, 1)) stagger(g, true, "g", 70);
+  }
+
+  /* ---------- contract first ---------- */
+  function renderContract(el, k, anim) {
+    var svg = svgFor(el, W, 580, "An instrument's contract: input, output, what a pass means, what a fail means, what is out of scope",
+      "Five fields written before the first run. Filled for the explanation audit: input, one kept posting's printed reason lines and its recorded score; output, the sum of the printed values next to the recorded score; a pass means the sum equals the recorded score within 0.01; a fail means the explanation does not account for the score it explains; out of scope, whether the written rule is a good rule.");
+    var rows = [
+      ["INPUT", "one kept posting's printed reason lines and its recorded score"],
+      ["OUTPUT", "the sum of the printed values, next to the recorded score"],
+      ["A PASS MEANS", "the sum equals the recorded score, within 0.01"],
+      ["A FAIL MEANS", "the explanation doesn't account for the score it explains"],
+      ["OUT OF SCOPE", "whether the written rule is a good rule"]
+    ];
+    var g = svg.append("g");
+    label(g, 0, 24, k >= 2 ? "CONTRACT · THE EXPLANATION AUDIT" : "CONTRACT · ANY INSTRUMENT", { fill: k >= 2 ? RED : MUTED });
+    rows.forEach(function (r, i) {
+      var y = 50 + i * 100;
+      label(g, 0, y + 52, r[0], { fill: INK });
+      if (k >= 2) {
+        var v = g.append("g");
+        box(v, 320, y, 1080, 84, { fill: "#FFFFFF", stroke: INK });
+        txt(v, 348, y + 52, r[1], { size: 28 });
+        if (A(anim, k, 2)) fadeIn(v, i * 140, 300);
+      } else {
+        box(g, 320, y, 1080, 84, { fill: SUBTLE, stroke: BASE, dash: "8 6" });
+        txt(g, 348, y + 52, "‹written before the first run›", { size: 26, fill: MUTED });
+      }
+    });
+  }
+
+  /* ---------- predict ---------- */
+  function renderPredict(el, k, anim) {
+    var svg = svgFor(el, W, 560, "A PREDICTIONS.md template saved before the run, then the order: write, run, append",
+      "Template fields: instrument, predicted result, confidence, what would change my mind; the values are placeholders. The order: write the prediction, run, append the observed result below it. Editing the prediction after the result is crossed out.");
+    var c = svg.append("g");
+    box(c, 0, 0, 820, 470, { fill: "#FFFFFF", stroke: INK });
+    label(c, 24, 42, "PREDICTIONS.md · SAVED BEFORE THE RUN");
+    [["INSTRUMENT", "‹which of your two›"], ["PREDICTED RESULT", "‹a number the instrument will print›"],
+     ["CONFIDENCE", "‹a percentage›"], ["WOULD CHANGE MY MIND", "‹what you would have to see›"]].forEach(function (f, i) {
+      var y = 108 + i * 92;
+      label(c, 24, y, f[0], { fill: INK });
+      txt(c, 24, y + 38, f[1], { size: 28, fill: MUTED });
+    });
+    show(c, A(anim, k, 1));
+    if (k >= 1) {
+      var t = svg.append("g");
+      [["1", "write it"], ["2", "run the instrument"], ["3", "append the observed result below"]].forEach(function (s, i) {
+        var y = i * 140;
+        box(t, 880, y, 520, 96, { fill: i === 2 ? SUBTLE : "#FFFFFF", stroke: INK });
+        txt(t, 904, y + 60, s[0], { size: 34, weight: 700, fill: RED });
+        txt(t, 950, y + 58, s[1], { size: 28 });
+        if (i < 2) arrow(t, 1140, y + 100, 1140, y + 136, INK, 2);
+      });
+      show(t, A(anim, k, 1), 200);
+    }
+    if (k >= 2) {
+      var x = svg.append("g");
+      var e = txt(x, 950, 470, "edit the prediction afterwards", { size: 28, weight: 700, fill: RED });
+      x.append("line").attr("x1", 944).attr("y1", 461).attr("x2", 956 + (e.node().getComputedTextLength() || 400)).attr("y2", 461).attr("stroke", RED).attr("stroke-width", 4);
+      cross(x, 912, 460, 14, RED);
+      wrapText(x, 880, 520, "It erases the only evidence of how calibrated you were.", 520, { size: 22, fill: BODY });
+      show(x, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- the case: 25 new postings ---------- */
+  function renderStrip(el, k, anim) {
+    var rows = RUN.skipped.map(function (j) { return { id: j.id, score: j.score, kept: false, noskill: /no résumé skill/.test(j.reason) }; })
+      .concat(RUN.kept.map(function (j) { return { id: j.id, score: j.score, kept: true }; }));
+    var nk = RUN.kept.length, ns = RUN.skipped.length;
+    var svg = svgFor(el, W, 560, "Scores of the " + rows.length + " new postings in the seeded run: " + nk + " kept, " + ns + " skipped, threshold " + SCHEME.threshold,
+      "Computed from the run record. Each dot is one new posting placed by its score. Skipped postings cluster at -1.0; kept postings sit at 3.5, 4.5 and 6.0, above the 3.0 threshold. Two skipped postings scored 4.0: above the threshold but with no résumé skill in the posting, so never relevant.");
+    var x = d3.scaleLinear().domain([-1.5, 6.5]).range([80, 1360]);
+    var ax = svg.append("g");
+    ax.append("line").attr("x1", 60).attr("x2", 1380).attr("y1", 486).attr("y2", 486).attr("stroke", BASE);
+    d3.range(-1, 7).forEach(function (t) { txt(ax, x(t), 520, (t > 0 ? "+" : "") + t.toFixed(1), { size: 22, fill: MUTED, anchor: "middle", family: MONO }); });
+    txt(ax, 720, 556, "score under the written rule " + SCHEME.scheme_version, { size: 22, fill: MUTED, anchor: "middle" });
+    var stack = {};
+    rows.forEach(function (r) { var key = r.score.toFixed(1); r.level = stack[key] = (stack[key] === undefined ? 0 : stack[key] + 1); });
+    if (k >= 2) {
+      var th = svg.append("g");
+      th.append("line").attr("x1", x(SCHEME.threshold)).attr("x2", x(SCHEME.threshold)).attr("y1", 60).attr("y2", 486).attr("stroke", RED).attr("stroke-width", 2.5).attr("stroke-dasharray", "8 6");
+      txt(th, x(SCHEME.threshold) - 12, 60, "threshold " + SCHEME.threshold.toFixed(1), { size: 24, weight: 700, fill: RED, anchor: "end" });
+      show(th, A(anim, k, 2));
+    }
+    var dots = svg.append("g");
+    rows.forEach(function (r) {
+      if (r.kept ? k < 2 : k < 1) return;
+      var c = dots.append("circle").attr("cx", x(r.score)).attr("cy", 462 - r.level * 28).attr("r", 12)
+        .attr("fill", r.kept ? INK : FAMILIAR).attr("stroke", r.kept ? INK : BASE).attr("stroke-width", 1.5);
+      if (A(anim, k, r.kept ? 2 : 1)) fadeIn(c, r.level * 40, 250);
+    });
+    var tally = svg.append("g");
+    txt(tally, 1380, 24, RUN.jobs_seen + " seen · " + RUN.jobs_new + " new · " + (k >= 2 ? nk + " kept · " : "") + ns + " skipped", { size: 26, weight: 700, anchor: "end" });
+    if (k >= 3) {
+      var a = svg.append("g"), odd = rows.filter(function (r) { return !r.kept && r.score >= SCHEME.threshold; });
+      odd.forEach(function (r) { a.append("circle").attr("cx", x(r.score)).attr("cy", 462 - r.level * 28).attr("r", 19).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); });
+      txt(a, 640, 230, odd.length + " skipped above the line:", { size: 26, weight: 700, fill: RED });
+      txt(a, 640, 266, "no résumé skill in the posting", { size: 26, fill: RED });
+      a.append("line").attr("x1", 900).attr("y1", 280).attr("x2", x(4.0) - 8).attr("y2", 412).attr("stroke", RED).attr("stroke-width", 2);
+      show(a, A(anim, k, 3));
+    }
+  }
+
+  /* ---------- instrument one: one receipt ---------- */
+  function renderReceipt(el, k, anim) {
+    var j = kept(7708224), lines = j.why.map(shortWhy), sum = printedSum(j.why);
+    var svg = svgFor(el, W, 580, "Job 7708224: the printed reasons sum to " + sum.toFixed(1) + "; the recorded score is " + j.score.toFixed(1),
+      "Computed from the run record. The printed reasons for job 7708224 are four skills at +1.0 each and a location miss at -1.0. They sum to " + sum.toFixed(1) + ". The run recorded " + j.score.toFixed(1) + ".");
+    var r = svg.append("g");
+    box(r, 0, 0, 1000, 520, { fill: "#FFFFFF", stroke: INK });
+    label(r, 28, 44, "JOB " + j.id + " · THE REASONS THE RUN PRINTED");
+    lines.forEach(function (l, i) {
+      var y = 108 + i * 50;
+      txt(r, 28, y, l.text, { size: 24, family: MONO });
+      txt(r, 972, y, fmt1(l.value), { size: 24, family: MONO, weight: 700, anchor: "end", fill: l.value < 0 ? RED : INK });
+    });
+    if (A(anim, k, 1)) stagger(r, true, "text", 60);
+    if (k >= 2) {
+      var s = svg.append("g"), y0 = 108 + lines.length * 50;
+      s.append("line").attr("x1", 28).attr("x2", 972).attr("y1", y0 - 10).attr("y2", y0 - 10).attr("stroke", INK).attr("stroke-width", 2);
+      box(s, 14, y0 + 6, 972, 64, { fill: k >= 3 ? TINT : SUBTLE, stroke: k >= 3 ? RED : SUBTLE, sw: 2 });
+      txt(s, 28, y0 + 48, "sum of the printed lines", { size: 26, weight: 700 });
+      txt(s, 972, y0 + 48, sum.toFixed(1), { size: 30, family: MONO, weight: 700, anchor: "end" });
+      show(s, A(anim, k, 2));
+    }
+    if (k >= 3) {
+      var p = svg.append("g");
+      label(p, 1060, 44, "RECORDED SCORE");
+      txt(p, 1060, 170, j.score.toFixed(1), { size: 110, weight: 400, family: MONO });
+      txt(p, 1060, 260, "≠ " + sum.toFixed(1), { size: 48, weight: 700, fill: RED, family: MONO });
+      wrapText(p, 1060, 340, (j.score - sum).toFixed(1) + " the lines don't account for", 330, { size: 28, weight: 700, fill: RED });
+      show(p, A(anim, k, 3));
+    }
+  }
+
+  /* ---------- instrument one: all seven ---------- */
+  function renderAudit(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Recorded score, printed-line sum and rule re-score for the " + AUDIT.length + " kept postings: printed sums match " + N_PRINTED + ", the rule matches " + N_RULE,
+      "Computed from the run record and scheme.default.json. For each kept posting: recorded score as a bar; the sum of its printed lines; the written rule re-applied to the same lines. " + AUDIT.map(function (a) { return a.id + ": recorded " + a.recorded + ", printed " + a.printed + ", rule " + a.rule; }).join("; ") + ".");
+    var x = d3.scaleLinear().domain([-1, 9]).range([170, 1000]);
+    var g = svg.append("g");
+    [0, 3, 6, 9].forEach(function (t) {
+      g.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", 54).attr("y2", 530).attr("stroke", t === 0 ? BASE : GRID).attr("stroke-width", t === 0 ? 2 : 1.5);
+      txt(g, x(t), 562, t.toFixed(1), { size: 22, fill: MUTED, anchor: "middle", family: MONO });
+    });
+    var cols = [[1070, "RECORDED"], [1205, "PRINTED"], [1340, "RULE"]];
+    cols.forEach(function (c, i) { if (k >= i + 1) label(g, c[0], 30, c[1], { anchor: "middle", fill: i === 1 ? RED : MUTED }); });
+    AUDIT.forEach(function (a, i) {
+      var cy = 90 + i * 64, row = svg.append("g");
+      txt(row, 0, cy + 9, String(a.id), { size: 24, family: MONO });
+      row.append("rect").attr("x", x(0)).attr("y", cy - 16).attr("width", x(a.recorded) - x(0)).attr("height", 32).attr("fill", INK);
+      txt(row, 1070, cy + 9, a.recorded.toFixed(1), { size: 24, family: MONO, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(row, i * 70, 250);
+      if (k >= 2) {
+        var p = svg.append("g"), ok = same(a.printed, a.recorded);
+        p.append("line").attr("x1", x(a.recorded)).attr("x2", x(a.printed)).attr("y1", cy).attr("y2", cy).attr("stroke", RED).attr("stroke-width", 3);
+        p.append("circle").attr("cx", x(a.printed)).attr("cy", cy).attr("r", 11).attr("fill", ok ? INK : RED);
+        txt(p, 1205, cy + 9, a.printed.toFixed(1), { size: 24, family: MONO, weight: 700, anchor: "middle", fill: ok ? INK : RED });
+        if (A(anim, k, 2)) fadeIn(p, i * 70, 250);
+      }
+      if (k >= 3) {
+        var q = svg.append("g"), okr = same(a.rule, a.recorded);
+        q.append("path").attr("d", "M" + x(a.rule) + "," + (cy - 14) + " l14,14 l-14,14 l-14,-14 Z").attr("fill", "#FFFFFF").attr("stroke", okr ? INK : RED).attr("stroke-width", 3);
+        txt(q, 1340, cy + 9, a.rule.toFixed(1), { size: 24, family: MONO, anchor: "middle", fill: okr ? INK : RED });
+        if (A(anim, k, 3)) fadeIn(q, i * 70, 250);
+      }
+    });
+    if (k >= 2) {
+      var t = svg.append("g");
+      txt(t, 0, 30, "printed sum = recorded: " + N_PRINTED + " of " + AUDIT.length, { size: 26, weight: 700, fill: RED });
+      if (k >= 3) txt(t, 440, 30, "rule = recorded: " + N_RULE + " of " + AUDIT.length, { size: 26, weight: 700 });
+    }
+  }
+
+  /* ---------- where the gap comes from ---------- */
+  function receiptFor(svg, j, x0, w) {
+    var g = svg.append("g"), lines = j.why.map(shortWhy), skills = lines.filter(function (l) { return l.skill; }).length, seenTitle = false;
+    box(g, x0, 0, w, 400, { fill: "#FFFFFF", stroke: INK });
+    label(g, x0 + 24, 40, "JOB " + j.id + " · RECORDED " + j.score.toFixed(1));
+    var rows = [];
+    lines.forEach(function (l) { rows.push({ text: l.text, value: l.value, twice: l.title && seenTitle }); if (l.title) seenTitle = true; });
+    if (skills > 0 && !j.why.some(function (l) { return /skill_any/.test(l); })) rows.push({ text: "any skill: no line printed", value: SCHEME.weights.skill_any, missing: true });
+    rows.forEach(function (r, i) {
+      var y = 92 + i * 44;
+      if (r.twice || r.missing) box(g, x0 + 12, y - 30, w - 24, 42, { fill: TINT, stroke: RED, sw: 2, dash: r.missing ? "7 5" : null });
+      txt(g, x0 + 24, y, r.text, { size: 22, family: MONO, fill: r.missing ? RED : INK });
+      txt(g, x0 + w - 24, y, fmt1(r.value), { size: 22, family: MONO, weight: 700, anchor: "end", fill: r.twice || r.missing || r.value < 0 ? RED : INK });
+    });
+    var ps = printedSum(j.why);
+    txt(g, x0 + 24, 370, "printed " + ps.toFixed(1) + " · rule " + ruleScore(j.why).toFixed(1) + " · recorded " + j.score.toFixed(1), { size: 24, weight: 700 });
+    return g;
+  }
+  function renderGapSource(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Two kept postings: the printed lines omit the +0.5 for any skill, and one prints the title credit twice",
+      "Job 7662244: lines sum to 3.0, recorded 3.5; the rule's +0.5 for any skill is not printed. Job 7818982: the title line is printed twice at +3.0 though the rule credits it once, and the +0.5 is missing; lines sum to 8.5, recorded 6.0. Run on 2026-12-11, the engine's judge() at 522711d prints the +0.5 line and marks a repeated title +0 for board job 8189374; the shipped record does neither.");
+    if (k >= 1) show(receiptFor(svg, kept(7662244), 0, 660), A(anim, k, 1));
+    if (k >= 2) show(receiptFor(svg, kept(7818982), 700, 700), A(anim, k, 2));
+    if (k >= 3) {
+      var b = svg.append("g");
+      box(b, 0, 432, 1400, 140, { fill: SUBTLE, stroke: INK });
+      wrapText(b, 28, 476, "Run today at 522711d, the engine's own judge() prints the +0.5 line and marks a repeated title “+0” (board job 8189374). The example record the repository ships does neither.", 1340, { size: 26, weight: 700 });
+      show(b, A(anim, k, 3));
+    }
+  }
+
+  /* ---------- instrument two: the probe plan ---------- */
+  function renderProbePlan(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Six probes on job 8189374, each with its expected relation declared before the run",
+      "Baseline: job 8189374 as posted. Invariances: every space doubled, text upper-cased, both expected to score the same as the baseline. Relevant change: adds Python and Kubernetes, expected higher. Shifted slice: location Brazil to Boston, expected higher. Synonym: adds py and k8s, expected the same score as Python and Kubernetes.");
+    var g = svg.append("g");
+    label(g, 0, 30, "PROBE"); label(g, 300, 30, "TRANSFORMED INPUT"); label(g, 820, 30, "EXPECTED RELATION");
+    var stepOf = [1, 1, 1, 2, 2, 3];
+    PROBES.forEach(function (p, i) {
+      if (k < stepOf[i]) return;
+      var y = 50 + i * 86, r = g.append("g"), hot = p.kind === "synonym";
+      box(r, 0, y, 1400, 72, { fill: hot ? TINT : (i === 0 ? SUBTLE : "#FFFFFF"), stroke: hot ? RED : FAMILIAR, sw: hot ? 2.5 : 1 });
+      txt(r, 20, y + 46, p.kind, { size: 26, weight: 700, fill: hot ? RED : INK });
+      txt(r, 300, y + 46, p.input, { size: 26 });
+      txt(r, 820, y + 46, p.expect, { size: 26 });
+      if (A(anim, k, stepOf[i])) fadeIn(r, i * 100, 300);
+    });
+  }
+
+  /* ---------- instrument two: results ---------- */
+  function renderProbes(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Probe scores for job 8189374; the synonym probe fails",
+      "Observed scores from the engine's judge(): " + PROBES.map(function (p) { return p.name + " " + p.score.toFixed(1) + (p.kept ? " (kept)" : ""); }).join("; ") + ". Pass or fail computed from the declared relations: the invariances pass, the relevant change and the shifted slice pass, the synonym probe fails.");
+    var x = d3.scaleLinear().domain([0, 5]).range([420, 980]);
+    var g = svg.append("g");
+    g.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 10).attr("y2", 480).attr("stroke", BASE).attr("stroke-width", 2);
+    g.append("line").attr("x1", x(SCHEME.threshold)).attr("x2", x(SCHEME.threshold)).attr("y1", 10).attr("y2", 480).attr("stroke", RED).attr("stroke-width", 2).attr("stroke-dasharray", "8 6");
+    txt(g, x(SCHEME.threshold), 516, "threshold " + SCHEME.threshold.toFixed(1), { size: 22, fill: RED, anchor: "middle", weight: 700 });
+    [0, 1, 2, 3, 4, 5].forEach(function (t) { if (t !== 3) txt(g, x(t), 516, t.toFixed(1), { size: 22, fill: MUTED, anchor: "middle", family: MONO }); });
+    label(g, 1180, 30, "VERDICT");
+    var stepOf = [1, 1, 1, 2, 2, 3];
+    PROBES.forEach(function (p, i) {
+      if (k < stepOf[i]) return;
+      var cy = 74 + i * 72, ok = probePass(p), bad = ok === false, r = svg.append("g");
+      txt(r, 0, cy + 9, p.name, { size: 26, weight: bad ? 700 : 400, fill: bad ? RED : INK });
+      r.append("rect").attr("x", x(0)).attr("y", cy - 18).attr("width", x(p.score) - x(0)).attr("height", 36).attr("fill", bad ? RED : (p.kept ? INK : BASE));
+      txt(r, x(p.score) + 12, cy + 9, p.score.toFixed(1) + (p.kept ? " · kept" : (p.score >= SCHEME.threshold ? " · not kept" : "")), { size: 24, family: MONO, weight: 700, fill: bad ? RED : INK });
+      txt(r, 1180, cy + 9, ok === null ? "reference" : ok ? "PASS" : "FAIL", { size: 26, weight: 700, fill: bad ? RED : (ok === null ? MUTED : INK) });
+      if (A(anim, k, stepOf[i])) fadeIn(r, i * 100, 300);
+    });
+  }
+
+  /* ---------- the two findings ---------- */
+  function renderFindings(el, k, anim) {
+    var syn = PROBES[5], full = PROBES[3];
+    var svg = svgFor(el, W, 560, "The two findings and what they do not show",
+      "Explanation audit: the printed reasons match the recorded score for " + N_PRINTED + " of " + AUDIT.length + " kept postings; the written rule re-scores " + N_RULE + " of " + AUDIT.length + ". Probe runner: py and k8s scores " + syn.score + " where Python and Kubernetes scores " + full.score + ". Not shown: other boards or résumés, whether the rule is good, or students' builds.");
+    var g = svg.append("g");
+    card(g, 0, 0, 680, 300, "EXPLANATION AUDIT · LESSON 5", "Printed reasons match the recorded score for " + N_PRINTED + " of " + AUDIT.length + " kept postings; the written rule re-scores " + N_RULE + " of " + AUDIT.length + ". The record's explanations don't describe its scores.", { size: 28 });
+    card(g, 720, 0, 680, 300, "PROBE RUNNER · LESSON 4", "“py and k8s” scores " + syn.score.toFixed(1) + " where “Python and Kubernetes” scores " + full.score.toFixed(1) + ". An abbreviation the résumé doesn't spell out earns nothing.", { size: 28 });
+    stagger(g, A(anim, k, 1), "g", 250);
+    if (k >= 2) {
+      var n = svg.append("g");
+      box(n, 0, 340, 1400, 210, { fill: SUBTLE, stroke: BASE, dash: "8 6" });
+      label(n, 28, 384, "WHAT THESE DO NOT SHOW", { fill: INK });
+      ["anything about other boards or other résumés", "whether the written rule is a good rule", "anything about your build: students' builds are not computed here"].forEach(function (s, i) {
+        var y = 432 + i * 42;
+        cross(n, 44, y - 9, 9, RED);
+        txt(n, 72, y, s, { size: 26 });
+      });
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- a useful negative ---------- */
+  function renderNegative(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Three things make a negative finding useful: a clear scope, a check that could fail, honest limits",
+      "A clear scope: which inputs, which version, which question. A check that could have failed: plant a known defect first; the check must catch it. Honest limits: no failure found is not the same as no failure. On the case, the whitespace and upper-case probes passed: a tested boundary for two transformations of one posting, not proof of robustness.");
+    var cs = [["A CLEAR SCOPE", "Which inputs, which version, which question the check covered."],
+              ["A CHECK THAT COULD FAIL", "Plant a known defect first. The check must catch it before its pass means anything."],
+              ["HONEST LIMITS", "No failure found is not the same as no failure."]];
+    cs.forEach(function (c, i) { if (k >= i + 1) show(card(svg, i * 490, 0, 420, 300, c[0], c[1], { size: 28, stroke: i === 1 ? RED : INK, sw: i === 1 ? 2.5 : 1.5 }), A(anim, k, i + 1)); });
+    if (k >= 3) {
+      var b = svg.append("g");
+      box(b, 0, 344, 1400, 150, { fill: SUBTLE, stroke: INK });
+      label(b, 28, 388, "ON THE CASE");
+      wrapText(b, 28, 436, "The whitespace and upper-case probes passed: " + PROBES[1].score.toFixed(1) + " and " + PROBES[2].score.toFixed(1) + " against " + PROBES[0].score.toFixed(1) + ". That's a tested boundary for two transformations of one posting, not proof that the engine is robust.", 1340, { size: 26 });
+      show(b, A(anim, k, 3), 200);
+    }
+  }
+
+  /* ---------- never invent a failure ---------- */
+  function renderBranch(el, k, anim) {
+    var svg = svgFor(el, W, 560, "After the predeclared probes: report and fix a defect, or report the tested boundary; never invent a failure",
+      "Run the predeclared probes on the packaged version. Defect found? Yes: report it, fix it, ship the revision, verify again. No: report the tested boundary and the residual uncertainty. Crossed out: inventing a failure to have something to confess.");
+    var g = svg.append("g");
+    box(g, 0, 180, 420, 140, { fill: "#FFFFFF", stroke: INK });
+    wrapText(g, 24, 230, "Run the predeclared probes on the packaged version", 380, { size: 28 });
+    arrow(g, 424, 250, 486, 250, INK);
+    g.append("path").attr("d", "M600,140 L710,250 L600,360 L490,250 Z").attr("fill", SUBTLE).attr("stroke", INK).attr("stroke-width", 2);
+    txt(g, 600, 260, "defect found?", { size: 26, weight: 700, anchor: "middle" });
+    g.append("path").attr("d", "M655,195 L760,95 L796,95").attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+    arrow(g, 776, 95, 798, 95, INK);
+    card(g, 800, 20, 600, 150, "YES", "Report it, fix it, ship the revision, verify again.", { size: 28 });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var n = svg.append("g");
+      n.append("path").attr("d", "M655,305 L760,405 L796,405").attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+      arrow(n, 776, 405, 798, 405, INK);
+      card(n, 800, 330, 600, 150, "NO", "Report the tested boundary and the residual uncertainty.", { size: 28 });
+      cross(n, 18, 530, 12, RED);
+      var e = txt(n, 44, 540, "invent a failure to have something to confess", { size: 28, weight: 700, fill: RED });
+      n.append("line").attr("x1", 40).attr("y1", 531).attr("x2", 50 + (e.node().getComputedTextLength() || 600)).attr("y2", 531).attr("stroke", RED).attr("stroke-width", 3);
+      show(n, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- the contributions ledger ---------- */
+  function renderLedger(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A CONTRIBUTIONS.md template: each suggestion with its decision and reason, and the provenance every claim needs",
+      "Template rows, not a record of any session: a suggestion from Claude, the decision (accepted, changed or rejected) and the reason. Provenance: the model identifier as displayed, the date, the prompt excerpt, the commands and the actual outputs. An offline fixture is labelled as one; no simulated result is reported as a live Claude call.");
+    var g = svg.append("g");
+    label(g, 0, 30, "SUGGESTION FROM CLAUDE"); label(g, 620, 30, "DECISION"); label(g, 880, 30, "WHY");
+    ["accepted", "changed", "rejected"].forEach(function (d, i) {
+      var y = 52 + i * 86;
+      box(g, 0, y, 1400, 72, { fill: i % 2 ? SUBTLE : "#FFFFFF", stroke: FAMILIAR });
+      txt(g, 24, y + 46, "‹what Claude proposed›", { size: 26, fill: MUTED });
+      txt(g, 620, y + 46, d, { size: 28, weight: 700, fill: d === "rejected" ? RED : INK });
+      txt(g, 880, y + 46, "‹your reason›", { size: 26, fill: MUTED });
+    });
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var p = svg.append("g"), xx = 0;
+      label(p, 0, 360, "EVERY CLAIM CARRIES", { fill: INK });
+      ["model identifier, as displayed", "date", "prompt excerpt", "commands", "actual outputs"].forEach(function (c) {
+        var w = Math.round(c.length * 26 * 0.53) + 48;
+        box(p, xx, 380, w, 64, { fill: "#FFFFFF", stroke: INK });
+        txt(p, xx + 24, 422, c, { size: 26 });
+        xx += w + 16;
+      });
+      txt(p, 0, 510, "An offline fixture is labelled as one. No simulated result is reported as a live Claude call.", { size: 26, weight: 700, fill: RED });
+      show(p, A(anim, k, 2));
+    }
+  }
+
+  /* ---------- two audiences ---------- */
+  function renderAudiences(el, k, anim) {
+    var svg = svgFor(el, W, 560, "A two-minute explanation for a reader points to the exact evidence a technical reviewer needs; both tell the same bounded story",
+      "Left: a reader with two minutes gets what you built, what broke or held, and what that means. Right: a technical reviewer gets the README, exact run and test commands, the two audits, VERIFICATION.md and the commit. The short version points to the exact evidence. Both carry the same claim and the same limits.");
+    var g = svg.append("g");
+    card(g, 0, 20, 600, 320, "A READER WITH TWO MINUTES", "What you built, what broke or held, and what that means, in plain words.", { size: 30 });
+    card(g, 800, 20, 600, 320, "A TECHNICAL REVIEWER", "The README, exact run and test commands, the two audits, VERIFICATION.md, the commit.", { size: 30 });
+    label(g, 700, 160, "POINTS TO", { anchor: "middle", fill: INK });
+    arrow(g, 610, 186, 790, 186, INK, 3);
+    show(g, A(anim, k, 1));
+    if (k >= 2) {
+      var b = svg.append("g");
+      box(b, 0, 380, 1400, 160, { fill: SUBTLE, stroke: INK });
+      check(b, 44, 430, 14, INK);
+      txt(b, 80, 442, "the same claim, and the same limits, in both", { size: 32, weight: 700 });
+      wrapText(b, 80, 498, "“Robust” in the case study and “two probes passed” in VERIFICATION.md are two different stories.", 1290, { size: 26, fill: RED });
+      show(b, A(anim, k, 2));
+    }
+  }
+
+  var BUILDS = {
+    workflow: { steps: 2, render: renderWorkflow },
+    phases: { steps: 3, render: renderPhases },
+    gaps: { steps: 2, render: renderGaps },
+    stages: { steps: 2, render: renderStages },
+    bounded: { steps: 2, render: renderBounded },
+    shelf: { steps: 2, render: renderShelf },
+    contract: { steps: 2, render: renderContract },
+    predict: { steps: 2, render: renderPredict },
+    strip: { steps: 3, render: renderStrip },
+    receipt: { steps: 3, render: renderReceipt },
+    audit: { steps: 3, render: renderAudit },
+    gapsource: { steps: 3, render: renderGapSource },
+    probeplan: { steps: 3, render: renderProbePlan },
+    probes: { steps: 3, render: renderProbes },
+    findings: { steps: 2, render: renderFindings },
+    negative: { steps: 3, render: renderNegative },
+    branch: { steps: 2, render: renderBranch },
+    ledger: { steps: 2, render: renderLedger },
+    audiences: { steps: 2, render: renderAudiences }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Skeptic’s Toolkit | Chapter 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Chapter 1: The Skeptic’s Toolkit">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="The Skeptic's Toolkit">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 1</p>
+      <h1 class="t-opening rise g2">The Skeptic’s Toolkit</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">The moves you perform before you trust what the machine just told you.</p>
+      <div class="speaker-notes" hidden><p>This deck follows the rewritten Chapter 1 (rewritten 2026-10-15). The chapter now argues that what you measure has to reflect what you care about, and it opens with the Netflix Prize and the Amazon recruiting engine.</p><p>The aim for the hour: take any AI system and say what it measures, what its builders care about, and whether the two have come apart; then apply four moves to its output.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Two systems">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">Two systems that did what they were asked</h2>
+      <p class="sub-section rise g3">Netflix, then Amazon</p>
+      <div class="speaker-notes" hidden><p>Two openers, one question asked of both: what was the system measuring, and what did anyone actually want?</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The Netflix Prize">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Case one: the Netflix Prize</p>
+      <h2 class="t-chart">A million dollars for a number, and the number was delivered</h2>
+      <div class="diagram build" data-build="netflix" style="flex-basis:580px"></div>
+      <p class="source">Sources: Netflix Prize (Wikipedia, secondary); Amatriain &amp; Basilico, Netflix Technology Blog, 2012</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> October 2006. Netflix released about a hundred million real ratings with the customers’ names removed and offered a million dollars to anyone who could beat its own recommender by ten percent, scored on ratings the teams had never seen.</p>
+        <p><strong>Step 1:</strong> It took nearly three years. Two coalitions tied on the hidden test data; the prize went to the team that had submitted first, about twenty minutes earlier. Award in September 2009.</p>
+        <p><strong>Step 2:</strong> Two algorithms from the 2007 Progress Prize went into production. The system that won the million was never deployed.</p>
+        <p><strong>Step 3:</strong> Netflix’s own engineers explained in 2012 that the gains did not seem to justify the engineering effort.</p>
+        <p><strong>Fact status:</strong> contest dates, rating count, tie-break and deployment claims are CHECKED (Wikipedia, plus the 2012 blog post as quoted in three outlets). UNVERIFIED: the primary Netflix Technology Blog page was blocked and has not been re-read.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="The number was no longer worth having">
+      <div class="rule"></div>
+      <p class="eyebrow rise">What happened to the number</p>
+      <h2 class="t-intro rise g2">Netflix got exactly the number it paid for. By the time it arrived, it was no longer the number worth having.</h2>
+      <div class="speaker-notes" hidden><p>Netflix had become a streaming company. What it needed to know was no longer what you would rate a movie. It was whether you would find something to watch tonight, and whether you would still be paying next month.</p></div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="The contest also went wrong">
+      <div class="rule"></div>
+      <p class="eyebrow">What no leaderboard could show</p>
+      <h2 class="t-text">The contest went wrong in a way the score could not see</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span><strong>Anonymous was not anonymous.</strong> Two researchers matched the released ratings against public ratings on IMDb and showed that someone who knew a little about a subscriber could find that subscriber’s record (Narayanan &amp; Shmatikov, 2008).</span></li>
+        <li><span><strong>A lawsuit followed.</strong> Netflix was sued, and in March 2010 it cancelled the second contest it had planned.</span></li>
+      </ul>
+      <div class="speaker-notes" hidden>
+        <p>The de-anonymization result is CHECKED against the arXiv abstract. The lawsuit, FTC concern and the March 2010 cancellation are CHECKED against Wikipedia only (secondary).</p>
+        <p><strong>UNVERIFIED, left off the slide on purpose:</strong> the claim that Netflix retired the five-star scale in 2017. It came from the pasted research and the Netflix page (“Goodbye stars, hello thumbs”) has not been re-read.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The Amazon recruiting engine">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Case two: the Amazon recruiting engine</p>
+      <h2 class="t-chart">A model learned what its training data taught it</h2>
+      <div class="diagram build" data-build="amazon" style="flex-basis:580px"></div>
+      <p class="source">Source: Dastin, “Amazon scraps secret AI recruiting tool that showed bias against women,” Reuters, October 10, 2018</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> between 2014 and 2017 Amazon built an experimental system to rate job candidates from one to five stars. Its models learned from a decade of résumés, most of them from men.</p>
+        <p><strong>Step 1:</strong> According to people familiar with the project, it penalized “women’s,” downgraded graduates of two all-women’s colleges, favored verbs more common on men’s engineering résumés, and gave little weight to skills nearly every applicant shared, such as writing code. A model built to tell résumés apart rewards whatever differs between them, not whatever matters.</p>
+        <p><strong>Step 2:</strong> By 2015 the company realized the tool was not gender-neutral. It edited the programs for the terms it had found but could not be sure of others. Results came back almost at random; the team was disbanded by the start of 2017.</p>
+        <p><strong>Say this plainly:</strong> Amazon’s statement is that the tool “was never used by Amazon recruiters to evaluate candidates.” Reuters reported that recruiters looked at its recommendations and Amazon did not dispute that. The reporting does not say the tool rejected anyone. Nearly everything we know comes from one report and its anonymous sources.</p>
+        <p><strong>Fact status:</strong> CHECKED against the HR Reporter republication and search summaries quoting the exact sentences; Reuters itself was blocked. UNVERIFIED and kept off the slides: what the models were trained to predict (hired? advanced? rated by a recruiter?) and the claim that no code, data or documentation has ever been released. The chapter words both as “as far as I can find.” How the company discovered the problem is not stated anywhere, so do not say the team caught it by testing.</p>
+        <p>The chapter’s labeled composite applicant is not on a slide. Stress that she is an illustration of what leaning on such a ranking would cost, not a record of anyone rejected.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Neither system was broken">
+      <div class="rule"></div>
+      <p class="eyebrow rise">The point of the chapter</p>
+      <h2 class="t-intro rise g2">Neither system was broken. Each was aimed at something that stood in for what anyone cared about.</h2>
+      <div class="speaker-notes" hidden><p>The contest worked exactly as designed. The Amazon models worked as models trained to tell résumés apart work: the patterns were real, and they were a record of who had applied, not of who could do the job. The output was valid on the measure and wrong about the want, and nothing on the dashboard could tell the difference.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Measure versus want">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">What you measure and what you care about</h2>
+      <p class="sub-section rise g3">The pattern, and its two kinds of gap</p>
+      <div class="speaker-notes" hidden><p>Name the pattern, then separate the two ways a measure and a want come apart, because they need different defenses.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Measured versus cared about">
+      <div class="rule"></div>
+      <span class="evidence">Schematic of two cases</span>
+      <p class="eyebrow">The pattern</p>
+      <h2 class="t-chart">The system measured one thing. Everyone cared about another.</h2>
+      <div class="diagram build" data-build="measurewant" style="flex-basis:520px"></div>
+      <p class="source">Both rows from the two cases above</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, Netflix:</strong> measured, error in predicting star ratings on a frozen snapshot of ratings. Cared about, whether a member finds something to watch tonight and keeps paying next month. (The chapter dates the snapshot; those dates are not in the fact-check file, so they are left off the slide.)</p>
+        <p><strong>Step 2, Amazon:</strong> measured, resemblance to a decade of submitted résumés. Cared about, whether a person can do the job.</p>
+        <p>Why this is so common: the thing we care about is usually hard to observe, so we measure something nearby that is easy. Usually the easy thing tracks the hard thing, which is why it was chosen. The system validates beautifully on the easy thing, and the failure stays invisible until someone checks the hard thing.</p>
+        <p>The chapter says “I think this is the most common failure in the field.” That is Professor Bear’s judgment, not a measured rate. Say so out loud.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Goodhart's law">
+      <div class="rule"></div>
+      <p class="eyebrow rise">Goodhart’s law, in the phrasing everyone quotes</p>
+      <h2 class="t-intro rise g2">When a measure becomes a target, it ceases to be a good measure.</h2>
+      <div class="speaker-notes" hidden><p>The Netflix contest was that sentence with a million-dollar prize attached.</p><p><strong>UNVERIFIED, left off the slide:</strong> the chapter attributes the phrasing to Goodhart (1975) and Strathern (1997). It is the standard attribution but it came from the pasted research and has not been re-read against either source.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two kinds of gap">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual</span>
+      <p class="eyebrow">Two ways the gap forms</p>
+      <h2 class="t-chart">They need different defenses</h2>
+      <div class="diagram build" data-build="gaps" style="flex-basis:540px"></div>
+      <p class="source">Amazon’s gap is the first kind; Netflix’s is the second</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, there from the start:</strong> somebody picked a convenient stand-in at design time and it was never the target. Resemblance to past résumés was never ability. You can catch it before deployment by asking what this number is a number of.</p>
+        <p><strong>Step 2, opens later:</strong> the measure tracked the want, then something changed. In the DVD years a good prediction of a star rating roughly meant a good disc in the mailbox two days later. Streaming arrived, the question changed, and the contest kept polishing the same number for the better part of three more years. You cannot catch this at design time because the measure was fine. You catch it only by checking again, and again.</p>
+        <p>Neither check belongs to the model. Both belong to the person supervising it.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Four moves">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">Four moves</h2>
+      <p class="sub-section rise g3">Descartes, Hume, Popper, and Kant’s slice</p>
+      <div class="speaker-notes" hidden><p>Four philosophers donate moves. None gets credit beyond the move itself; the move is the thing. The chapter’s earlier draft said three; it is four now.</p></div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Skepticism is a method">
+      <div class="rule"></div>
+      <p class="eyebrow rise">What skepticism is</p>
+      <h2 class="t-intro rise g2">A method you can perform on a claim, and that someone can check you performed. Not a disposition.</h2>
+      <div class="speaker-notes" hidden><p>Not the eye-roll, not the cynic at the back of the meeting. Skepticism is not the rejection of evidence, and not the refusal to form beliefs. It is the discipline of knowing how you formed them, so you notice when the conditions that made them reliable have changed.</p><p>The hard part is not running the moves when something looks suspicious. It is running them when the output looks right. The primary enemy of skepticism is not laziness. It is confidence.</p></div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="Descartes: radical doubt">
+      <div class="rule"></div>
+      <p class="eyebrow">Move one: Descartes</p>
+      <h2 class="t-text">Doubt the claim until you can list the conditions under which it would be wrong</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span><strong>The list is the product.</strong> “The score is the score” confuses the artifact with the world.</span></li>
+        <li><span><strong>The answers are checkable.</strong> Did the training data underrepresent cases like this one? Do the inputs include the signal that matters? Does deployment match validation?</span></li>
+        <li><span><strong>It gives you the suspects.</strong> It does not say which condition actually holds.</span></li>
+      </ul>
+      <div class="speaker-notes" hidden><p>Descartes used doubt for a different purpose, to find something certain, and ended at the cogito. We take only the move. A recruiter who asks what would have to be true for this score to be wrong is performing it. One who trusts the score because it agreed with her last eight hundred judgments is performing no move at all.</p><p>These are engineering questions, not metaphysical ones. Doubt becomes an inspection protocol.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Knight Capital">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Descartes, when nothing looks wrong</p>
+      <h2 class="t-chart">“Deployment succeeded” and “the system does what we intend” are different claims</h2>
+      <div class="diagram build" data-build="knight" style="flex-basis:580px"></div>
+      <p class="source">Source: SEC Release No. 34-70694, 2013</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> August 1, 2012. Knight Capital deployed new trading software to eight servers. Seven took the update; one did not.</p>
+        <p><strong>Step 1:</strong> on that server a reused flag bit reactivated Power Peg, dead code from 2003 that had been disabled but never removed.</p>
+        <p><strong>Step 2:</strong> the one warning the system produced, 97 automated emails before the market opened, went unread. From the deployment’s point of view everything succeeded.</p>
+        <p><strong>Step 3:</strong> in roughly forty-five minutes the system executed over four million trades across 154 stocks and lost more than $460 million, more than the firm was worth. Knight was absorbed by a competitor within a year.</p>
+        <p>The Cartesian question points straight at the untested eighth server and the un-removed flag. Fact status: figures were corrected on 2026-10-10 against the SEC release (the earlier $440 million was wrong).</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Hume: no guarantee">
+      <div class="rule"></div>
+      <p class="eyebrow rise">Move two: Hume</p>
+      <h2 class="t-intro rise g2">Each correct prediction adds zero logical guarantee that the next one will be right.</h2>
+      <div class="speaker-notes" hidden><p>Induction works in practice because the world does some of the work: the distribution is stable and the patterns persist. That work is invisible until it stops. When it stops, the model is exactly as confident as the day before.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The turkey">
+      <div class="rule"></div>
+      <span class="evidence">Schematic, not measured</span>
+      <p class="eyebrow">Hume, via Taleb</p>
+      <h2 class="t-chart">The turkey had good evidence, and no model of the mechanism</h2>
+      <div class="diagram build" data-build="turkey" style="flex-basis:560px"></div>
+      <p class="source">A conceptual timeline; the dashed line is the expectation carried forward, not observed evidence</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a turkey is fed every morning for a thousand days. Each feeding raises its confidence in tomorrow’s meal.</p>
+        <p><strong>Step 1:</strong> by day one thousand the turkey’s model assigns very high probability to a meal on day one thousand and one.</p>
+        <p><strong>Step 2:</strong> on day one thousand and one the farmer arrives with an axe. The turkey knew the correlation and not the mechanism; when the mechanism changed, the model had no way to notice.</p>
+        <p>The curve is a schematic. No probabilities are measured and the model need not detect the change in advance.</p>
+      </div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="Turkeys with spreadsheets">
+      <div class="rule"></div>
+      <p class="eyebrow">A model trained on a stationary past, shipped into a moving present</p>
+      <h2 class="t-text">Each was a turkey with a spreadsheet</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span><strong>Netflix.</strong> The ratings were DVD-era ratings, a customer deciding in advance what to queue. By the time the prize was won, customers were streaming.</span></li>
+        <li><span><strong>Zillow Offers.</strong> Priced houses with an algorithm tuned on years of cooperative housing data. In November 2021 Zillow wound the program down, took a $304.4 million inventory write-down, expected a further $240 to $265 million in charges, and cut about a quarter of its staff.</span></li>
+        <li><span><strong>Google Flu Trends.</strong> From August 2011 it ran too high for 100 of the next 108 weeks. The authors’ name for the disease: big-data hubris.</span></li>
+      </ul>
+      <p class="source">Sources: Zillow Group Form 8-K, November 2, 2021; Lazer, Kennedy, King &amp; Vespignani, Science, 2014</p>
+      <div class="speaker-notes" hidden><p>Amazon fits too: the models learned from a decade of résumés in which most applicants were men. The pattern was real, and it was a pattern of who had applied.</p><p>Hume’s move: the model’s confidence is a property of the model, not a property of the world. The human supervising is the only part of the system that can check, and only if they remember the check is needed.</p><p>Zillow figures are from the 8-K and Flu Trends from Lazer et al. (both CHECKED on 2026-10-10). The earlier “about 7,000 homes” and “close to double” claims were dropped.</p></div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Popper: a claim that cannot be wrong">
+      <div class="rule"></div>
+      <p class="eyebrow rise">Move three: Popper</p>
+      <h2 class="t-intro rise g2">A claim that cannot be wrong is not yet a claim.</h2>
+      <div class="speaker-notes" hidden><p>“The model performs well in production.” What would performing badly look like, on which metric, with what threshold, over what window? If you cannot say, it is rhetoric, not engineering.</p><p>The asymmetry: no number of white swans proves all swans are white, one black swan destroys it. You cannot prove a model works in all cases; you can prove it fails in this one. So organize testing around looking for failure, not accumulating successes. By 2015 someone at Amazon had gone looking for the black swan, and the chapter is careful that how is not stated.</p></div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="Rhetoric versus engineering claim">
+      <div class="rule"></div>
+      <span class="evidence" style="top:66px">Illustrative thresholds</span>
+      <p class="eyebrow">Popper’s demarcation, applied</p>
+      <h2 class="t-text">State what would make it false</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span><strong>“The system is robust.”</strong> becomes: error rate on out-of-distribution inputs stays below 2% across a 30-day rolling window in production.</span></li>
+        <li><span><strong>“The model performs well.”</strong> becomes: precision at least 0.91 and recall at least 0.88 on the held-out test set, re-evaluated monthly against a refreshed sample.</span></li>
+        <li><span><strong>“The migration was a success.”</strong> becomes: zero data-loss events confirmed by row-count reconciliation, and p95 query latency at or under 120 ms at 48 hours after cutover.</span></li>
+      </ul>
+      <div class="speaker-notes" hidden><p>The thresholds are the chapter’s illustrations, not measured results. The left-hand phrasing is compatible with any outcome; the right-hand version names the conditions under which the claim is false, which is the only form in which it counts as a claim. The chapter’s fourth row (drift, PSI below 0.10) is omitted for space.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Why two moves">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual</span>
+      <p class="eyebrow">Why Descartes and Popper are two moves, not one</p>
+      <h2 class="t-chart">Descartes hands you the suspects. Popper stands them in a line-up.</h2>
+      <div class="diagram build" data-build="twomoves" style="flex-basis:560px"></div>
+      <p class="source">Descartes: what could be wrong. Popper: what observation would show it is wrong.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> Descartes asks what could be wrong; the product is a list of conditions.</p>
+        <p><strong>Step 2:</strong> Popper asks what observation would show it is wrong; the product is a test: a metric, a threshold, a window, a failure you could actually see, and what each suspect would have to do to be picked out.</p>
+        <p>A student can fairly ask why these are two moves. Because the list is not yet a test, and a test without the list has nothing to aim at.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Passes Popper, aimed wrong">
+      <div class="rule"></div>
+      <p class="eyebrow rise">Why there are four moves and not three</p>
+      <h2 class="t-intro rise g2">Netflix’s claim passes Popper’s test as cleanly as any claim in the book, and it was aimed at a number that had stopped mattering.</h2>
+      <div class="speaker-notes" hidden><p>Ten percent better, measured as root-mean-square error on a hidden test set: it names a metric, a threshold and a held-out dataset, and says exactly what failure would look like. It was checked and it was true.</p><p>Falsifiability tells you whether a claim is engineering or rhetoric. It does not tell you whether the engineering is aimed at the world. That takes the fourth move.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Kant's slice">
+      <div class="rule"></div>
+      <span class="evidence">Schematic of two cases</span>
+      <p class="eyebrow">Move four: Kant’s slice</p>
+      <h2 class="t-chart">The output is not the world. It is the world as it appears to a process someone chose.</h2>
+      <div class="diagram build" data-build="slice" style="flex-basis:540px"></div>
+      <p class="source">A schematic of the two cases above, not a captured result</p>
+      <div class="speaker-notes" hidden>
+        <p>Kant draws a line between the world as it appears to a mind and the thing in itself. A better telescope gives a sharper appearance, not the thing itself. The chapter holds a weaker version than Kant: his gap is shut in principle, ours in practice. Either way the lesson is the same, and the move is short: <em>what is the artifact, what is the world, and what is the relationship between them?</em></p>
+        <p><strong>Step 1:</strong> Amazon. The rating was the artifact; whether the applicant could do the job was the world. A review of the artifact could look at how closely it tracked the patterns it was trained on and never touch the question that mattered.</p>
+        <p><strong>Step 2:</strong> Netflix. The leaderboard was a number to the fourth decimal place; whether a member found something to watch tonight was the world.</p>
+        <p>The chapter also uses the COVID chest X-ray shortcut study and COMPAS here. Neither is in the 2026-10-15 fact-check file, so they are not on a slide; add them only after a check.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Verifying and supervising">
+      <p class="eyebrow rise">Part four</p>
+      <h2 class="t-section rise g2">Who does the checking</h2>
+      <p class="sub-section rise g3">Solve-verify, five capacities, the fluency trap, and teams</p>
+      <div class="speaker-notes" hidden><p>Having the moves is not enough. Someone has to run them, and verification is where the cost sits.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The solve-verify asymmetry">
+      <div class="rule"></div>
+      <span class="evidence">Qualitative; box size is not cost</span>
+      <p class="eyebrow">The solve-verify asymmetry</p>
+      <h2 class="t-chart">In computer science, checking is easier than solving. In AI deployment it runs the other way.</h2>
+      <div class="diagram build" data-build="asymmetry" style="flex-basis:560px"></div>
+      <p class="source">The boxes compare kinds of work, not measured costs or runtimes</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> factoring a huge number is hard; multiplying the factors to check is easy. Most of cryptography rests on this.</p>
+        <p><strong>Step 1:</strong> an AI system produces output in milliseconds at fractions of a cent. Verifying it is expensive.</p>
+        <p><strong>Step 2:</strong> Netflix could compute contest error on a hidden test set in moments. To verify a résumé score you need someone who can read the résumé against the job, and to verify the tool works at all you must follow the people it ranked, which takes months and is impossible for those it filtered out. The measure cost a fraction of a cent. The want costs an hour of senior labor, or a long wait.</p>
+        <p>The answer is never “automate the verification,” because that is another model one layer up. Design the system so the verification a human can perform tells you what you need to know.</p>
+        <p><strong>UNVERIFIED, off the slide:</strong> the chapter says Netflix verifies changes with live experiments on retention (Gomez-Uribe &amp; Hunt, 2015). That was taken from the pasted research and not re-read; the chapter sentence was softened to avoid a stated duration.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The five supervisory capacities">
+      <div class="rule"></div>
+      <span class="evidence">Parallel, not a sequence</span>
+      <p class="eyebrow">The five supervisory capacities</p>
+      <h2 class="t-chart">Things the supervisor can do that the system cannot do for itself</h2>
+      <div class="diagram build" data-build="capacities" style="flex-basis:580px"></div>
+      <p class="source">Capacities are complementary responsibilities, not five compulsory stages</p>
+      <div class="speaker-notes" hidden>
+        <p>One capacity per press. For each, ask where in the workflow it is exercised and by whom. If the answer is nobody, that is an undefended gap, and gaps are where people get hurt.</p>
+        <p>Technical recruiter example for plausibility auditing: handed a ranked list in which strong engineers keep landing near the bottom, she feels something twitch. The twitch is the audit. The model has its training data; the supervisor has the world.</p>
+        <p>Not on the slide: the chapter’s table maps the capacities to later chapters (3, 4, 6, 8, 13). Those numbers were not touched in the rewrite and may no longer match the current layout.</p>
+      </div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="Problem formulation holds the remedy">
+      <div class="rule"></div>
+      <p class="eyebrow">Capacity two: problem formulation</p>
+      <h2 class="t-text">The fix was a different question, not a cleverer model</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span><strong>Amazon deleted the specific terms it had found</strong> and could not guarantee the models would not find others.</span></li>
+        <li><span><strong>A widely used health-care algorithm</strong> was trained to predict future medical costs, on the theory that people who cost more are sicker. At the same risk score, Black people were considerably sicker, because less is spent on them at the same level of illness.</span></li>
+        <li><span><strong>The researchers retrained against a different label</strong>, one combining cost with a measure of health, and most of the bias went away (Obermeyer, Powers, Vogeli &amp; Mullainathan, Science, 2019).</span></li>
+      </ul>
+      <div class="speaker-notes" hidden><p>Most AI failures are failures of problem formulation, not failures of model performance. Netflix asked how close a predicted rating lands; the business needed to know whether a member would find something to watch and still be here next month. Amazon’s models answered which résumés resemble past résumés; the question that mattered was who can do the job.</p><p>Obermeyer is CHECKED against the Europe PMC and Semantic Scholar abstracts and the Chicago Booth Review. The chapter deliberately gives no percentage, because sources gave 84% and 86% “by one measure”; do not add one.</p></div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="No tool yet">
+      <div class="rule"></div>
+      <p class="eyebrow">Capacity three: tool orchestration</p>
+      <h2 class="t-text">Sometimes the answer is “no tool yet”</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span>A method that sizes an audience from comparable titles has nothing to compare something new to.</span></li>
+        <li><span>Matt Duffer has estimated that he and his brother were turned down some fifteen to twenty times before <em>Stranger Things</em> found a buyer. In Shawn Levy’s telling, Netflix bought the first season within twenty-four hours.</span></li>
+        <li><span><strong>The gatekeepers who said no were using gut.</strong> They were judging the new by its resemblance to the old. The skill is recognizing the decision a resemblance-based method cannot see, and handing it to judgment on purpose.</span></li>
+      </ul>
+      <div class="speaker-notes" hidden><p>I do not know what any Netflix model said about the show and I am not claiming one said anything. The lesson is structural, and it is not “data is bad, gut is good.”</p><p>CHECKED against secondary press (Mental Floss and Rolling Stone, via search summaries) quoting interviews. The Duffer figure is his estimate, not an audited count.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The fluency trap">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual</span>
+      <p class="eyebrow">The fluency trap</p>
+      <h2 class="t-chart">Fluency does not only raise confidence in the answer. It raises confidence in your own evaluation.</h2>
+      <div class="diagram build" data-build="fluency" style="flex-basis:560px"></div>
+      <p class="source">Neither polished nor awkward wording settles whether a claim is true</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Steps 1 and 2:</strong> the more fluently an AI presents output, the more confident the user becomes in the output, and then in their own evaluation of it. Fluency boosts the wrong evaluations as readily as the right ones. It makes you more likely to accept any answer that arrives in the same shape.</p>
+        <p><strong>Step 3, the interruption:</strong> write what a wrong answer would look like before you read the output (a Popper move), test it against evidence, and record pass, fail, or unknown. Example criterion from the chapter: a wrong answer would give a low rating to an applicant whose résumé shows the skills the job requires.</p>
+        <p>Precision is a kind of fluency: a leaderboard to the fourth decimal, or a clean one-to-five stars, arrives looking finished. Nothing about the decimals says what the number is a number of.</p>
+        <p>Form and content are independent in AI output. A sentence can be maximally fluent and maximally wrong, and the fluency cannot tell you which.</p>
+      </div>
+    </section>
+
+    <section class="slide s-text" aria-roledescription="slide" data-title="Skepticism as a team practice">
+      <div class="rule"></div>
+      <p class="eyebrow">Skepticism as a team practice</p>
+      <h2 class="t-text">One person remembering is fragile. Write the moves into the workflow.</h2>
+      <div class="bar-88"></div>
+      <ul class="bullets">
+        <li><span><strong>Into the checklist:</strong> “What would have to be true for this output to be wrong?”</span></li>
+        <li><span><strong>Into the dashboard:</strong> the falsification conditions, stated in advance.</span></li>
+        <li><span><strong>Into the handoff:</strong> are these applicants represented in the training data, are the inputs complete, has the deployment context changed since validation?</span></li>
+        <li><span><strong>For each capacity, ask:</strong> where is it exercised, by whom, and what do they see? If the answer is nobody, you have an undefended gap.</span></li>
+      </ul>
+      <div class="speaker-notes" hidden><p>This is an architectural point, not a bureaucratic one. If you do not design for the moves, they will not happen reliably, and the failures in this chapter will happen in your organization. Figure 1.8: lock the prediction, keep the original, append what you observed, never rewrite the prediction after the result.</p></div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Takeaway">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Takeaway</p>
+      <h2 class="t-closing rise g2">AI systems can win the contest and miss the point. Ask what the number is a number of.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>The shape of the chapter: four moves, one pattern to look for in every system (the gap between what it measures and what anyone cares about), one structural observation (producing is cheap, verifying is expensive), five supervisory capacities, and one warning, the fluency trap.</p>
+        <p><strong>What would change my mind:</strong> a documented case where a fluent, high-confidence AI output reliably tracked truth across deployments without supervisory verification. I have not found one.</p>
+        <p><strong>Still puzzling:</strong> when a supervisor should trust the model anyway, where verification costs more than being wrong in expectation but the loss distribution is heavy-tailed. Chapters 2 and 9 return to it.</p>
+        <p>Next: probability, and why a 99%-accurate test can be useless.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-intro" aria-roledescription="slide" data-title="Your turn: measure and want">
+      <p class="eyebrow rise">Your turn: Exercise 12</p>
+      <h2 class="t-intro rise g2">Pick a system you use. In one sentence each: what it measures, and what its builders actually care about.</h2>
+      <p class="sub-section rise g3">Is the gap there from the start, or does it open later? What check would catch it?</p>
+      <div class="speaker-notes" hidden><p>Then design the measure you would use instead, and say what you would give up: cost, speed, ease of computing, or the ability to compare across systems. Also assigned: Warm-up 3 (artifact versus world for Amazon and Netflix) and the Popper exercise on Amazon’s statement.</p></div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  /* ===================== CHAPTER-SPECIFIC CODE STARTS HERE =====================
+     Everything above this line (scaling, svgFor, txt, label, fadeIn, drawIn, rng,
+     check, cross, arrowHead, the color constants) and everything below the BUILDS
+     map (the controller) is shared engine: reuse it verbatim.
+     A renderer draws the COMPLETE state k from scratch. k = 0 is the base state;
+     k = steps is the final state (thumbnails and print show the final state).
+     Use A(anim, k, n) to animate only the elements being revealed at step n. */
+
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function node(g, x, y, w, h, t, o) { o = o || {}; box(g, x - w / 2, y - h / 2, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash }); txt(g, x, y + 8, t, { size: o.size || 22, weight: o.weight || 400, anchor: "middle", fill: o.color || INK }); }
+  function personIcon(g, x, y, s, color) { s = s || 1; color = color || INK; g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); }
+  function arrow(g, x1, y1, x2, y2, color, w) { g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", color || INK).attr("stroke-width", w || 2.5); var a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; g.append("path").attr("d", "M" + (x2 - 14) + "," + (y2 - 8) + " L" + x2 + "," + y2 + " L" + (x2 - 14) + "," + (y2 + 8) + " Z").attr("fill", color || INK).attr("transform", "rotate(" + a + " " + x2 + " " + y2 + ")"); }
+  function wrap(g, x, y, s, n, o) { var words = s.split(" "), line = "", ly = y; words.forEach(function (w) { if ((line + w).length > n) { txt(g, x, ly, line.trim(), o); ly += (o.size || 22) * 1.35; line = ""; } line += w + " "; }); txt(g, x, ly, line.trim(), o); return ly; }
+
+  function T(g, x, y, s, o) { return txt(g, x, y, s, o); }
+
+  /* ---------- Netflix Prize ---------- */
+  function renderNetflix(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The Netflix Prize",
+      "October 2006: about a hundred million ratings released, a ten percent improvement required. Nearly three years later two coalitions tied on the hidden test data and the prize went to the team that submitted about twenty minutes earlier. Two Progress Prize algorithms went into production; the system that won the million was never deployed.");
+    var g = svg.append("g");
+    node(g, 140, 50, 200, 56, "October 2006", { size: 20 });
+    arrow(g, 240, 50, 340, 50);
+    node(g, 560, 50, 440, 56, "~100 million ratings, names removed", { size: 20 });
+    arrow(g, 780, 50, 840, 50);
+    node(g, 1040, 50, 400, 56, "Beat Netflix’s system by 10%", { size: 20 });
+    if (k >= 1) {
+      var h = svg.append("g");
+      node(h, 190, 170, 320, 56, "Nearly three years later", { size: 20 });
+      arrow(h, 350, 170, 430, 170);
+      node(h, 740, 170, 620, 56, "Two coalitions tie on the hidden test data", { size: 20 });
+      T(h, 430, 238, "Prize to the team that submitted first, about 20 minutes earlier.", { size: 22, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(h, 0, 450);
+    }
+    if (k >= 2) {
+      var s2 = svg.append("g");
+      node(s2, 330, 320, 500, 56, "Two 2007 Progress Prize algorithms", { size: 20 });
+      arrow(s2, 330, 348, 330, 398);
+      node(s2, 330, 426, 300, 56, "Put into production", { size: 20 });
+      node(s2, 1010, 320, 500, 56, "The system that won the million", { size: 20, stroke: RED, dash: "6 4" });
+      arrow(s2, 1010, 348, 1010, 398, RED);
+      node(s2, 1010, 426, 300, 56, "Never deployed", { size: 20, stroke: RED, color: RED, weight: 700 });
+      if (A(anim, k, 2)) fadeIn(s2, 0, 450);
+    }
+    if (k >= 3) {
+      var s3 = T(svg, 0, 540, "Netflix’s engineers, 2012: the gains did not seem to justify the engineering effort.", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 3)) fadeIn(s3, 0, 450);
+    }
+  }
+
+  /* ---------- Amazon recruiting engine ---------- */
+  function renderAmazon(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The Amazon recruiting engine",
+      "A model trained on a decade of submitted résumés, most from men, rated candidates from one to five stars. It penalized the word women’s, downgraded graduates of two all-women’s colleges, favored verbs more common on men’s résumés, and gave little weight to writing code. By 2015 the company realized the tool was not gender-neutral; results came back almost at random and the team was disbanded by the start of 2017.");
+    var g = svg.append("g");
+    node(g, 200, 50, 360, 56, "A decade of submitted résumés", { size: 20 });
+    T(g, 200, 106, "most from men", { size: 20, fill: MUTED, anchor: "middle" });
+    arrow(g, 380, 50, 550, 50);
+    node(g, 700, 50, 300, 56, "A model learns the patterns", { size: 20 });
+    arrow(g, 850, 50, 1010, 50);
+    node(g, 1160, 50, 300, 56, "One to five stars", { size: 20 });
+    if (k >= 1) {
+      var h = svg.append("g");
+      var rows = [
+        "Penalized résumés containing “women’s,” as in “women’s chess club captain”",
+        "Downgraded graduates of two all-women’s colleges",
+        "Favored verbs more common on men’s engineering résumés (“executed,” “captured”)",
+        "Gave little weight to writing code, the skill the job required"
+      ];
+      rows.forEach(function (r, i) { cross(h, 14, 182 + i * 40, 8, RED); T(h, 44, 190 + i * 40, r, { size: 24 }); });
+      T(h, 44, 352, "According to people familiar with the project (Reuters, 2018)", { size: 18, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(h, 0, 450);
+    }
+    if (k >= 2) {
+      var s2 = svg.append("g");
+      var ev = [
+        ["By 2015", "the company realized the tool was not rating technical candidates in a gender-neutral way"],
+        ["Then", "it edited the programs for the terms it had found, but could not be sure of other ways"],
+        ["Results", "reportedly came back almost at random"],
+        ["By start of 2017", "the team was disbanded"]
+      ];
+      ev.forEach(function (e, i) { T(s2, 0, 424 + i * 38, e[0], { size: 20, weight: 700, fill: RED }); T(s2, 200, 424 + i * 38, e[1], { size: 22 }); });
+      if (A(anim, k, 2)) fadeIn(s2, 0, 450);
+    }
+  }
+
+  /* ---------- measured vs cared about ---------- */
+  function renderMeasureWant(el, k, anim) {
+    var svg = svgFor(el, W, 520, "What each system measured and what anyone cared about",
+      "Netflix Prize: measured error in predicting star ratings; cared about whether a member finds something to watch tonight and keeps paying next month. Amazon recruiting engine: measured resemblance to a decade of submitted résumés; cared about whether a person can do the job.");
+    label(svg, 280, 30, "WHAT THE SYSTEM MEASURED");
+    label(svg, 860, 30, "WHAT ANYONE CARED ABOUT", { fill: RED });
+    function row(y, name, m, c, n) {
+      var g = svg.append("g");
+      T(g, 0, y + 70, name, { size: 28, weight: 700 });
+      box(g, 280, y, 540, 200, {});
+      wrap(g, 304, y + 56, m, 34, { size: 25 });
+      box(g, 860, y, 540, 200, { fill: TINT, stroke: RED });
+      wrap(g, 884, y + 56, c, 34, { size: 25 });
+      if (A(anim, k, n)) fadeIn(g, 0, 450);
+    }
+    if (k >= 1) row(56, "Netflix Prize", "Error in predicting star ratings, on a frozen snapshot of ratings", "Whether a member finds something to watch tonight and keeps paying next month", 1);
+    if (k >= 2) row(280, "Amazon", "Resemblance to a decade of submitted résumés", "Whether a person can do the job", 2);
+  }
+
+  /* ---------- two kinds of gap ---------- */
+  function renderGaps(el, k, anim) {
+    var svg = svgFor(el, W, 540, "Two ways a measure and a want come apart",
+      "Amazon’s gap was there from the start: a convenient stand-in chosen at design time, caught before deployment by asking what the number is a number of. Netflix’s gap opened later: the measure tracked the want until streaming changed the question, caught only by checking again and again.");
+    T(svg, 0, 30, "Two ways a measure and a want come apart", { size: 28, weight: 700 });
+    function card(x, tag, name, lines, catchLabel, catchText, n) {
+      var g = svg.append("g");
+      box(g, x, 60, 670, 460, {});
+      label(g, x + 28, 106, tag, { fill: RED });
+      T(g, x + 28, 160, name, { size: 40 });
+      var y = 206;
+      lines.forEach(function (l) { y = wrap(g, x + 28, y, l, 50, { size: 24 }) + 40; });
+      label(g, x + 28, 420, catchLabel);
+      wrap(g, x + 28, 458, catchText, 50, { size: 26, weight: 700 });
+      if (A(anim, k, n)) fadeIn(g, 0, 450);
+    }
+    if (k >= 1) card(0, "THERE FROM THE START", "Amazon", ["A convenient stand-in was picked at design time.", "Resemblance to past résumés was never ability."], "CATCH IT BEFORE DEPLOYMENT", "Ask: what is this number a number of?", 1);
+    if (k >= 2) card(730, "OPENS LATER", "Netflix", ["The measure tracked the want, and then the world moved.", "DVD years: a good predicted rating roughly meant a good disc in the mailbox two days later.", "Streaming arrived. The contest kept polishing the same number."], "CATCH IT ONLY BY", "Checking again, and again.", 2);
+  }
+
+  /* ---------- Knight Capital ---------- */
+  function renderKnight(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Knight Capital, August 1, 2012",
+      "New trading software went to eight servers; seven took the update and one did not. On that one a reused flag reactivated Power Peg, dead code from 2003. Ninety-seven automated emails before the market opened went unread. In roughly forty-five minutes the system executed over four million trades across 154 stocks and lost more than 460 million dollars.");
+    T(svg, 0, 30, "August 1, 2012: new software goes to eight servers. Seven take the update.", { size: 26, weight: 700 });
+    for (var i = 0; i < 8; i++) {
+      var bad = i === 7, x = i * 175;
+      box(svg, x, 56, 150, 84, { fill: bad ? TINT : "#FFFFFF", stroke: bad ? RED : INK, sw: bad ? 3 : 1.5 });
+      T(svg, x + 75, 108, "server " + (i + 1), { size: 22, anchor: "middle", fill: bad ? RED : INK, weight: bad ? 700 : 400 });
+    }
+    if (k >= 1) { var a = T(svg, 0, 200, "On the eighth, a reused flag bit reactivated Power Peg: dead code from 2003, disabled but never removed.", { size: 24 }); if (A(anim, k, 1)) fadeIn(a, 0, 450); }
+    if (k >= 2) { var b = T(svg, 0, 246, "The one warning the system produced, 97 automated emails before the market opened, went unread.", { size: 24, weight: 700, fill: RED }); if (A(anim, k, 2)) fadeIn(b, 0, 450); }
+    if (k >= 3) {
+      var c = svg.append("g");
+      [["~45 min", "roughly forty-five minutes"], ["4M+ trades", "across 154 stocks"], ["$460M+", "lost, more than the firm was worth"]].forEach(function (d, i) {
+        var x = i * 480;
+        box(c, x, 300, 440, 220, { fill: i === 2 ? TINT : "#FFFFFF", stroke: i === 2 ? RED : INK });
+        T(c, x + 24, 400, d[0], { size: 58, weight: 700, family: MONO, fill: i === 2 ? RED : INK });
+        wrap(c, x + 24, 460, d[1], 30, { size: 24, fill: MUTED });
+      });
+      if (A(anim, k, 3)) fadeIn(c, 0, 450);
+    }
+  }
+
+  /* ---------- turkey ---------- */
+  function renderTurkey(el, k, anim) {
+    var svg = svgFor(el, W, 560, "The turkey’s expectation",
+      "A schematic: the turkey’s expectation of a meal rises with each of a thousand days of feeding, continues high on day one thousand and one, and the farmer arrives with an axe. Not measured probabilities.");
+    var xs = d3.scaleLinear().domain([0, 1000]).range([80, 960]);
+    var ys = d3.scaleLinear().domain([0, 1]).range([440, 90]);
+    svg.append("path").attr("d", "M80,440 L1300,440").attr("stroke", INK).attr("stroke-width", 1.5);
+    svg.append("path").attr("d", "M80,60 L80,440").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(svg, 70, 60, "EXPECTED MEAL", { anchor: "start" });
+    T(svg, 80, 480, "day 1", { size: 20, fill: MUTED });
+    T(svg, 960, 480, "day 1,000", { size: 20, fill: MUTED, anchor: "middle" });
+    var pts = d3.range(0, 1001, 20).map(function (d) { return [xs(d), ys(1 - Math.exp(-d / 220) * 0.85)]; });
+    if (k >= 1) {
+      var line = d3.line().curve(d3.curveMonotoneX);
+      var p = svg.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 4);
+      if (A(anim, k, 1)) drawIn(p, 0, 900);
+      var e = pts[pts.length - 1];
+      T(svg, e[0] - 10, e[1] - 22, "very high confidence in a meal tomorrow", { size: 22, anchor: "end" });
+    }
+    if (k >= 2) {
+      var e2 = pts[pts.length - 1], g = svg.append("g");
+      var d = g.append("path").attr("d", "M" + e2[0] + "," + e2[1] + " L" + xs(1060) + "," + e2[1]).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 3).attr("stroke-dasharray", "8 7");
+      cross(g, xs(1070), 440, 14, RED);
+      T(g, xs(1070) + 30, 330, "day 1,001", { size: 26, weight: 700, fill: RED });
+      T(g, xs(1070) + 30, 366, "the farmer arrives", { size: 26, weight: 700, fill: RED });
+      T(g, xs(1070) + 30, 402, "with an axe", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- Descartes vs Popper ---------- */
+  function renderTwoMoves(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Why Descartes and Popper are two moves",
+      "Descartes asks what could be wrong and produces a list of conditions, the suspects. Popper asks what observation would show it is wrong and produces a test, the line-up.");
+    node(svg, 160, 250, 260, 100, "A claim", { size: 30 });
+    if (k >= 1) {
+      var g = svg.append("g");
+      arrow(g, 290, 250, 356, 130);
+      node(g, 620, 130, 520, 66, "Descartes: what could be wrong?", { size: 22 });
+      arrow(g, 880, 130, 906, 130);
+      node(g, 1140, 130, 460, 66, "A list of conditions: the suspects", { size: 22, stroke: RED, weight: 700 });
+      if (A(anim, k, 1)) fadeIn(g, 0, 450);
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      arrow(h, 290, 250, 356, 370);
+      node(h, 620, 370, 520, 66, "Popper: what observation would show it is wrong?", { size: 22 });
+      arrow(h, 880, 370, 906, 370);
+      node(h, 1140, 370, 460, 66, "A test: metric, threshold, window", { size: 22, stroke: RED, weight: 700 });
+      T(h, 910, 440, "the line-up", { size: 22, fill: RED, weight: 700 });
+      if (A(anim, k, 2)) fadeIn(h, 0, 450);
+    }
+    T(svg, 0, 540, "A list is not yet a test. A test without the list has nothing to aim at.", { size: 24, fill: MUTED });
+  }
+
+  /* ---------- Kant's slice ---------- */
+  function renderSlice(el, k, anim) {
+    var svg = svgFor(el, W, 540, "The artifact is not the world",
+      "Amazon: the artifact is a star rating, the world is whether the applicant could do the job. Netflix: the artifact is a leaderboard number to the fourth decimal place, the world is whether a member found something to watch tonight.");
+    wrap(svg, 0, 36, "What is the artifact, what is the world, and what is the relationship between them?", 80, { size: 28, weight: 700 });
+    label(svg, 0, 120, "THE ARTIFACT");
+    label(svg, 780, 120, "THE WORLD", { fill: RED });
+    function row(y, a, w, n) {
+      var g = svg.append("g");
+      node(g, 330, y, 660, 80, a, { size: 24 });
+      arrow(g, 670, y, 770, y, MUTED);
+      T(g, 720, y - 14, "?", { size: 30, weight: 700, anchor: "middle", fill: MUTED });
+      node(g, 1070, y, 660, 80, w, { size: 24, stroke: RED, fill: TINT });
+      if (A(anim, k, n)) fadeIn(g, 0, 450);
+    }
+    if (k >= 1) row(200, "Amazon: a star rating", "Whether the applicant could do the job", 1);
+    if (k >= 2) row(320, "Netflix: a leaderboard number, to the fourth decimal place", "Whether a member found something to watch tonight", 2);
+    if (k >= 3) { var t = T(svg, 0, 460, "A review that only examines the artifact never reaches the question that mattered.", { size: 26, weight: 700, fill: RED }); if (A(anim, k, 3)) fadeIn(t, 0, 450); }
+  }
+
+  /* ---------- solve-verify asymmetry ---------- */
+  function renderAsymmetry(el, k, anim) {
+    var svg = svgFor(el, W, 560, "The solve-verify asymmetry",
+      "Classical computer science: finding factors is hard and multiplying to check is easy. AI deployment inverts this: producing the output takes milliseconds and fractions of a cent, while verifying it is expensive. Netflix computed contest error in moments; the want costs an hour of senior labor or a long wait.");
+    function row(y, lab, l, r, rc, n, rs) {
+      var g = svg.append("g");
+      label(g, 60, y - 40, lab);
+      node(g, 380, y, 640, 56, l, { size: 20 });
+      arrow(g, 700, y, 810, y, rs ? RED : INK);
+      node(g, 1080, y, 540, 56, r, { size: 20, stroke: rs ? RED : INK, color: rs ? RED : INK, weight: rs ? 700 : 400 });
+      if (n && A(anim, k, n)) fadeIn(g, 0, 450);
+    }
+    row(70, "CLASSICAL", "Find the factors of a huge number: hard", "Multiply them to check: easy", INK, 0, false);
+    if (k >= 1) row(230, "AI DEPLOYMENT", "Produce the output: milliseconds, fractions of a cent", "Verify it: expensive", RED, 1, true);
+    if (k >= 2) {
+      row(390, "THE TWO CASES", "Netflix: contest error on a hidden test set, in moments", "The want: an hour of senior labor, or a long wait", RED, 2, true);
+      var t = T(svg, 0, 520, "If you do not budget for verification, you will not get verification.", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(t, 0, 450);
+    }
+  }
+
+  /* ---------- five capacities ---------- */
+  function renderCapacities(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The five supervisory capacities",
+      "Plausibility auditing, problem formulation, tool orchestration, interpretive judgment, and executive integration, each with the question the supervisor asks and what failure looks like.");
+    var caps = [
+      ["1. Plausibility auditing", "Could this output be true, given what I know of the world?", "Strong engineers keep landing near the bottom of the ranking and nobody feels the twitch."],
+      ["2. Problem formulation", "Which question is the system actually answering?", "Rating error was answered extremely well. Will this member find something to watch and stay? Never asked."],
+      ["3. Tool orchestration", "AI, human judgment, another model, or no tool yet?", "“We should not deploy this here” is never said, because nobody has the mandate."],
+      ["4. Interpretive judgment", "What does this number mean in this domain?", "5% false positives is fine for a spam filter and catastrophic for a cancer screen."],
+      ["5. Executive integration", "Who owns the decision?", "The pipeline produces decisions and no one owns them. Accountability dissolves into the architecture."]
+    ];
+    caps.forEach(function (c, i) {
+      if (k < i + 1) return;
+      var y = i * 114, g = svg.append("g");
+      g.append("rect").attr("x", 0).attr("y", y).attr("width", 8).attr("height", 100).attr("fill", RED);
+      T(g, 28, y + 36, c[0], { size: 28, weight: 700 });
+      wrap(g, 28, y + 74, c[1], 40, { size: 21, fill: MUTED });
+      label(g, 700, y + 30, "WHAT FAILURE LOOKS LIKE", { fill: RED, size: 15 });
+      wrap(g, 700, y + 62, c[2], 60, { size: 21 });
+      if (A(anim, k, i + 1)) fadeIn(g, 0, 450);
+    });
+  }
+
+  /* ---------- fluency trap ---------- */
+  function renderFluency(el, k, anim) {
+    var svg = svgFor(el, W, 560, "The fluency trap and its interruption",
+      "A polished output raises confidence in the answer, which raises confidence in your own evaluation. The interruption: write the failure condition before reading, test the output against evidence, and record pass, fail, or unknown.");
+    node(svg, 200, 70, 380, 64, "Polished output", { size: 22 });
+    if (k >= 1) { var a = svg.append("g"); arrow(a, 392, 70, 508, 70); node(a, 700, 70, 380, 64, "Confidence in the answer", { size: 22 }); if (A(anim, k, 1)) fadeIn(a, 0, 450); }
+    if (k >= 2) {
+      var b = svg.append("g");
+      arrow(b, 892, 70, 1008, 70);
+      node(b, 1200, 70, 380, 64, "Confidence in my own evaluation", { size: 22, stroke: RED, color: RED, weight: 700 });
+      T(b, 0, 150, "Fluency boosts the wrong evaluations as readily as the right ones.", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(b, 0, 450);
+    }
+    if (k >= 3) {
+      var c = svg.append("g");
+      label(c, 0, 250, "THE INTERRUPTION");
+      node(c, 200, 330, 380, 64, "Write the failure condition first", { size: 20 });
+      arrow(c, 392, 330, 508, 330);
+      node(c, 700, 330, 380, 64, "Test the output against evidence", { size: 20 });
+      arrow(c, 892, 330, 1008, 330);
+      node(c, 1200, 330, 380, 64, "Record pass, fail, or unknown", { size: 20 });
+      T(c, 0, 450, "Precision is a kind of fluency: four decimals look like knowledge.", { size: 26, weight: 700 });
+      T(c, 0, 490, "Nothing about the decimals says what the number is a number of.", { size: 24, fill: MUTED });
+      if (A(anim, k, 3)) fadeIn(c, 0, 450);
+    }
+  }
+
+  var BUILDS = {
+    netflix: { steps: 3, render: renderNetflix },
+    amazon: { steps: 2, render: renderAmazon },
+    measurewant: { steps: 2, render: renderMeasureWant },
+    gaps: { steps: 2, render: renderGaps },
+    knight: { steps: 3, render: renderKnight },
+    turkey: { steps: 2, render: renderTurkey },
+    twomoves: { steps: 2, render: renderTwoMoves },
+    slice: { steps: 3, render: renderSlice },
+    asymmetry: { steps: 2, render: renderAsymmetry },
+    capacities: { steps: 5, render: renderCapacities },
+    fluency: { steps: 3, render: renderFluency }
+  };
+  /* ===================== CHAPTER-SPECIFIC CODE ENDS HERE ===================== */
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

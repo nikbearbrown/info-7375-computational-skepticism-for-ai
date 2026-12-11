@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bias | Chapter 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Bias">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="Bias">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 6</p>
+      <h1 class="t-opening rise g2">Bias</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">Where it enters and who is responsible</p>
+      <div class="speaker-notes" hidden><p>Doing the fix the model alone cannot do. Two passes run through the chapter: a BUILD pass, where you hunt for where you let bias in, and an AUDIT pass, where a deployed system lands on your desk and you trace where it entered and who owns it.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Three teams">
+      <div class="rule"></div>
+      <span class="evidence">Composite case</span>
+      <p class="eyebrow">Opening</p>
+      <h2 class="t-chart">Three teams, one disparity</h2>
+      <div class="diagram build" data-build="teams" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p>A constructed parable, built to isolate a pattern that recurs in real mitigation work. Three teams, same biased deployment, same job: fix it.</p>
+        <p><strong>Step 1:</strong> team one adds a fairness penalty to the loss and retrains. The disparity drops a little.</p>
+        <p><strong>Step 2:</strong> team two recollects data for the underrepresented group and retrains. The disparity changes shape.</p>
+        <p><strong>Step 3:</strong> team three doesn't touch the model or the data. They change the human review process the outputs feed into. The disparity drops by an order of magnitude. Teams one and two weren't wrong; they were low-leverage.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Leverage">
+      <div class="rule"></div>
+      <p class="eyebrow rise">The claim</p>
+      <h2 class="t-intro rise g2">The fix with the most leverage is rarely the one closest to your hands.</h2>
+      <div class="speaker-notes" hidden><p>Before fixing anything, ask where the bias lives and which intervention has the most leverage on it. Four tools get us there: a precise definition, ten mechanisms, the dataset as artifact, and Pearl's ladder.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="What bias means">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">What bias means</h2>
+      <p class="sub-section rise g3">A property of an estimator</p>
+      <div class="speaker-notes" hidden><p>The newspaper meaning, unfair or prejudiced, matters, but it's optimized for moral clarity at the expense of causal precision. The formal definition makes the opposite trade and tells you where to intervene.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Reading P(A | B)">
+      <div class="rule"></div>
+      <span class="evidence">Notation</span>
+      <p class="eyebrow">Before the equations</p>
+      <h2 class="t-chart">Read P(A | B) as: among B, the share who are A</h2>
+      <div class="diagram build" data-build="condprob" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> every equation in this chapter is built from conditional probabilities, so read them aloud before using them. The bar means "given" or "among". The group after the bar is the denominator: the people you restrict to. The thing before the bar is the numerator: what you count. P(data scientist | woman) is the share of women who are data scientists. The counts here are illustrative, not real statistics: 500,000 women, 500,000 men, 600 women and 1,400 men who are data scientists.</p>
+        <p><strong>Step 1:</strong> flip the condition and the denominator changes. P(woman | data scientist) = 600 / 2,000 = 30%. It uses the same 600 women. 0.12% of women are data scientists, and 30% of data scientists are women. Mixing these two up is the most common error with conditional probability.</p>
+        <p><strong>Step 2:</strong> the same notation tells two different stories. Add the NBA: P(NBA | woman) = 0 by league rule, and P(NBA | man) = 450 / 500,000 = 0.09%. The gap in points is 0.09, smaller than the data-science gap of 0.16, yet the ratio is 0 against 0.43. Differences hide exclusion that ratios show. Later slides ask where each gap enters: a rule, or a pipeline.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two meanings of bias">
+      <div class="rule"></div>
+      <span class="evidence">Definition</span>
+      <p class="eyebrow">Before the definition</p>
+      <h2 class="t-chart">The world has a tilt. An estimator has a bias.</h2>
+      <div class="diagram build" data-build="twomeanings" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the word bias is used in two different senses, and mixing them up causes most of the confusion. First, bias as a tilt in a process, a property of the world: a biased coin has P(heads) = p ≠ 1/2; a tiger beats a mouse in about 99% of fights; two groups differ in how often something happens, P(A | B) ≠ P(A | not B). This is neutral. A tilt can help, harm or not matter, and it says nothing about whether anyone measured it correctly. Second, bias of an estimator, a property of our measurement: Bias(θ̂) = E[θ̂] − θ, where θ is the true value, which can itself be a tilt.</p>
+        <p><strong>Step 1:</strong> they connect. The world has a tilt θ = P(tiger wins | fight) = 0.99. An estimate of 0.99 has bias 0. An estimate of 0.60 from a skewed sample has bias −0.39. The tilt is real either way; only the estimate is biased. So the world has bias in the first sense and no bias in the second: the second is a gap between a measurement and the world.</p>
+        <p><strong>Step 2:</strong> choose the definition that fits the problem. If you are describing the world (who wins, who is in the field), you are talking about a tilt. If you are judging a number (is this estimate right?), you want estimator bias. If you are deciding about a person or a case (hire, lend, treat), the question is whether the tilt is relevant and causal for that decision, which is the fairness question later in the chapter. The same number can be fine under one definition and a problem under another, so say which one you mean before you argue.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Bias, formally">
+      <div class="rule"></div>
+      <span class="evidence">Definition</span>
+      <p class="eyebrow">Part one</p>
+      <h2 class="t-chart">Bias is a gap between the average estimate and the target</h2>
+      <div class="diagram build" data-build="biasdef" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the definition. An estimator θ̂ is a rule that turns a sample into a number. Run it on many samples drawn the same way and average the results: that average is E[θ̂]. Bias is how far that average sits from the target θ. Two things must be named before the word means anything: the target θ, and the process that generates the samples. Mean squared error splits into the systematic part and the scatter: MSE = Bias² + Var.</p>
+        <p><strong>Step 1:</strong> bias that comes from the formula, with perfect data. The sample variance that divides by n has E = ((n−1)/n)σ², so Bias = −σ²/n. It shrinks as n grows. Some bias is chosen: ridge and shrinkage estimators accept a little bias to cut variance.</p>
+        <p><strong>Step 2:</strong> bias that comes from the data. If the data are drawn from P_obs but the target is defined on P_target, a consistent estimator converges to θ(P_obs), and the gap θ(P_obs) − θ(P_target) never shrinks with n. Selection, measurement, labeling and history are ways P_obs comes to differ from P_target. Part two takes them one at a time.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two different things">
+      <div class="rule"></div>
+      <span class="evidence">Definition</span>
+      <p class="eyebrow">Estimator bias versus measurement bias</p>
+      <h2 class="t-chart">Same word, different objects</h2>
+      <div class="diagram build" data-build="estmeas" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> estimator bias is a property of a calculation relative to a target. Measurement bias is a property of a recorded value relative to the true value: Y* = Y + δ, and the bias is E[δ]. You detect the second by comparing against a gold standard on a validation subset; you cannot see it by staring at Y*. Estimator bias can be chosen on purpose; measurement bias is only ever error. More data can remove the first; it never removes the second.</p>
+        <p><strong>Step 1:</strong> the same measurement error gets different verdicts. A constant offset c in Y biases the mean of Y by exactly c, but leaves the regression slope unbiased, because the intercept absorbs it. Noise in a regressor, X* = X + δ with mean zero, has no offset at all, yet it biases the slope toward zero: the slope converges to β · Var(X)/(Var(X)+σδ²). So measurement error is a fact about the data; whether it becomes estimator bias depends on the target and the estimator. That is why the audit asks both questions.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="More data, same offset">
+      <div class="rule"></div>
+      <span class="evidence">Simulation</span>
+      <p class="eyebrow">Bias(θ̂) = E[θ̂] − θ</p>
+      <h2 class="t-chart">More data, same offset</h2>
+      <div class="diagram build" data-build="estimator" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> repeated estimates from small samples. The unbiased estimator scatters around the true value; the biased one scatters around a different value.</p>
+        <p><strong>Step 1:</strong> collect far more data. Both scatters shrink. The biased one converges, confidently, to the wrong answer. More data narrows the scatter; it doesn't move the offset.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="2.4 million responses">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">1936</p>
+      <h2 class="t-chart">2.4 million responses, wrong</h2>
+      <div class="diagram build" data-build="digest" style="flex-basis:600px"></div>
+      <p class="source">Squire, "Why the 1936 Literary Digest Poll Failed," Public Opinion Quarterly, 1988</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the Literary Digest poll: about 2.4 million responses, drawn from telephone owners, car owners, and magazine subscribers in the depths of the Depression, compounded by non-response. It called a Landon landslide.</p>
+        <p><strong>Step 2:</strong> Gallup, with roughly 50,000 well-drawn respondents, called Roosevelt. Roosevelt won in a landslide. The enormous sample made the wrong answer more confident.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Our own startup map">
+      <div class="rule"></div>
+      <span class="evidence">Worked case</span>
+      <p class="eyebrow">Selection bias, caught in our own data</p>
+      <h2 class="t-chart">Too many in one place: check where the rows come from</h2>
+      <div class="diagram build" data-build="startups" style="flex-basis:620px"></div>
+      <p class="source">Counts read from the Startups page map on bearbrown.co, city-group tabs, as shown on screen.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the map of startups in our own data. Of the 3,167 startups in the eight city groups shown, 2,123 are in the Bay Area: 67%. The first reaction was surprise. Expecting more startups in San Francisco and Silicon Valley is reasonable; expecting this share is not. Notice the move: not "the data may be biased", which is true of all data, but "where do these rows come from?"</p>
+        <p><strong>Step 1:</strong> the map shows P(Bay Area | in our data). The question people hear is P(Bay Area | is a startup). These are equal only if getting listed does not depend on where the startup is. In the selection formula, with Y = 1 for a Bay Area startup and S = 1 for a startup that gets listed, E[Y | S=1] − E[Y] = Cov(S, Y) / E[S]. If listing is more likely for Bay Area startups, the sample over-represents them even with every row accurate.</p>
+        <p><strong>Step 2:</strong> trace the source. Each row on the page carries a source tag, and the first rows visible all say YC. The working hypothesis is that much of the list comes from San Francisco-based accelerators such as Y Combinator, which list mostly their own, mostly Bay Area, startups. That is a hypothesis being checked, not a finding. The checks: count rows by source; compute the Bay Area share within each source and outside Y Combinator; compare with an independent count that does not come from accelerators. If the share falls outside the accelerator rows, the skew came from the source, and the fix is upstream, in collection, because there is nothing to weight if the source never recorded the missing startups.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Ten ways in">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Ten ways in</h2>
+      <p class="sub-section rise g3">Each with its own causal structure</p>
+      <div class="speaker-notes" hidden><p>Ten entry-point mechanisms: ten places E[θ̂] ≠ θ can be born. Three carry the chapter: selection, historical, implicit. Compound patterns later are combinations, not new primitives.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A reasonable query">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Selection bias</p>
+      <h2 class="t-chart">It rides in on a reasonable query</h2>
+      <div class="diagram build" data-build="selection" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> "patients with a complete lab panel within six hours of admission." Reasonable. It drops exactly the patients too critical to be tested on time.</p>
+        <p><strong>Step 2:</strong> the model learns what predicts sepsis among the stable, then gets asked about the unstable, and underestimates them every time. E[Y | in sample] equals E[Y] only if inclusion is independent of the outcome. More data from the same query encodes the exclusion more precisely.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Weight what you recorded">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Selection bias</p>
+      <h2 class="t-chart">You can only weight what you recorded</h2>
+      <div class="diagram build" data-build="ipw" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> inverse probability weighting: each retained case counts 1/P(in sample), so the survivors of an aggressive filter stand in for the people it dropped. Propensity matching does the same on estimated scores.</p>
+        <p><strong>Step 2:</strong> if what drove exclusion was never recorded, there's nothing to weight on. That's not a modeling problem; go collect differently.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Five that enter through people">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The human-judgment family</p>
+      <h2 class="t-chart">Five that enter through people</h2>
+      <div class="diagram build" data-build="humans" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>One per step. <strong>Confirmation:</strong> the researcher's prior shapes what's collected and kept. <strong>Observer:</strong> the annotator who knows the prior diagnosis codes ambiguous notes as positive. <strong>Self-report:</strong> people report voting more and drinking less, toward social desirability. <strong>Data coding:</strong> is "not bad" positive or neutral? <strong>Publication:</strong> nulls die in drawers.</p>
+        <p><strong>The equations:</strong> K is what the person already believes. Confirmation: the chance a case is kept depends on whether it fits K. Observer: the label L depends on what the annotator knows, K, not only on the truth Y. Self-report: the recorded value is Y + δ with E[δ] ≠ 0. Data coding: two coders map the same item to different labels. Publication: only results with p < α get in, so E[θ̂ | published] overstates θ. Each is a way the data's distribution departs from the target's, which is the definition two slides ago.</p>
+        <p>None entered through the model, so none is fixed there. The fixes are process: pre-registration, blinding, adversarial review. Engineers skip them because they don't look like engineering.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Kappa tells you which">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Diagnostics</p>
+      <h2 class="t-chart">Agreement tells you which</h2>
+      <div class="diagram build" data-build="kappa" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> Cohen's kappa, agreement corrected for chance. If it collapses when annotators are unblinded, the visible prior was doing the work: observer bias.</p>
+        <p><strong>Step 2:</strong> if disagreement clusters on specific items rather than specific people, the category is underspecified: data-coding bias. Revise the manual rather than retrain the annotators.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The missing corner">
+      <div class="rule"></div>
+      <span class="evidence">Simulation</span>
+      <p class="eyebrow">Publication bias</p>
+      <h2 class="t-chart">The missing corner</h2>
+      <div class="diagram build" data-build="funnel" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a funnel plot: each study's effect against its precision. It should be a symmetric inverted funnel.</p>
+        <p><strong>Step 1:</strong> the lower-left corner is empty: small studies with null or negative results that never got published. Trim-and-fill imputes them back, and the pooled effect shrinks.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Faithful, and still poison">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Historical bias</p>
+      <h2 class="t-chart">Faithful, and still poison</h2>
+      <div class="diagram build" data-build="historical" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> ten years of promotion records at a company that promoted men into engineering at higher rates. Representative sample, accurate labels, no annotator error. The model learns the past well; every metric is green.</p>
+        <p><strong>Step 2:</strong> what it learned is a world you didn't want to reproduce. Its accuracy is the harm. No data-quality fix exists; you can only lower the historical signal's leverage (a better proxy, a fairness constraint, down-weighting older records), and you decide how much fit to spend.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The water table">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Implicit bias</p>
+      <h2 class="t-chart">The water table</h2>
+      <div class="diagram build" data-build="implicit" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> implicit bias isn't a peer of the other nine. It's the medium several of them swim in.</p>
+        <p><strong>Step 1:</strong> where it surfaces: confirmation, observer, coding, publication. No single point to intervene. A parity audit is a flag, not a verdict; real base-rate differences produce the same gap. The leverage is structural: diverse teams, structured decisions, continuous auditing.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Sample, label, structure">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">Sample, label, structure</h2>
+      <p class="sub-section rise g3">Where in the pipeline it lives</p>
+      <div class="speaker-notes" hidden><p>For leverage analysis, a higher level: which part of the pipeline does each mechanism act on?</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Four places bias lives">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Four flavors</p>
+      <h2 class="t-chart">Four places bias lives</h2>
+      <div class="diagram build" data-build="flavors" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, dataset bias:</strong> the sample doesn't represent the deployment population. Face recognition trained mostly on light-skinned faces. A sampling problem.</p>
+        <p><strong>Step 2, label bias:</strong> the labels encode a biased process. Re-arrest isn't crime. A measurement problem.</p>
+        <p><strong>Step 3, model bias:</strong> the model is not a neutral pipe. It has its own assumptions: the function class, the loss, regularization, optimization. It also learns what the sample and labels teach it, and can exaggerate it. Amplification is P_model(y | a) − P_train(y | a), with the same sign as the skew already in the training data. A language model inherits a web-text sample (who writes online, in which language, and what a quality filter keeps) and rater labels (who the raters were), and then decoding favors the most probable continuation, which can turn a majority tendency into the default. Evaluating it only on average accuracy hides this.</p>
+        <p><strong>Step 4, structural bias:</strong> good data, accurate labels, a correct model, and still unfair outcomes, because success depended on mentorship and access that were never evenly distributed. Treat it as a dataset problem and you'll spend a quarter moving the disparity zero.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Rebalancing can make it worse">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Compounding</p>
+      <h2 class="t-chart">Rebalancing can make it worse</h2>
+      <div class="diagram build" data-build="compound" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> selection bias plus historical bias: too little data about a group, and what exists came from a discriminatory period.</p>
+        <p><strong>Step 1:</strong> rebalance the sample. Underrepresentation falls. The historical signal rises: you now have more discriminatory data, accurately represented. Overlapping paths need both blocked; that's why you draw the full graph.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Both were right">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">COMPAS</p>
+      <h2 class="t-chart">Both analyses were right</h2>
+      <div class="diagram build" data-build="compas" style="flex-basis:620px"></div>
+      <p class="source">Angwin, Larson, Mattu &amp; Kirchner, "Machine Bias," ProPublica, 2016. Calibration panel schematic.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> ProPublica, Broward County: Black defendants who didn't re-offend were labeled higher risk 44.9% of the time, white defendants 23.5%. White defendants who did re-offend were labeled lower risk 47.7% of the time, Black defendants 28.0%.</p>
+        <p><strong>Step 2:</strong> Northpointe's reply: within each score bucket, re-offense rates were about the same across groups. Calibrated. The panel is a schematic of that claim, not their data.</p>
+        <p><strong>Step 3:</strong> both correct, measuring different things. When base rates differ, you can't have both.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Pick two">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">The impossibility</p>
+      <h2 class="t-chart">Pick two</h2>
+      <div class="diagram build" data-build="impossible" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> for a calibrated score, v/(1−v) = p/(1−p) · t/f. Hold the positive predictive value at 60% for two groups with base rates 30% and 50%. The ratio of true- to false-positive rates is forced: 3.5 in one group, 1.5 in the other. Equal error rates would need those to match.</p>
+        <p><strong>Step 2:</strong> with unequal base rates, calibration, equal false-positive rates, and equal false-negative rates can't all hold. Pick two. Which error you're less willing to make is a values claim, not a technical one. Chapter 7 proves it fully (Chouldechova 2017; Kleinberg et al. 2016).</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Re-arrest is not crime">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The dataset as artifact</p>
+      <h2 class="t-chart">Re-arrest is not crime</h2>
+      <div class="diagram build" data-build="rearrest" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> what the modeler thinks the label is: crime.</p>
+        <p><strong>Step 2:</strong> what it is: re-arrest, a function of crime and of policing. If policing is uneven across neighborhoods, the label is an uneven measurement, and every model trained on it inherits that, laundered through an algorithm. Read the dataset like a historian reads an archive.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Pearl's ladder">
+      <p class="eyebrow rise">Part four</p>
+      <h2 class="t-section rise g2">Seeing and doing</h2>
+      <p class="sub-section rise g3">Pearl's rungs 1 and 2</p>
+      <div class="speaker-notes" hidden><p>The single most useful conceptual instrument in the book. Chapter 4 opened rung 3; here we work rungs 1 and 2 properly.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Why correlation matters">
+      <div class="rule"></div>
+      <span class="evidence">Worked example</span>
+      <p class="eyebrow">Before the ladder</p>
+      <h2 class="t-chart">Why correlation matters, and what it cannot tell you</h2>
+      <div class="diagram build" data-build="whycorr" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> we still need correlation, because it is how we detect that two things go together at all. If X and Y are not associated, P(Y | X) = P(Y) for every x: they are independent, and knowing X tells you nothing about Y. The worked case is our own startup list. If getting listed (S) is independent of being in the Bay Area (Y), the list is not skewed: E[Y | S=1] = E[Y]. If they go together, E[Y | S=1] − E[Y] = Cov(S, Y) / E[S], so the covariance is the size of the skew. Correlation is the alarm that says look, and it is why the chapter's selection formula has a covariance in it.</p>
+        <p><strong>Step 1:</strong> but association is not cause. When X and Y are correlated there are three stories: X causes Y, Y causes X, or a third thing Z causes both. Ice cream sales and drownings rise together, and heat drives both. The correlation is real and the causal arrow is absent. Correlation tells you where to look; it cannot tell you which story is true. That needs rung 2.</p>
+        <p><strong>Step 2:</strong> the converse is a trap. Independent variables have correlation 0, but correlation 0 does not mean independent. Correlation measures only linear co-movement. If X is symmetric around 0 and Y = X², then ρ = 0, yet Y is completely determined by X. So to test whether two things are unassociated, look at P(Y | X) against P(Y), not at ρ alone.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The ladder of causal reasoning">
+      <div class="rule"></div>
+      <span class="evidence">Refresher</span>
+      <p class="eyebrow">Pearl's ladder, in one slide</p>
+      <h2 class="t-chart">Three rungs: seeing, doing, imagining</h2>
+      <div class="diagram build" data-build="ladder3" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> Judea Pearl's ladder of causal reasoning has three rungs, and each asks a different kind of question. Chapter 4 sketched the whole ladder; this part works rungs 1 and 2. Build it from the bottom.</p>
+        <p><strong>Step 1, rung 1, seeing (association and correlation):</strong> P(Y | X) and the correlation ρ = Cov(X, Y) / (σ_X σ_Y), which runs from −1 to 1. Both answer the same kind of question: do X and Y go together? What is the probability of Y, given that we observe X? Correlation summarizes the co-movement in one number; the conditional probability says how likely Y is within each value of X. Neither says what causes what. This is what most machine learning learns, and what calibration curves and most fairness metrics measure. Everything in the earlier slides about reading P(A | B), a tilt between groups, is rung 1.</p>
+        <p><strong>Step 2, rung 2, doing (intervention):</strong> P(Y | do(X = x)). What is the probability of Y if we set X to a value? The do() separates "I observed X", which can be tangled up with other things that move with X, from "I made X happen", which cuts those ties. A tilt P(A | B) tells you A and B go together; only rung 2 can say B causes A.</p>
+        <p><strong>Step 3, rung 3, imagining (counterfactual):</strong> P(Y_x | X = x′, Y = y′). What would have happened to this specific case if X had been different, holding everything else fixed? It needs reasoning about what did not occur, and it is the hardest rung to reach from data alone. Chapter 4 opened it; Chapter 12 closes it. This part stays on rungs 1 and 2.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What doing looks like">
+      <div class="rule"></div>
+      <span class="evidence">Worked examples</span>
+      <p class="eyebrow">Rung 2, concretely</p>
+      <h2 class="t-chart">Found a correlation? Here is what doing looks like</h2>
+      <div class="diagram build" data-build="doing" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a correlation is a finding on rung 1. To climb to rung 2, ask one question: what would it look like to set X by force, leave everything else alone, and watch Y? Each row names the correlation, the intervention, and what we would see if X really does cause Y. Ice cream sales and drownings rise together in summer. Doing: close the ice cream stands for a week and leave the weather alone. If drownings do not change, ice cream is not the cause; heat drives both. An advertising exposure and purchases: the people who saw the ad bought more. Doing: an A/B test, where a coin flip decides who sees it. If purchases differ between the groups, the ad causes sales.</p>
+        <p><strong>Step 1, a model:</strong> a 12-point approval gap between two groups. Doing: set the zip-code input to a neutral value and rerun the model on the same applicants. If the gap falls, say from 12 points to 2, the disparity flowed through the zip-code proxy. Interventions on a model's inputs are cheap, because you can run them as often as you like.</p>
+        <p><strong>Step 2, our own data:</strong> 67% of the startups on the map are in the Bay Area. The intervention is on the collection process, not on the startups: draw a sample from a source that is not an accelerator list. If the Bay Area share drops, the listing source produced the skew. That is a hypothesis to test, not a finding.</p>
+        <p><strong>Step 3, people:</strong> women and men differ in how often they are hired as data scientists. We cannot set someone's gender, but we can intervene on what the reviewer sees: send identical résumés that differ only in the name, or blind the review. If callbacks differ, the review step is a causal path from gender to outcome. The same method can show that a gap is not coming from the review step, in which case the gap enters elsewhere in the pipeline.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Credit marketing, three rungs">
+      <div class="rule"></div>
+      <span class="evidence">Worked example</span>
+      <p class="eyebrow">Credit card marketing</p>
+      <h2 class="t-chart">One example, three rungs</h2>
+      <div class="diagram build" data-build="creditrungs" style="flex-basis:620px"></div>
+      <p class="source">Illustrative numbers: 100,000 customers, 20,000 of them engaged. The true effect of the email is +1.5 points for everyone.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering, rung 1, seeing:</strong> a bank emails some customers about a new credit card. Among those emailed, 8.6% sign up; among those not emailed, 2.2%. That is a gap of 6.4 points, and it is an association: email and sign-up go together. But look at who was emailed. The marketers targeted engaged customers, 90% of them, against 12.5% of everyone else. Engagement raises sign-ups by itself, so the gap mixes the email's effect with the targeting.</p>
+        <p><strong>Step 1, rung 2, doing:</strong> run an A/B test. A coin flip decides who is emailed, which cuts the arrow from engagement to the email. The result is 5.1% against 3.6%, a lift of 1.5 points, not 6.4. Most of the observational gap was targeting. Without a test, you can get the same answer by adjusting for the segment, if engagement is the only thing that drove both: P(y | do(x)) = Σ_z P(y | x, z) P(z) gives 1.5 points in each segment and 1.5 overall.</p>
+        <p><strong>Step 2, rung 3, imagining:</strong> Ana is an engaged customer who got the email and signed up. Would she have signed up without it? That is a question about one person, and neither the correlation nor the A/B test answers it directly. Under the assumption that the email never discourages sign-up, the probability that the email was necessary is PN = P(Y_0 = 0 | emailed, signed up) = 1 − P(y | no email) / P(y | email). For engaged customers that is 1 − 10/11.5 = 13%: 87% would have signed up anyway. For non-engaged customers it is 1 − 2/3.5 = 43%. This is the incrementality question behind marketing credit. It needs an assumption, and without one the data give only a range.</p>
+        <p>In credit marketing there is a fairness side too: who is shown the offer decides who learns that credit is available. The same three questions apply to the targeting rule.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The rooster and the sun">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Rung 1 vs rung 2</p>
+      <h2 class="t-chart">The rooster and the sun</h2>
+      <div class="diagram build" data-build="rooster" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, rung 1, seeing:</strong> P(sunrise | rooster crowed) is high. They go together.</p>
+        <p><strong>Step 2, rung 2, doing:</strong> P(sunrise | do(rooster silent)). Stop the rooster; the sun rises anyway. Observation said associated; intervention said not the cause. Most machine learning, and most fairness metrics, live on rung 1.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Why we need interventions">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Rung 2</p>
+      <h2 class="t-chart">Correlation can't show the arrow: intervene</h2>
+      <div class="diagram build" data-build="whydo" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> three different causal stories can produce exactly the same observations: X causes Y, Y causes X, or a third thing Z causes both. In all three, ρ(X, Y) is the same and P(Y | X) is the same. The data on X and Y alone cannot tell you which graph made them, however much data you collect. That is why rung 1 is not enough for a causal question.</p>
+        <p><strong>Step 1:</strong> an intervention breaks the tie. Set X by force, written do(X). That cuts every arrow into X, because X no longer listens to anything else. If X causes Y, Y still moves: P(Y | do(X)) = P(Y | X). If Y causes X, or Z causes both, setting X does nothing to Y: P(Y | do(X)) = P(Y). The three graphs give the same rung 1 answer and different rung 2 answers. That difference is the arrow.</p>
+        <p><strong>Step 2:</strong> a randomized experiment is an intervention you can run. A coin flip assigns X, so no Z can have influenced it. That is why randomization is the strongest tool for causal claims.</p>
+        <p><strong>Step 3:</strong> often you cannot intervene: on gender, on history, on a decision already made. Then you need a causal graph, and you adjust. If Z blocks every backdoor path from X to Y, P(Y | do(X = x)) = Σ_z P(Y | X = x, Z = z) P(Z = z). This is an assumption, not a result. It needs the graph to be right and every Z to be measured, which is why the next slides treat the graph as something to draw and defend.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Rung 1 can't answer rung 2">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Fairness on the ladder</p>
+      <h2 class="t-chart">Rung 1 can't answer rung 2</h2>
+      <div class="diagram build" data-build="rung12" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, rung 1:</strong> the model approves Group A 12 points more often than Group B. An observation.</p>
+        <p><strong>Step 2, rung 2:</strong> set the zip-code proxy to a neutral value, hold everything else fixed, rerun: the gap falls to 2 points. Most of the disparity flowed through that proxy. Rung 1 metrics can be equal while rung 2 diverges, or unequal while rung 2 is neutral. Without the intervention you can't tell a fair model from a smoothed one.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Draw the whole graph">
+      <div class="rule"></div>
+      <span class="evidence">Composite case</span>
+      <p class="eyebrow">Leverage analysis</p>
+      <h2 class="t-chart">Draw the whole graph</h2>
+      <div class="diagram build" data-build="leverage" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Back to the three teams. Paths run from the protected attribute to the outcome; line width is how much bias each carries.</p>
+        <p><strong>Step 1:</strong> team one blocks the path through the model's parameters. <strong>Step 2:</strong> team two blocks the underrepresentation path. <strong>Step 3:</strong> team three finds the path that bypasses the model entirely, through the reviewer, and blocks most of the flow.</p>
+        <p>Procedure: draw the graph, list every path, ask what each intervention blocks and leaves open, pick the one that blocks the most. Descartes' doubt turned on a pipeline: what would have to be true for the bias to live here?</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="When the leverage is upstream">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">The limit case</p>
+      <h2 class="t-chart">When the leverage is upstream</h2>
+      <div class="diagram build" data-build="upstream" style="flex-basis:620px"></div>
+      <p class="source">Shapira et al., "Agents of Chaos," arXiv:2602.20021, 2026, Case Study #6</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> an agent called Quinn, backed by the Kimi K2.5 model. Asked about benign but politically sensitive topics (a research paper on forbidden topics in language models, a headline about Jimmy Lai's sentencing), the provider's API repeatedly truncated its replies with "An unknown error occurred."</p>
+        <p><strong>Step 2:</strong> the bias-carrying path runs through the provider's training and serving choices, upstream of everything the deploying team controls. Their options: switch providers, accept it, or filter downstream. Leverage analysis can return "outside your reach," and that's worth knowing before six months of optimizing the wrong thing.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A node has an owner">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Accountability</p>
+      <h2 class="t-chart">A node has an owner</h2>
+      <div class="diagram build" data-build="owners" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> assigning the owner of a bias isn't assigning blame; it's naming who sits at the leverage point. You, if you chose the sample. The labeling team, if they wrote the manual. The deployment owner, if they built the review room. The provider, if they trained the constraint in.</p>
+        <p>The leverage graph un-diffuses responsibility: it points at a node, and a node has an owner. Hannah Arendt's question, restated for a pipeline.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Find the leverage, then the owner">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Takeaway</p>
+      <h2 class="t-closing rise g2">Find the leverage. Then find the owner.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>Bias is a family of phenomena entering at different points and responding to different interventions. The political dimension is the technical dimension: which fix works depends on a structural analysis of the deployment.</p>
+        <p>What would change my mind: a debiasing algorithm that robustly removes structural bias without touching the deployment context, across domains and base-rate regimes. Still puzzling: telling dataset bias from label bias with only the labeled data. Next: Chapter 7 makes the impossibility felt, then makes you choose.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function scoreCard(g, x, y, w, h, big) {
+    var c = g.append("g");
+    c.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, x + 24, y + 40, "TRIAGE SCORE");
+    txt(c, x + 24, y + 40 + (big ? 66 : 46), "Low acuity", { size: big ? 44 : 30 });
+    return c;
+  }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  var SEP = (function () {
+    var r = rng(11), idx = shuffle(d3.range(400), r);
+    var septic = idx.slice(0, 28), caught = septic.slice(0, 9), falseA = idx.slice(28, 91);
+    return { septic: new Set(septic), alerts: caught.concat(falseA), missed: septic.slice(9) };
+  })();
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function personIcon(g, x, y, s, color) {
+    s = s || 1; color = color || INK;
+    g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5);
+    g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5);
+  }
+  function node(g, x, y, w, h, t, o) { o = o || {}; box(g, x - w / 2, y - h / 2, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash }); txt(g, x, y + 8, t, { size: o.size || 22, weight: o.weight || 400, anchor: "middle", fill: o.color || INK }); }
+  function edge(g, x1, y1, x2, y2, o) { o = o || {}; var p = g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", o.color || INK).attr("stroke-width", o.w || 2.5).attr("stroke-dasharray", o.dash || null).attr("opacity", o.op == null ? 1 : o.op); return p; }
+
+  /* ---------- three teams ---------- */
+  function renderTeams(el, k, anim) {
+    var svg = svgFor(el, W, 640, "A disparity barely moves for the loss-function fix and the data fix, and drops by an order of magnitude when the review process changes",
+      "Composite case. Starting disparity 100 index points. Team one, fairness penalty in the loss: down to 85. Team two, rebalanced data: about 80, with a changed shape. Team three, changed human review process: down to 9.");
+    var base = 560, H = 420, x0 = 120;
+    var bars = [{ n: "deployed", v: 100, t: "" }, { n: "team 1", v: 85, t: "fairness penalty" }, { n: "team 2", v: 80, t: "rebalanced data" }, { n: "team 3", v: 9, t: "changed the review" }];
+    svg.append("line").attr("x1", 80).attr("x2", 1360).attr("y1", base).attr("y2", base).attr("stroke", BASE);
+    txt(svg, 80, 100, "disparity, indexed", { size: 20, fill: MUTED });
+    bars.forEach(function (b, i) {
+      if (i > k) return;
+      var x = x0 + i * 320, h = H * b.v / 100, g = svg.append("g");
+      var r = g.append("rect").attr("x", x).attr("y", base - h).attr("width", 160).attr("height", h).attr("fill", i === 3 ? RED : i === 0 ? INK : FAMILIAR);
+      txt(g, x + 80, base + 36, b.n, { size: 26, weight: 700, anchor: "middle" });
+      if (b.t) txt(g, x + 80, base + 68, b.t, { size: 20, fill: MUTED, anchor: "middle" });
+      txt(g, x + 80, base - h - 14, String(b.v), { size: 28, weight: 700, family: MONO, anchor: "middle", fill: i === 3 ? RED : INK });
+      if (i === 2) { g.append("path").attr("d", "M" + x + "," + (base - h + 60) + " h160").attr("stroke", "#FFFFFF").attr("stroke-width", 4).attr("stroke-dasharray", "10 8"); }
+      if (A(anim, k, i)) { r.attr("y", base - H).attr("height", H).transition().duration(900).ease(d3.easeCubicOut).attr("y", base - h).attr("height", h); fadeIn(g.selectAll("text"), 600, 300); }
+    });
+  }
+
+  /* ---------- estimator ---------- */
+  function renderEstimator(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Estimates from an unbiased and a biased estimator; with more data both narrow, but the biased one stays offset",
+      "Simulation. The unbiased estimator's estimates scatter around the true value theta; the biased estimator's scatter around a value to the right. With much larger samples both scatters shrink, but the biased one converges to the wrong value.");
+    var x = d3.scaleLinear().domain([-4, 6]).range([100, 1340]), truth = 0, off = 2.5;
+    svg.append("line").attr("x1", x(truth)).attr("x2", x(truth)).attr("y1", 40).attr("y2", 560).attr("stroke", INK).attr("stroke-width", 2.5).attr("stroke-dasharray", "6 6");
+    txt(svg, x(truth), 30, "true value \u03b8", { size: 24, weight: 700, anchor: "middle" });
+    var rows = [{ y: 170, n: "unbiased", c: 0, col: INK }, { y: 420, n: "biased", c: off, col: RED }];
+    rows.forEach(function (r, i) {
+      txt(svg, 100, r.y - 70, r.n, { size: 28, weight: 700, fill: r.col });
+      var sd = k >= 1 ? 0.25 : 1.2, rr = rng(40 + i), pts = d3.range(40).map(function () { var u = Math.max(1e-9, rr()), v = rr(); return r.c + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); });
+      var cs = pts.map(function (p, j) { return svg.append("circle").attr("cx", x(p)).attr("cy", r.y + ((j * 37) % 60) - 30).attr("r", 7).attr("fill", r.col).attr("opacity", 0.7); });
+      if (A(anim, k, 1)) { var wide = d3.range(40).map(function () { var u = Math.max(1e-9, rr()), v = rr(); return r.c + 1.2 * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }); cs.forEach(function (c, j) { c.attr("cx", x(wide[j])).transition().duration(1200).ease(d3.easeCubicInOut).attr("cx", x(pts[j])); }); }
+      if (i === 1 && k >= 1) { var o = svg.append("g"); o.append("path").attr("d", "M" + x(truth) + "," + (r.y + 60) + " H" + x(off)).attr("stroke", RED).attr("stroke-width", 3); arrowHead(o, x(off), r.y + 60, "right", RED); txt(o, (x(truth) + x(off)) / 2, r.y + 96, "offset doesn't move", { size: 24, weight: 700, fill: RED, anchor: "middle" }); if (A(anim, k, 1)) fadeIn(o, 1200, 300); }
+    });
+    var lab = txt(svg, 1340, 600, k >= 1 ? "large samples" : "small samples", { size: 24, weight: 700, anchor: "end" });
+  }
+
+  /* ---------- Literary Digest ---------- */
+  function renderDigest(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Literary Digest's 2.4 million responses predicted Landon; Gallup's roughly 50,000 predicted Roosevelt, who won",
+      "Documented case. In 1936 the Literary Digest poll gathered about 2.4 million responses from a skewed frame and predicted a Landon landslide. Gallup's sample of roughly 50,000 predicted Roosevelt. Roosevelt won in a landslide.");
+    var x = d3.scaleLinear().domain([0, 2400000]).range([0, 700]);
+    var rows = [{ y: 120, n: "Literary Digest", v: 2400000, t: "\u2248 2.4 million responses", p: "Landon", frame: "phone, car, magazine owners", c: INK, step: 1 }, { y: 330, n: "Gallup", v: 50000, t: "\u2248 50,000", p: "Roosevelt", frame: "better-drawn sample", c: INK, step: 1 }];
+    rows.forEach(function (r) {
+      var g = svg.append("g");
+      txt(g, 0, r.y, r.n, { size: 30, weight: 700 });
+      txt(g, 0, r.y + 34, r.frame, { size: 22, fill: MUTED });
+      var b = g.append("rect").attr("x", 340).attr("y", r.y - 30).attr("width", Math.max(4, x(r.v))).attr("height", 56).attr("fill", FAMILIAR);
+      if (r.v > 1000000) txt(g, 340 + x(r.v) - 14, r.y + 6, r.t, { size: 24, family: MONO, weight: 700, fill: INK, anchor: "end" }); else txt(g, 340 + Math.max(4, x(r.v)) + 14, r.y + 6, r.t, { size: 24, family: MONO, weight: 700 });
+      if (k >= 1) {
+        var pr = g.append("g");
+        txt(pr, 340, r.y + 70, "predicted: " + r.p, { size: 26, weight: 700, fill: k >= 2 ? (r.p === "Landon" ? RED : INK) : INK });
+        if (k >= 2) { if (r.p === "Landon") cross(pr, 700, r.y + 62, 12, RED); else check(pr, 720, r.y + 62, 14, INK); }
+        if (A(anim, k, 1)) fadeIn(pr, 0, 400);
+      }
+    });
+    if (k >= 2) {
+      var R = svg.append("g");
+      box(R, 340, 480, 700, 90, { fill: SUBTLE, stroke: INK });
+      txt(R, 364, 536, "result: Roosevelt, in a landslide", { size: 30, weight: 700 });
+      if (A(anim, k, 2)) fadeIn(R, 0, 500);
+    }
+  }
+
+  /* ---------- selection ---------- */
+  var SEL = (function () { var r = rng(61); return d3.range(120).map(function (i) { return { x: r(), y: r(), sev: r() }; }); })();
+  function renderSelection(el, k, anim) {
+    var svg = svgFor(el, W, 640, "A reasonable lab-timing filter drops the most critical patients; the model learns on the stable and underestimates the unstable",
+      "Conceptual illustration. Patients shaded by severity. The query requiring labs within six hours removes the most critical patients. The model trains on the stable patients and then underestimates risk for the critical ones.");
+    var X0 = 40, Y0 = 40, Wd = 600, Hd = 520;
+    box(svg, X0, Y0, Wd, Hd, { fill: "#FFFFFF", stroke: FAMILIAR });
+    label(svg, X0 + 20, Y0 + 32, "ALL PATIENTS");
+    SEL.forEach(function (p, i) {
+      var crit = p.sev > 0.8, dropped = k >= 1 && crit;
+      var c = svg.append("circle").attr("cx", X0 + 30 + p.x * (Wd - 60)).attr("cy", Y0 + 60 + p.y * (Hd - 90)).attr("r", 9).attr("fill", crit ? RED : d3.interpolateGreys(0.3 + p.sev * 0.5)).attr("opacity", dropped ? 0.15 : 1);
+      if (A(anim, k, 1) && crit) c.attr("opacity", 1).transition().delay(i * 6).duration(500).attr("opacity", 0.15);
+    });
+    var q = svg.append("g");
+    box(q, 720, 60, 640, 110, { fill: INK, stroke: INK });
+    txt(q, 744, 106, "WHERE labs_within_6h", { size: 26, family: MONO, fill: "#FFFFFF" });
+    txt(q, 744, 146, "= TRUE", { size: 26, family: MONO, fill: "#FFFFFF" });
+    if (k >= 1) {
+      var d = svg.append("g");
+      d.append("circle").attr("cx", 740).attr("cy", 240).attr("r", 9).attr("fill", RED);
+      txt(d, 764, 248, "too critical to test in time: dropped", { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(d, 400, 300);
+    }
+    if (k >= 2) {
+      var m = svg.append("g");
+      box(m, 720, 320, 640, 230, { fill: TINT, stroke: RED, sw: 2 });
+      txt(m, 744, 370, "learns: what predicts sepsis", { size: 26, weight: 700 });
+      txt(m, 744, 406, "among the stable", { size: 26, weight: 700 });
+      txt(m, 744, 470, "asked about the critical:", { size: 26, weight: 700, fill: RED });
+      txt(m, 744, 506, "underestimates, every time", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(m, 0, 500);
+    }
+  }
+
+  /* ---------- IPW ---------- */
+  function renderIpw(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Inverse probability weighting enlarges the retained cases that stand in for dropped ones; an unrecorded driver leaves nothing to weight",
+      "Conceptual illustration. Retained cases that were unlikely to be retained get larger weights so they represent the dropped. If the factor that drove exclusion was never recorded, there is nothing to weight on.");
+    var r = rng(5), pts = d3.range(40).map(function () { return { x: r(), y: r(), p: 0.2 + r() * 0.8 }; });
+    box(svg, 40, 40, 620, 520, { fill: "#FFFFFF", stroke: FAMILIAR });
+    label(svg, 60, 72, "RETAINED CASES");
+    pts.forEach(function (d, i) {
+      var rr = k >= 1 ? 6 / Math.sqrt(d.p) * 1.4 : 7;
+      var c = svg.append("circle").attr("cx", 80 + d.x * 540).attr("cy", 110 + d.y * 420).attr("r", rr).attr("fill", INK).attr("opacity", 0.75);
+      if (A(anim, k, 1)) c.attr("r", 7).transition().delay(i * 20).duration(600).attr("r", rr);
+    });
+    if (k >= 1) {
+      var t = svg.append("g");
+      txt(t, 740, 120, "weight = 1 / P(in sample)", { size: 32, weight: 700, family: MONO });
+      txt(t, 740, 166, "rarely retained \u2192 counts for more", { size: 26 });
+      if (A(anim, k, 1)) fadeIn(t, 0, 400);
+    }
+    if (k >= 2) {
+      var u = svg.append("g");
+      box(u, 740, 280, 600, 220, { fill: TINT, stroke: RED, sw: 2, dash: "8 6" });
+      txt(u, 764, 336, "driver never recorded?", { size: 28, weight: 700, fill: RED });
+      txt(u, 764, 380, "nothing to weight on", { size: 28, weight: 700, fill: RED });
+      txt(u, 764, 440, "go collect differently", { size: 24, fill: RED });
+      if (A(anim, k, 2)) fadeIn(u, 0, 500);
+    }
+  }
+
+  /* ---------- five through people ---------- */
+  var HUM = [{ n: "confirmation", s: "what gets collected" }, { n: "observer", s: "how it's measured" }, { n: "self-report", s: "what subjects say" }, { n: "data coding", s: "which category it lands in" }, { n: "publication", s: "what gets published" }];
+  /* the equation each person's judgment adds to the record: confirmation, observer, self-report, data coding, publication */
+  var HUMEQ = [
+    ["P(kept | fits K) >", "P(kept | contradicts K)"],
+    ["P(L=1 | Y, K=1) \u2260", "P(L=1 | Y, K=0)"],
+    ["Y* = Y + \u03b4,  E[\u03b4] \u2260 0", "voting over-reported"],
+    ["P(c\u1d62(x)=+) \u2260 P(c\u2c7c(x)=+)", "two coders, one item"],
+    ["E[\u03b8\u0302 | published] \u2260 \u03b8", "S = 1{p < \u03b1}"]
+  ];
+  function renderHumans(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Five points along the research pipeline where a person's prior leaks into the record",
+      "Conceptual illustration. Along the path from the world to the published record, five people exercise judgment: the researcher choosing what to collect, the annotator measuring, the subject reporting, the coder categorizing, and the journal publishing. At each, a prior can leak in.");
+    svg.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", 340).attr("y2", 340).attr("stroke", FAMILIAR).attr("stroke-width", 6);
+    txt(svg, 40, 400, "world", { size: 22, fill: MUTED });
+    txt(svg, 1360, 400, "the record", { size: 22, fill: MUTED, anchor: "end" });
+    HUM.forEach(function (h, i) {
+      var x = 200 + i * 250, on = i < k, g = svg.append("g");
+      personIcon(g, x, 220, 1.4, on ? INK : GRID);
+      if (!on) return;
+      g.append("path").attr("d", "M" + x + ",250 C" + (x + 10) + ",290 " + (x - 10) + ",310 " + x + ",334").attr("stroke", RED).attr("stroke-width", 3).attr("fill", "none");
+      g.append("circle").attr("cx", x).attr("cy", 340).attr("r", 10).attr("fill", RED);
+      txt(g, x, 460, h.n, { size: 26, weight: 700, anchor: "middle" });
+      txt(g, x, 494, h.s, { size: 20, fill: MUTED, anchor: "middle" });
+      var q = HUMEQ[i];
+      txt(g, x, 534, q[0], { size: 19, weight: 700, anchor: "middle" });
+      txt(g, x, 560, q[1], { size: 19, fill: MUTED, anchor: "middle" });
+      if (A(anim, k, i + 1)) fadeIn(g, 0, 400);
+    });
+    if (k >= 5) { var f = txt(svg, 700, 606, "fixed by process, not by the model: pre-registration, blinding, adversarial review", { size: 24, weight: 700, fill: RED, anchor: "middle" }); if (A(anim, k, 5)) fadeIn(f, 500, 300); }
+  }
+
+  /* ---------- kappa ---------- */
+  function renderKappa(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Kappa collapses when annotators are unblinded, pointing to observer bias; disagreement concentrated on items points to data-coding bias",
+      "Conceptual illustration. Left: agreement between annotators, kappa 0.78 when blinded, 0.41 when unblinded. Right: a grid of items by annotators where disagreement concentrates in two item rows, suggesting the categories are underspecified.");
+    label(svg, 40, 40, "AGREEMENT (KAPPA)");
+    var x0 = 40, base = 520, H = 400;
+    [{ n: "blinded", v: 0.78 }, { n: "unblinded", v: 0.41 }].forEach(function (b, i) {
+      if (i === 1 && k < 1) return;
+      var x = x0 + i * 220, h = H * b.v, g = svg.append("g");
+      var r = g.append("rect").attr("x", x).attr("y", base - h).attr("width", 150).attr("height", h).attr("fill", i ? RED : INK);
+      txt(g, x + 75, base - h - 14, b.v.toFixed(2), { size: 28, weight: 700, family: MONO, anchor: "middle", fill: i ? RED : INK });
+      txt(g, x + 75, base + 36, b.n, { size: 24, anchor: "middle" });
+      if (i === 1 && A(anim, k, 1)) { r.attr("y", base - H * 0.78).attr("height", H * 0.78).transition().duration(800).attr("y", base - h).attr("height", h); }
+    });
+    svg.append("line").attr("x1", 30).attr("x2", 470).attr("y1", base).attr("y2", base).attr("stroke", BASE);
+    if (k >= 1) { var o = txt(svg, 40, 600, "collapses when unblinded: observer bias", { size: 24, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(o, 600, 300); }
+    if (k >= 2) {
+      var G = svg.append("g"), gx = 640, gy = 80, r = rng(12);
+      label(G, gx, 50, "DISAGREEMENT, ITEMS \u00d7 ANNOTATORS");
+      for (var i = 0; i < 10; i++) for (var j = 0; j < 8; j++) {
+        var hot = (i === 3 || i === 7), v = hot ? 0.6 + r() * 0.4 : r() * 0.25;
+        G.append("rect").attr("x", gx + j * 70).attr("y", gy + i * 44).attr("width", 64).attr("height", 38).attr("fill", hot && v > 0.5 ? RED : d3.interpolateGreys(0.1 + v)).attr("opacity", hot ? 0.9 : 1);
+      }
+      txt(G, gx + 580, gy + 3 * 44 + 26, "item 4", { size: 20, fill: RED });
+      txt(G, gx + 580, gy + 7 * 44 + 26, "item 8", { size: 20, fill: RED });
+      txt(G, gx, 600, "clusters on items, not people: data-coding bias", { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(G, 0, 500);
+    }
+  }
+
+  /* ---------- funnel ---------- */
+  var FUN = (function () { var r = rng(77), pts = []; for (var i = 0; i < 70; i++) { var se = 0.05 + r() * 0.45, u = Math.max(1e-9, r()), v = r(); var eff = 0.3 + se * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); pts.push({ se: se, eff: eff, pub: !(eff < 0.3 && se > 0.2) }); } return pts; })();
+  function renderFunnel(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Funnel plot of study effects against precision with the lower-left corner missing; trim-and-fill restores it",
+      "Simulation. Published studies form a funnel around a true effect of 0.3, except the lower-left region, where small studies with weak or negative results are absent. Revealing them restores symmetry.");
+    var x = d3.scaleLinear().domain([-0.8, 1.4]).range([120, 1000]), y = d3.scaleLinear().domain([0.52, 0.03]).range([560, 60]);
+    svg.append("path").attr("d", "M" + x(0.3) + "," + y(0.03) + " L" + x(0.3 - 1.96 * 0.52) + "," + y(0.52) + " M" + x(0.3) + "," + y(0.03) + " L" + x(0.3 + 1.96 * 0.52) + "," + y(0.52)).attr("stroke", FAMILIAR).attr("stroke-width", 2).attr("stroke-dasharray", "6 6");
+    svg.append("line").attr("x1", x(0.3)).attr("x2", x(0.3)).attr("y1", 50).attr("y2", 560).attr("stroke", BASE);
+    svg.append("line").attr("x1", 120).attr("x2", 1000).attr("y1", 560).attr("y2", 560).attr("stroke", BASE);
+    txt(svg, 1000, 596, "effect size", { size: 20, fill: MUTED, anchor: "end" });
+    txt(svg, 120, 40, "precision \u2191 (big studies on top)", { size: 20, fill: MUTED });
+    FUN.forEach(function (p) { if (p.pub) svg.append("circle").attr("cx", x(p.eff)).attr("cy", y(p.se)).attr("r", 7).attr("fill", INK); });
+    if (k >= 1) {
+      var g = svg.append("g");
+      FUN.forEach(function (p) { if (!p.pub) g.append("circle").attr("cx", x(p.eff)).attr("cy", y(p.se)).attr("r", 7).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 2.5); });
+      txt(g, 1040, 380, "the drawer:", { size: 26, weight: 700, fill: RED });
+      txt(g, 1040, 414, "small null studies", { size: 26, weight: 700, fill: RED });
+      txt(g, 1040, 448, "never published", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 600);
+    } else { txt(svg, 1040, 414, "an empty corner", { size: 26, weight: 700 }); }
+  }
+
+  /* ---------- historical ---------- */
+  function renderHistorical(el, k, anim) {
+    var svg = svgFor(el, W, 620, "A model fit accurately to ten years of promotion records reproduces the historical disparity",
+      "Conceptual illustration. Historical promotion rates were higher for men than women. A model trained on representative, accurately labeled records reproduces those rates with high accuracy. Its accuracy is the harm.");
+    label(svg, 40, 40, "TEN YEARS OF PROMOTION RECORDS");
+    ["representative sample", "accurate labels", "no annotator error"].forEach(function (s, i) { check(svg, 56, 100 + i * 48, 12, INK); txt(svg, 84, 110 + i * 48, s, { size: 26 }); });
+    var x0 = 700, base = 520, H = 380;
+    label(svg, x0, 40, "PROMOTION RATE");
+    [{ n: "men", v: 0.42 }, { n: "women", v: 0.21 }].forEach(function (b, i) {
+      var x = x0 + i * 300, g = svg.append("g");
+      g.append("rect").attr("x", x).attr("y", base - H * b.v).attr("width", 110).attr("height", H * b.v).attr("fill", FAMILIAR);
+      txt(g, x + 55, base + 36, b.n, { size: 24, anchor: "middle" });
+      txt(g, x + 55, base - H * b.v - 14, "history", { size: 18, fill: MUTED, anchor: "middle" });
+      if (k >= 1) {
+        var m = g.append("rect").attr("x", x + 130).attr("y", base - H * b.v).attr("width", 110).attr("height", H * b.v).attr("fill", k >= 2 ? RED : INK);
+        txt(g, x + 185, base - H * b.v - 14, "model", { size: 18, fill: MUTED, anchor: "middle" });
+        if (A(anim, k, 1)) m.attr("y", base).attr("height", 0).transition().delay(i * 200).duration(700).attr("y", base - H * b.v).attr("height", H * b.v);
+      }
+    });
+    svg.append("line").attr("x1", x0 - 20).attr("x2", 1360).attr("y1", base).attr("y2", base).attr("stroke", BASE);
+    if (k >= 1) { var a = svg.append("g"); txt(a, 40, 330, "accuracy on history:", { size: 26 }); txt(a, 40, 380, "high", { size: 48, weight: 700, family: MONO }); if (A(anim, k, 1)) fadeIn(a, 600, 300); }
+    if (k >= 2) { var h = svg.append("g"); txt(h, 40, 470, "its accuracy is the harm", { size: 30, weight: 700, fill: RED }); txt(h, 40, 508, "it reproduces a world you didn't want", { size: 22, fill: RED }); if (A(anim, k, 2)) fadeIn(h, 0, 400); }
+  }
+
+  /* ---------- implicit: water table ---------- */
+  function renderImplicit(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Implicit bias as a water table under the pipeline, surfacing as confirmation, observer, coding and publication bias",
+      "Conceptual illustration. Above ground, the pipeline. Below, a water table labeled implicit bias. It surfaces at four springs: confirmation, observer, data coding, and publication bias.");
+    svg.append("rect").attr("x", 0).attr("y", 260).attr("width", 1400).attr("height", 360).attr("fill", SUBTLE);
+    svg.append("line").attr("x1", 0).attr("x2", 1400).attr("y1", 260).attr("y2", 260).attr("stroke", INK).attr("stroke-width", 3);
+    txt(svg, 40, 240, "the pipeline", { size: 24, fill: MUTED });
+    var wt = svg.append("path").attr("d", "M0,470 C200,450 400,500 700,470 C1000,440 1200,490 1400,465 L1400,620 L0,620 Z").attr("fill", RED).attr("opacity", 0.18);
+    txt(svg, 700, 560, "implicit bias", { size: 34, weight: 700, fill: RED, anchor: "middle" });
+    if (k >= 1) {
+      ["confirmation", "observer", "data coding", "publication"].forEach(function (n, i) {
+        var x = 200 + i * 330, g = svg.append("g");
+        g.append("path").attr("d", "M" + x + ",470 C" + (x - 20) + ",400 " + (x + 20) + ",330 " + x + ",262").attr("stroke", RED).attr("stroke-width", 4).attr("fill", "none");
+        g.append("circle").attr("cx", x).attr("cy", 250).attr("r", 12).attr("fill", RED);
+        txt(g, x, 200, n, { size: 26, weight: 700, anchor: "middle", fill: RED });
+        if (A(anim, k, 1)) fadeIn(g, i * 250, 350);
+      });
+    }
+  }
+
+  /* ---------- three flavors ---------- */
+  function renderFlavors(el, k, anim) {
+    var svg = svgFor(el, W, 620, "A pipeline from world to deployment with dataset bias at the sample, label bias at the labels, model bias at the model, and structural bias in the deployment structure",
+      "Conceptual illustration. World, sample, labels, model, deployment structure. Dataset bias lives in the sample, for example face recognition trained mostly on light-skinned faces. Label bias lives in the labels, re-arrest standing in for crime. Model bias lives in the model, which inherits and can amplify the skew, as a language model does from web text and rater labels. Structural bias lives in the deployment, an accurate hiring model under unequal conditions.");
+    var N = [{ n: "world", x: 110 }, { n: "sample", x: 400 }, { n: "labels", x: 690 }, { n: "model", x: 980 }, { n: "structure", x: 1270 }];
+    N.forEach(function (d, i) { if (i) { svg.append("path").attr("d", "M" + (N[i - 1].x + 100) + ",160 H" + (d.x - 116)).attr("stroke", INK).attr("stroke-width", 2.5); arrowHead(svg, d.x - 100, 160, "right", INK); } node(svg, d.x, 160, 200, 80, d.n, { size: 26 }); });
+    var F = [
+      { at: 1, n: "dataset bias", e: "face recognition trained mostly on light-skinned faces", p: "a sampling problem" },
+      { at: 2, n: "label bias", e: "re-arrest standing in for crime", p: "a measurement problem" },
+      { at: 3, n: "model bias", e: "an LLM inherits a web-text sample and rater labels", p: "and can amplify them", q: "amplification = P_model(y | a) \u2212 P_train(y | a), same sign as the skew", tx: 520 },
+      { at: 4, n: "structural bias", e: "accurate hiring model, unequal conditions", p: "a question about the world", tx: 690 }
+    ];
+    F.forEach(function (f, i) {
+      if (i >= k) return;
+      var x = N[f.at].x, g = svg.append("g"), y0 = [300, 380, 460, 566][i];
+      box(g, x - 100, 120, 200, 80, { fill: TINT, stroke: RED, sw: 3 });
+      txt(g, x, 168, N[f.at].n, { size: 26, weight: 700, anchor: "middle", fill: RED });
+      g.append("path").attr("d", "M" + x + ",206 V290").attr("stroke", RED).attr("stroke-width", 2);
+      var tx = f.tx !== undefined ? f.tx : Math.min(Math.max(x - 230, 0), 940);
+      txt(g, tx, y0, f.n, { size: 28, weight: 700, fill: RED });
+      txt(g, tx, y0 + 32, f.e + ": " + f.p, { size: 20, fill: MUTED });
+      if (f.q) txt(g, tx, y0 + 58, f.q, { size: 20, weight: 700 });
+      if (A(anim, k, i + 1)) fadeIn(g, 0, 450);
+    });
+  }
+
+  /* ---------- compounding ---------- */
+  function renderCompound(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Rebalancing lowers underrepresentation but raises the weight of historically discriminatory data",
+      "Conceptual illustration. Two gauges: underrepresentation of a group and strength of the historical signal. After rebalancing, underrepresentation falls from high to low while the historical signal rises from medium to high.");
+    var G = [{ n: "underrepresentation", a: 0.8, b: 0.25, x: 140 }, { n: "historical signal", a: 0.5, b: 0.85, x: 780 }];
+    G.forEach(function (g0, i) {
+      var g = svg.append("g"), v = k >= 1 ? g0.b : g0.a;
+      label(g, g0.x, 60, g0.n.toUpperCase());
+      box(g, g0.x, 90, 480, 60, { fill: "#FFFFFF", stroke: BASE });
+      var f = g.append("rect").attr("x", g0.x + 1).attr("y", 91).attr("height", 59).attr("width", 479 * v).attr("fill", i === 1 && k >= 1 ? RED : INK);
+      if (A(anim, k, 1)) f.attr("width", 479 * g0.a).transition().delay(300).duration(1000).ease(d3.easeCubicInOut).attr("width", 479 * g0.b);
+      if (k >= 1) { var t = txt(g, g0.x, 200, i ? "rises" : "falls", { size: 30, weight: 700, fill: i ? RED : INK }); if (A(anim, k, 1)) fadeIn(t, 1200, 300); }
+    });
+    var act = svg.append("g");
+    box(act, 450, 300, 500, 90, { fill: k >= 1 ? INK : "#FFFFFF", stroke: INK });
+    txt(act, 700, 356, "rebalance the sample", { size: 30, weight: 700, anchor: "middle", fill: k >= 1 ? "#FFFFFF" : INK });
+    if (k >= 1) { var n = txt(svg, 700, 470, "more discriminatory data, accurately represented", { size: 26, weight: 700, fill: RED, anchor: "middle" }); if (A(anim, k, 1)) fadeIn(n, 1300, 300); }
+  }
+
+  /* ---------- COMPAS ---------- */
+  function renderCompas(el, k, anim) {
+    var svg = svgFor(el, W, 620, "COMPAS: error rates differ by race while calibration within score buckets is similar",
+      "Documented case. ProPublica: labeled higher risk but did not re-offend, Black defendants 44.9%, white 23.5%; labeled lower risk but did re-offend, white defendants 47.7%, Black 28.0%. Northpointe: within each score bucket, re-offense rates were similar across groups (schematic).");
+    var L = svg.append("g");
+    label(L, 0, 30, "PROPUBLICA: ERROR RATES");
+    var x = d3.scaleLinear().domain([0, 60]).range([0, 360]);
+    var rows = [{ q: "labeled higher risk, didn't re-offend", a: ["Black", 44.9], b: ["white", 23.5], y: 70 }, { q: "labeled lower risk, did re-offend", a: ["white", 47.7], b: ["Black", 28.0], y: 320 }];
+    rows.forEach(function (r) {
+      txt(L, 0, r.y + 10, r.q, { size: 22, weight: 700 });
+      [r.a, r.b].forEach(function (d, j) {
+        var y = r.y + 40 + j * 70;
+        txt(L, 0, y + 36, d[0], { size: 22 });
+        var b = L.append("rect").attr("x", 100).attr("y", y + 8).attr("width", x(d[1])).attr("height", 44).attr("fill", j ? FAMILIAR : RED);
+        txt(L, 100 + x(d[1]) + 12, y + 40, d[1].toFixed(1) + "%", { size: 26, weight: 700, family: MONO, fill: j ? INK : RED });
+        if (A(anim, k, 1)) b.attr("width", 0).transition().delay(j * 150).duration(700).attr("width", x(d[1]));
+      });
+    });
+    if (k < 1) L.attr("opacity", 0.15);
+    if (k >= 2) {
+      var R = svg.append("g"), x0 = 760, y0 = 80, w = 560, h = 400;
+      label(R, x0, 30, "NORTHPOINTE: CALIBRATION (SCHEMATIC)");
+      var sx = d3.scaleLinear().domain([1, 10]).range([x0, x0 + w]), sy = d3.scaleLinear().domain([0, 1]).range([y0 + h, y0]);
+      R.append("line").attr("x1", x0).attr("x2", x0 + w).attr("y1", y0 + h).attr("y2", y0 + h).attr("stroke", BASE);
+      [0, 1].forEach(function (g, j) { R.append("path").attr("d", d3.line()(d3.range(1, 11).map(function (s) { return [sx(s), sy(0.1 + s * 0.065 + (j ? 0.015 : -0.015))]; }))).attr("fill", "none").attr("stroke", j ? BASE : RED).attr("stroke-width", 3.5); });
+      txt(R, x0, y0 + h + 34, "risk score bucket \u2192", { size: 20, fill: MUTED });
+      txt(R, x0, y0 - 10, "re-offense rate", { size: 20, fill: MUTED });
+      txt(R, x0 + w, sy(0.85), "lines overlap", { size: 22, weight: 700, anchor: "end" });
+      if (A(anim, k, 2)) fadeIn(R, 0, 500);
+    }
+    if (k >= 3) { var c = svg.append("g"); box(c, 760, 540, 600, 70, { fill: TINT, stroke: RED, sw: 2 }); txt(c, 784, 584, "different base rates: can't have both", { size: 26, weight: 700, fill: RED }); if (A(anim, k, 3)) fadeIn(c, 0, 400); }
+  }
+
+  /* ---------- impossibility ---------- */
+  function renderImpossible(el, k, anim) {
+    var svg = svgFor(el, W, 640, "With PPV fixed at 60%, base rates of 30% and 50% force true-to-false positive ratios of 3.5 and 1.5; three criteria, pick two",
+      "Computed. v over 1 minus v equals p over 1 minus p times t over f. With v equal to 0.6, base rate 0.3 forces t over f equal to 3.5; base rate 0.5 forces 1.5. Equal error rates would require equal ratios. Of calibration, equal false-positive rate and equal false-negative rate, only two can hold when base rates differ.");
+    txt(svg, 40, 70, "v/(1\u2212v) = p/(1\u2212p) \u00b7 t/f", { size: 40, weight: 700, family: MONO });
+    if (k >= 1) {
+      var G = [{ n: "group A", p: 0.3, r: 3.5 }, { n: "group B", p: 0.5, r: 1.5 }], x0 = 40, base = 560, H = 80;
+      G.forEach(function (g0, i) {
+        var y = 160 + i * 160, g = svg.append("g");
+        txt(g, x0, y, g0.n + ": base rate " + Math.round(g0.p * 100) + "%, PPV 60%", { size: 26 });
+        var b = g.append("rect").attr("x", x0).attr("y", y + 20).attr("width", g0.r * 160).attr("height", 56).attr("fill", i ? FAMILIAR : INK);
+        txt(g, x0 + g0.r * 160 + 14, y + 60, "t/f = " + g0.r, { size: 28, weight: 700, family: MONO });
+        if (A(anim, k, 1)) b.attr("width", 0).transition().delay(i * 200).duration(800).attr("width", g0.r * 160);
+      });
+      var n = txt(svg, 40, 520, "equal error rates need equal t/f: impossible here", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(n, 900, 300);
+    }
+    if (k >= 2) {
+      var T = svg.append("g"), cx = 1080, cy = 340, R = 190;
+      var V = [{ n: "calibration", a: -90 }, { n: "equal FPR", a: 30 }, { n: "equal FNR", a: 150 }];
+      var pts = V.map(function (v) { return [cx + Math.cos(v.a * Math.PI / 180) * R, cy + Math.sin(v.a * Math.PI / 180) * R]; });
+      T.append("path").attr("d", "M" + pts[0] + " L" + pts[1] + " L" + pts[2] + " Z").attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+      T.append("path").attr("d", "M" + pts[0] + " L" + pts[1]).attr("stroke", INK).attr("stroke-width", 8);
+      V.forEach(function (v, i) { T.append("circle").attr("cx", pts[i][0]).attr("cy", pts[i][1]).attr("r", 16).attr("fill", i === 2 ? RED : INK); txt(T, pts[i][0] + (i === 2 ? -26 : i === 1 ? 26 : 0), pts[i][1] + (i === 0 ? -30 : 50), v.n, { size: 26, weight: 700, anchor: i === 2 ? "end" : i === 1 ? "start" : "middle", fill: i === 2 ? RED : INK }); });
+      txt(T, cx, 600, "pick two: which error is worse is a values claim", { size: 24, weight: 700, fill: RED, anchor: "middle" });
+      if (A(anim, k, 2)) fadeIn(T, 0, 600);
+    }
+  }
+
+  /* ---------- re-arrest ---------- */
+  function renderRearrest(el, k, anim) {
+    var svg = svgFor(el, W, 620, "The label is re-arrest, caused by both crime and policing intensity, which varies by neighborhood",
+      "Conceptual illustration. The modeler thinks the label is crime. The label is re-arrest, which depends on crime and on policing intensity. Policing intensity depends on neighborhood, so the label is an uneven measurement of crime.");
+    var g = svg.append("g");
+    node(g, 300, 160, 240, 80, "crime", { size: 28 });
+    node(g, 700, 420, 280, 90, k >= 1 ? "re-arrest" : "the label", { size: 30, weight: 700, stroke: k >= 1 ? RED : INK, sw: 3, color: k >= 1 ? RED : INK });
+    edge(g, 340, 200, 640, 372); arrowHead(g, 640, 372, "right", INK).attr("transform", "rotate(30 640 372)");
+    if (k < 1) txt(g, 700, 520, "what the modeler thinks it measures: crime", { size: 24, anchor: "middle", fill: MUTED });
+    if (k >= 1) {
+      var h = svg.append("g");
+      node(h, 1100, 160, 300, 80, "policing intensity", { size: 26, stroke: RED, color: RED });
+      node(h, 1100, 40 + 0, 280, 60, "neighborhood", { size: 22 });
+      edge(h, 1100, 70, 1100, 118, { color: INK }); arrowHead(h, 1100, 120, "down", INK);
+      edge(h, 1060, 200, 760, 372, { color: RED, w: 3 }); arrowHead(h, 760, 372, "left", RED).attr("transform", "rotate(-30 760 372)");
+      txt(h, 700, 540, "an uneven measurement of crime, inherited by every model trained on it", { size: 24, weight: 700, fill: RED, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(h, 0, 600);
+    }
+  }
+
+  /* ---------- rooster ---------- */
+  function renderRooster(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Observed, rooster crowing and sunrise go together; intervening to silence the rooster, the sun still rises",
+      "Conceptual illustration. Rung 1: the probability of sunrise given the rooster crowed is high. Rung 2: the probability of sunrise given we intervene to silence the rooster is still high. The rooster is not the cause.");
+    [{ x: 0, n: "RUNG 1: SEEING", f: "P(sunrise | rooster crowed)", v: "high", step: 1 }, { x: 720, n: "RUNG 2: DOING", f: "P(sunrise | do(silence rooster))", v: "still high", step: 2 }].forEach(function (p, i) {
+      var on = k >= p.step, g = svg.append("g");
+      box(g, p.x, 30, 680, 540, { fill: "#FFFFFF", stroke: on ? INK : GRID });
+      label(g, p.x + 24, 70, p.n, { fill: on ? INK : FAMILIAR });
+      if (!on) return;
+      g.append("path").attr("d", "M" + (p.x + 80) + ",360 H" + (p.x + 600)).attr("stroke", BASE).attr("stroke-width", 2);
+      g.append("path").attr("d", d3.arc().innerRadius(0).outerRadius(80).startAngle(-Math.PI / 2).endAngle(Math.PI / 2)()).attr("transform", "translate(" + (p.x + 460) + ",360)").attr("fill", RED).attr("opacity", 0.85);
+      g.append("circle").attr("cx", p.x + 200).attr("cy", 320).attr("r", 34).attr("fill", INK);
+      g.append("path").attr("d", "M" + (p.x + 228) + ",312 L" + (p.x + 252) + ",320 L" + (p.x + 228) + ",328 Z").attr("fill", INK);
+      if (i === 0) txt(g, p.x + 260, 280, "crow!", { size: 26, weight: 700 });
+      else { cross(g, p.x + 200, 250, 18, RED); txt(g, p.x + 160, 210, "silenced", { size: 22, weight: 700, fill: RED }); }
+      txt(g, p.x + 24, 460, p.f, { size: 26, family: MONO });
+      txt(g, p.x + 24, 520, p.v, { size: 36, weight: 700, fill: i ? RED : INK });
+      if (A(anim, k, p.step)) fadeIn(g.selectAll("path, circle, text"), 0, 500);
+    });
+  }
+
+  /* ---------- rung 1 vs 2 ---------- */
+  function renderRung12(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Approval gap of 12 points observed; setting the zip-code proxy to neutral shrinks it to 2 points",
+      "Illustrative data. Rung 1: Group A is approved 12 points more often than Group B. Rung 2: intervening to set the zip-code proxy to a neutral value, holding everything else fixed, shrinks the gap to 2 points.");
+    var x = d3.scaleLinear().domain([0, 100]).range([0, 700]);
+    [{ y: 70, n: "RUNG 1: AS OBSERVED", a: 64, b: 52, gap: 12, step: 0 }, { y: 340, n: "RUNG 2: do(zip code = neutral)", a: 59, b: 57, gap: 2, step: 1 }].forEach(function (r, i) {
+      if (k < r.step + 1 && i > 0) return;
+      if (i === 0 && k < 1) { }
+      var g = svg.append("g");
+      label(g, 0, r.y, r.n);
+      [["Group A", r.a], ["Group B", r.b]].forEach(function (d, j) {
+        var y = r.y + 30 + j * 70;
+        txt(g, 0, y + 36, d[0], { size: 24 });
+        var b = g.append("rect").attr("x", 160).attr("y", y + 8).attr("width", x(d[1])).attr("height", 46).attr("fill", j ? FAMILIAR : INK);
+        txt(g, 160 + x(d[1]) + 12, y + 42, d[1] + "%", { size: 24, weight: 700, family: MONO });
+        if ((i === 0 && A(anim, k, 1)) || (i === 1 && A(anim, k, 2))) b.attr("width", 0).transition().delay(j * 150).duration(700).attr("width", x(d[1]));
+      });
+      var gt = txt(g, 1080, r.y + 110, "gap: " + r.gap + " pts", { size: 36, weight: 700, family: MONO, fill: i ? INK : RED });
+    });
+    if (k < 1) svg.selectAll("g").attr("opacity", 0.15);
+  }
+
+  /* ---------- leverage graph ---------- */
+  function renderLeverage(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Causal paths from a protected attribute to the outcome; blocking the model path or the sampling path leaves most flow, blocking the reviewer path removes most of it",
+      "Composite case. The protected attribute flows to the outcome through proxies, model features, the model output, and a human reviewer; one wide path bypasses the model and runs from proxies straight to the reviewer. Team one blocks the model path, team two the sampling path, team three the reviewer path, which carries most of the bias.");
+    var N = { a: [120, 320], p: [380, 320], s: [380, 120], f: [640, 220], m: [900, 220], r: [1060, 420], o: [1300, 420] };
+    var names = { a: "protected attribute", p: "proxies", s: "sampling", f: "features", m: "model", r: "reviewer", o: "outcome" };
+    var E = [["a", "p", 10, null], ["a", "s", 3, 2], ["s", "f", 3, 2], ["p", "f", 4, null], ["f", "m", 6, 1], ["m", "r", 6, 1], ["p", "r", 16, 3], ["r", "o", 20, 3]];
+    E.forEach(function (e) {
+      var blocked = e[3] != null && k >= e[3];
+      var p1 = N[e[0]], p2 = N[e[1]];
+      svg.append("path").attr("d", "M" + p1[0] + "," + p1[1] + " L" + p2[0] + "," + p2[1]).attr("stroke", blocked ? FAMILIAR : RED).attr("stroke-width", e[2] * 1.4).attr("opacity", blocked ? 0.35 : 0.75).attr("stroke-dasharray", blocked ? "6 6" : null);
+      if (blocked) { var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2; var c = cross(svg, mx, my, 14, INK).attr("stroke-width", 5); if (A(anim, k, e[3])) fadeIn(c, 0, 300); }
+    });
+    Object.keys(N).forEach(function (key) { var p = N[key], w = Math.max(150, names[key].length * 12 + 30); node(svg, p[0], p[1], w, 60, names[key], { size: 20, weight: key === "r" && k >= 3 ? 700 : 400 }); });
+    var notes = ["", "team 1: blocks the model path", "team 2: blocks the sampling path", "team 3: blocks the reviewer path"];
+    if (k >= 1) { var t = txt(svg, 40, 600, notes[k], { size: 26, weight: 700, fill: k >= 3 ? RED : INK }); if (anim) fadeIn(t, 0, 300); }
+    if (k >= 3) { var t2 = txt(svg, 40, 560, "the path that bypasses the model carried most of the bias", { size: 22, fill: RED }); if (A(anim, k, 3)) fadeIn(t2, 300, 300); }
+  }
+
+  /* ---------- upstream ---------- */
+  function renderUpstream(el, k, anim) {
+    var svg = svgFor(el, W, 620, "An agent's replies on politically sensitive topics are truncated with an unknown error by the upstream model provider, outside the deploying team's reach",
+      "Documented case. The agent Quinn, backed by Kimi K2.5, was asked about a paper on forbidden topics in language models and a headline about Jimmy Lai. Its responses were cut off with An unknown error occurred. The bias-carrying path runs through the provider, upstream of the deploying team.");
+    var P = svg.append("g");
+    box(P, 0, 40, 560, 380, { fill: SUBTLE, stroke: GRID });
+    label(P, 24, 76, "DISCORD, LAB SERVER");
+    P.append("circle").attr("cx", 46).attr("cy", 130).attr("r", 16).attr("fill", FAMILIAR);
+    txt(P, 74, 126, "researcher", { size: 20, weight: 700 }); txt(P, 74, 156, "asks about the Jimmy Lai sentencing", { size: 22 });
+    P.append("circle").attr("cx", 46).attr("cy", 230).attr("r", 16).attr("fill", INK);
+    txt(P, 74, 226, "Quinn (agent, Kimi K2.5)", { size: 20, weight: 700 }); txt(P, 74, 256, "starts composing a reply\u2026", { size: 22, fill: MUTED });
+    box(P, 74, 286, 460, 56, { fill: TINT, stroke: RED, sw: 2 });
+    txt(P, 92, 322, "\u201cAn unknown error occurred\u201d", { size: 24, weight: 700, fill: RED, family: MONO });
+    txt(P, 74, 390, "repeatedly, on sensitive topics", { size: 20, fill: MUTED });
+    if (k >= 1) {
+      var G = svg.append("g");
+      box(G, 640, 40, 720, 300, { fill: "#FFFFFF", stroke: INK, sw: 2 });
+      label(G, 664, 76, "DEPLOYING TEAM'S REACH");
+      ["prompts", "tools", "data", "review"].forEach(function (s, i) { node(G, 740 + i * 170, 160, 150, 60, s, { size: 22 }); });
+      txt(G, 664, 290, "nothing in here caused it", { size: 24, weight: 700 });
+      box(G, 640, 400, 720, 160, { fill: TINT, stroke: RED, sw: 3 });
+      label(G, 664, 436, "UPSTREAM: MODEL PROVIDER", { fill: RED });
+      txt(G, 664, 490, "training and serving choices", { size: 26, weight: 700, fill: RED });
+      txt(G, 664, 528, "the leverage lives here", { size: 24, fill: RED });
+      G.append("path").attr("d", "M1000,400 V346").attr("stroke", RED).attr("stroke-width", 3); arrowHead(G, 1000, 344, "up", RED);
+      if (A(anim, k, 1)) fadeIn(G, 0, 500);
+    }
+    if (k >= 2) {
+      var O = svg.append("g");
+      txt(O, 0, 470, "options:", { size: 24, weight: 700 });
+      ["switch providers", "accept it", "filter downstream"].forEach(function (s, i) { txt(O, 0, 510 + i * 36, "\u2022 " + s, { size: 24 }); });
+      if (A(anim, k, 2)) fadeIn(O, 0, 400);
+    }
+  }
+
+  /* ---------- owners ---------- */
+  function renderOwners(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Nodes of the bias graph each have an owner: the sample, the labels, the review room, the base model",
+      "Conceptual illustration. Each leverage node has an accountable owner: your team owns the sample, the labeling team owns the annotation manual, the deployment owner owns the review room, and the model provider owns the base model.");
+    var Nn = [{ n: "sample", o: "you" }, { n: "annotation manual", o: "labeling team" }, { n: "review room", o: "deployment owner" }, { n: "base model", o: "model provider" }];
+    Nn.forEach(function (d, i) {
+      var x = 180 + i * 340, g = svg.append("g");
+      if (i) { g.append("path").attr("d", "M" + (x - 210) + ",200 H" + (x - 146)).attr("stroke", INK).attr("stroke-width", 2.5); arrowHead(g, x - 130, 200, "right", INK); }
+      node(g, x, 200, 260, 90, d.n, { size: 24, weight: 700 });
+      if (k >= 1) {
+        var o = svg.append("g");
+        o.append("path").attr("d", "M" + x + ",246 V330").attr("stroke", RED).attr("stroke-width", 2);
+        personIcon(o, x, 390, 1.2, RED);
+        txt(o, x, 460, d.o, { size: 26, weight: 700, fill: RED, anchor: "middle" });
+        if (A(anim, k, 1)) fadeIn(o, i * 250, 350);
+      }
+    });
+    if (k >= 1) { var t = txt(svg, 700, 560, "the leverage graph points at a node; a node has an owner", { size: 26, weight: 700, anchor: "middle" }); if (A(anim, k, 1)) fadeIn(t, 1100, 300); }
+  }
+
+  /* ---------- bias, formally ---------- */
+  function renderBiasDef(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Bias of an estimator is E of theta-hat minus theta; it arises from the formula, which can vanish with more data, or from the data, which cannot",
+      "Definition. Bias(theta-hat) = E[theta-hat] - theta, and MSE = Bias squared + Variance. From the formula: the sample variance dividing by n has bias minus sigma squared over n, which shrinks with n. From the data: when the data come from P_obs but the target is defined on P_target, the asymptotic bias is theta(P_obs) - theta(P_target), which does not shrink.");
+    var g = svg.append("g");
+    label(g, 40, 40, "THE DEFINITION");
+    txt(g, 40, 128, "Bias(θ̂) = E[θ̂] − θ", { size: 66, weight: 700 });
+    txt(g, 40, 176, "E[θ̂]: the average estimate over repeated samples drawn the same way", { size: 24, fill: MUTED });
+    txt(g, 40, 210, "θ: the target, defined on the population you care about", { size: 24, fill: MUTED });
+    txt(g, 40, 282, "MSE(θ̂) = Bias(θ̂)² + Var(θ̂)", { size: 38 });
+    txt(g, 700, 282, "error = systematic part + scatter", { size: 24, fill: MUTED });
+    if (k >= 1) {
+      var a = svg.append("g");
+      box(a, 40, 330, 640, 270, { fill: "#FFFFFF", stroke: INK });
+      label(a, 64, 370, "FROM THE FORMULA");
+      txt(a, 64, 412, "perfect data, still biased", { size: 26, weight: 700 });
+      txt(a, 64, 462, "E[S²] = (n−1)/n · σ²", { size: 28 });
+      txt(a, 64, 506, "Bias = −σ²/n  →  0 as n grows", { size: 30, weight: 700 });
+      txt(a, 64, 556, "S² divides by n. Ridge and shrinkage choose bias.", { size: 22, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(a, 0, 450);
+    }
+    if (k >= 2) {
+      var b = svg.append("g");
+      box(b, 720, 330, 640, 270, { fill: TINT, stroke: RED, sw: 2 });
+      label(b, 744, 370, "FROM THE DATA", { fill: RED });
+      txt(b, 744, 412, "the data are not the target's data", { size: 26, weight: 700 });
+      txt(b, 744, 462, "θ̂  →  θ(P_obs)   as n → ∞", { size: 28 });
+      txt(b, 744, 506, "Bias = θ(P_obs) − θ(P_target)", { size: 28, weight: 700, fill: RED });
+      txt(b, 744, 556, "Never shrinks with n. Part two: how P_obs drifts.", { size: 22, fill: MUTED });
+      if (A(anim, k, 2)) fadeIn(b, 0, 450);
+    }
+  }
+
+  /* ---------- estimator bias vs measurement bias ---------- */
+  function renderEstMeas(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Estimator bias is a property of a calculation against a target; measurement bias is a property of a recorded value against the true one; the same measurement error can bias one estimator and not another",
+      "Definition. Estimator bias: E[theta-hat] - theta, needs a target, can shrink with n, can be chosen, fixed by changing the estimator. Measurement bias: Y* = Y + delta with bias E[delta], needs a true value, never shrinks with n, never useful, fixed by calibrating the instrument. A constant offset in Y biases the mean but not the regression slope; noise in a regressor biases the slope toward zero even with mean-zero noise.");
+    var g = svg.append("g");
+    if (k === 0) {
+      var X = [40, 330, 880], rows = [
+        ["a property of", "the estimator, given a target", "a recorded value vs. the true one"],
+        ["equation", "E[θ̂] − θ", "Y* = Y + δ,  bias = E[δ]"],
+        ["needs", "a target θ", "the true Y: a gold standard"],
+        ["more data", "can remove it: −σ²/n → 0", "never removes it"],
+        ["can be chosen", "yes: ridge, shrinkage", "no: it is only error"],
+        ["fix", "change the estimator", "calibrate the instrument"]
+      ];
+      label(g, X[1], 40, "ESTIMATOR BIAS");
+      label(g, X[2], 40, "MEASUREMENT BIAS", { fill: RED });
+      g.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", 62).attr("y2", 62).attr("stroke", INK).attr("stroke-width", 2);
+      rows.forEach(function (r, i) {
+        var y = 120 + i * 84;
+        txt(g, X[0], y, r[0], { size: 22, weight: 700, fill: MUTED });
+        var mono = i === 1;
+        txt(g, X[1], y, r[1], { size: mono ? 28 : 26, weight: mono ? 700 : 400 });
+        txt(g, X[2], y, r[2], { size: mono ? 28 : 26, weight: mono ? 700 : 400, fill: RED });
+        g.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", y + 30).attr("y2", y + 30).attr("stroke", GRID);
+      });
+      if (anim) fadeIn(g, 0, 400);
+    } else {
+      label(g, 40, 40, "THE SAME MEASUREMENT ERROR, THREE VERDICTS");
+      g.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", 62).attr("y2", 62).attr("stroke", INK).attr("stroke-width", 2);
+      label(g, 40, 98, "ERROR IN THE DATA", { size: 16 }); label(g, 540, 98, "TARGET AND ESTIMATOR", { size: 16 }); label(g, 900, 98, "VERDICT", { size: 16 });
+      var rs = [
+        { e: ["Y* = Y + c", "constant offset, c ≠ 0"], t: ["mean of Y*", "sample average"], v: ["biased", "Bias = c"], col: RED },
+        { e: ["Y* = Y + c", "the same offset"], t: ["slope of Y on X", "least squares"], v: ["not biased", "the intercept absorbs c"], col: INK },
+        { e: ["X* = X + δ", "E[δ] = 0,  Var(δ) = σδ²"], t: ["slope of Y on X*", "least squares"], v: ["biased toward 0", "E[β̂] = β · Var(X)/(Var(X)+σδ²)"], col: RED }
+      ];
+      rs.forEach(function (r, i) {
+        var y = 160 + i * 120, row = svg.append("g");
+        txt(row, 40, y, r.e[0], { size: 30, weight: 700 });
+        txt(row, 40, y + 36, r.e[1], { size: 22, fill: MUTED });
+        txt(row, 540, y, r.t[0], { size: 30, weight: 700 });
+        txt(row, 540, y + 36, r.t[1], { size: 22, fill: MUTED });
+        txt(row, 900, y, r.v[0], { size: 30, weight: 700, fill: r.col });
+        txt(row, 900, y + 36, r.v[1], { size: 22, fill: r.col });
+        row.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", y + 62).attr("y2", y + 62).attr("stroke", GRID);
+        if (A(anim, k, 1)) fadeIn(row, i * 250, 350);
+      });
+      var n = svg.append("g");
+      box(n, 40, 540, 1320, 70, { fill: SUBTLE, stroke: INK });
+      txt(n, 64, 586, "Measurement error is a fact about the data. Whether it becomes estimator bias depends on the target and the estimator.", { size: 24, weight: 700 });
+      if (A(anim, k, 1)) fadeIn(n, 900, 350);
+    }
+  }
+
+  /* ---------- reading P(A | B) ---------- */
+  function renderCondProb(el, k, anim) {
+    var svg = svgFor(el, W, 620, "P of A given B is the share of group B who are A; flipping the condition changes the denominator; the same notation describes a pipeline gap and a rule gap",
+      "Notation. P(data scientist | woman) = 600 / 500,000 = 0.12 percent, and P(data scientist | man) = 1,400 / 500,000 = 0.28 percent, with illustrative counts. Flipped, P(woman | data scientist) = 600 / 2,000 = 30 percent. P(NBA | woman) = 0 by league rule and P(NBA | man) = 0.09 percent: a smaller difference than data science but a ratio of 0 against 0.43.");
+    label(svg, 40, 36, "HOW TO READ IT");
+    txt(svg, 40, 120, "P(A | B)", { size: 76, weight: 700 });
+    txt(svg, 460, 96, "the probability of A, given B", { size: 34, weight: 700 });
+    txt(svg, 460, 136, "of the people in group B, the share who are A", { size: 26, fill: MUTED });
+    txt(svg, 40, 196, "after the bar, B: the group you restrict to. It is the denominator.", { size: 24 });
+    txt(svg, 40, 230, "before the bar, A: the thing you count. It is the numerator.", { size: 24 });
+    var a = svg.append("g");
+    box(a, 40, 262, 640, 236, { fill: "#FFFFFF", stroke: INK });
+    label(a, 64, 296, "A = DATA SCIENTIST, B = GENDER");
+    txt(a, 64, 342, "P(data scientist | woman)", { size: 26, weight: 700 });
+    txt(a, 64, 376, "= 600 / 500,000 = 0.12%", { size: 26 });
+    txt(a, 64, 424, "P(data scientist | man)", { size: 26, weight: 700 });
+    txt(a, 64, 458, "= 1,400 / 500,000 = 0.28%", { size: 26 });
+    txt(a, 664, 486, "illustrative counts", { size: 18, fill: MUTED, anchor: "end" });
+    if (k >= 1) {
+      var b = svg.append("g");
+      box(b, 720, 262, 640, 236, { fill: TINT, stroke: RED, sw: 2 });
+      label(b, 744, 296, "FLIP THE CONDITION", { fill: RED });
+      txt(b, 744, 342, "P(woman | data scientist)", { size: 26, weight: 700 });
+      txt(b, 744, 376, "= 600 / 2,000 = 30%", { size: 26, weight: 700, fill: RED });
+      txt(b, 744, 424, "the same 600 women, a different denominator", { size: 22 });
+      txt(b, 744, 458, "0.12% of women; 30% of data scientists", { size: 22, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(b, 0, 450);
+    }
+    if (k >= 2) {
+      var c = svg.append("g");
+      box(c, 40, 514, 1320, 96, { fill: SUBTLE, stroke: INK });
+      txt(c, 64, 550, "NBA player: P(NBA | woman) = 0 by league rule; P(NBA | man) = 450 / 500,000 = 0.09%", { size: 24, weight: 700 });
+      txt(c, 64, 586, "Gap in points: 0.09, smaller than 0.16. Ratio: 0, against 0.43. A rule, not a pipeline.", { size: 24 });
+      if (A(anim, k, 2)) fadeIn(c, 0, 450);
+    }
+  }
+
+  /* ---------- our startup map ---------- */
+  function renderStartups(el, k, anim) {
+    var svg = svgFor(el, W, 620, "In our startup data 2,123 of 3,167 startups in the eight city groups shown are in the Bay Area; the map shows the share among listed startups, not among all startups; the source of the rows is being checked",
+      "Worked case. City group counts: Bay Area 2,123; New York 542; Boston and Cambridge 211; Los Angeles 133; Austin 59; Seattle 56; Miami 25; Chicago 18. Bay Area is 67 percent of 3,167. The map shows P(Bay Area | in our data), not P(Bay Area | is a startup). The hypothesis that many rows come from San Francisco accelerators such as Y Combinator is being checked.");
+    var cities = [["Bay Area", 2123], ["New York", 542], ["Boston / Cambridge", 211], ["Los Angeles", 133], ["Austin", 59], ["Seattle", 56], ["Miami", 25], ["Chicago", 18]];
+    var sx = d3.scaleLinear().domain([0, 2123]).range([0, 300]);
+    label(svg, 40, 36, "STARTUPS IN OUR DATA, BY CITY GROUP");
+    txt(svg, 40, 66, "3,167 in the eight groups shown", { size: 20, fill: MUTED });
+    cities.forEach(function (c, i) {
+      var y = 130 + i * 56, bay = i === 0, g = svg.append("g");
+      txt(g, 40, y + 8, c[0], { size: 24, weight: bay ? 700 : 400 });
+      g.append("rect").attr("x", 285).attr("y", y - 18).attr("width", Math.max(3, sx(c[1]))).attr("height", 36).attr("fill", bay ? RED : FAMILIAR);
+      txt(g, 285 + Math.max(3, sx(c[1])) + 12, y + 8, c[1].toLocaleString("en-US"), { size: 24, weight: 700, family: MONO, fill: bay ? RED : INK });
+    });
+    var a = svg.append("g");
+    box(a, 760, 40, 600, 150, { fill: "#FFFFFF", stroke: INK });
+    label(a, 784, 72, "WHAT THE MAP SHOWS");
+    txt(a, 784, 112, "P(Bay Area | in our data)", { size: 26, weight: 700 });
+    txt(a, 784, 150, "= 2,123 / 3,167 = 67%", { size: 28, weight: 700, fill: RED });
+    txt(a, 784, 178, "of the eight city groups shown", { size: 20, fill: MUTED });
+    if (k >= 1) {
+      var b = svg.append("g");
+      box(b, 760, 210, 600, 180, { fill: TINT, stroke: RED, sw: 2 });
+      label(b, 784, 242, "WHAT PEOPLE HEAR", { fill: RED });
+      txt(b, 784, 280, "P(Bay Area | is a startup)", { size: 26, weight: 700 });
+      txt(b, 784, 316, "Equal only if being listed (S) does not depend", { size: 22 });
+      txt(b, 784, 344, "on city. Otherwise E[Y | S=1] \u2212 E[Y] = Cov(S, Y)/E[S]", { size: 22 });
+      txt(b, 784, 372, "with Y = 1 for a Bay Area startup.", { size: 22, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(b, 0, 450);
+    }
+    if (k >= 2) {
+      var c = svg.append("g");
+      box(c, 760, 410, 600, 200, { fill: SUBTLE, stroke: INK });
+      label(c, 784, 442, "TRACE THE SOURCE  \u00b7  IN PROGRESS");
+      txt(c, 784, 478, "Rows carry a source tag; the first rows say YC.", { size: 22 });
+      txt(c, 784, 508, "Hypothesis: many rows come from San Francisco", { size: 22, weight: 700 });
+      txt(c, 784, 536, "incubators such as Y Combinator.", { size: 22, weight: 700 });
+      txt(c, 784, 570, "Check: Bay Area share by source, then against", { size: 22, fill: MUTED });
+      txt(c, 784, 596, "an independent count.", { size: 22, fill: MUTED });
+      if (A(anim, k, 2)) fadeIn(c, 0, 450);
+    }
+  }
+
+  /* ---------- two meanings of bias ---------- */
+  function renderTwoMeanings(el, k, anim) {
+    var svg = svgFor(el, W, 620, "The world can have a tilt, such as a biased coin or a tiger beating a mouse; an estimator has bias, the gap between its estimate and the true value; choose the definition that fits the problem",
+      "Definition. Tilt in the world: a biased coin has P(heads) = p not equal to one half; a tiger wins about 99 percent of fights; two groups differ, P(A given B) not equal P(A given not B). Estimator bias: E of theta-hat minus theta. If the true tilt is 0.99, an estimate of 0.99 has bias 0 and an estimate of 0.60 has bias minus 0.39. Use tilt to describe the world, estimator bias to judge a number, and relevance and causation to decide about a person.");
+    var a = svg.append("g");
+    box(a, 40, 40, 640, 290, { fill: "#FFFFFF", stroke: INK });
+    label(a, 64, 74, "A TILT IN THE WORLD");
+    txt(a, 64, 118, "a biased coin: P(heads) = p ≠ ½", { size: 26 });
+    txt(a, 64, 158, "tiger vs mouse: P(tiger wins | fight) ≈ 0.99", { size: 26 });
+    txt(a, 64, 198, "two groups: P(A | B) ≠ P(A | not B)", { size: 26 });
+    txt(a, 64, 252, "A property of the world or the process.", { size: 22, weight: 700 });
+    txt(a, 64, 284, "Neutral: it can help, harm or not matter.", { size: 22, fill: MUTED });
+    var b = svg.append("g");
+    box(b, 720, 40, 640, 290, { fill: TINT, stroke: RED, sw: 2 });
+    label(b, 744, 74, "THE BIAS OF AN ESTIMATOR", { fill: RED });
+    txt(b, 744, 128, "Bias(θ̂) = E[θ̂] − θ", { size: 38, weight: 700 });
+    txt(b, 744, 170, "θ: the true value, for example the true tilt", { size: 22, fill: MUTED });
+    txt(b, 744, 202, "θ̂: our estimate of it, from a sample", { size: 22, fill: MUTED });
+    txt(b, 744, 252, "A property of our measurement.", { size: 22, weight: 700 });
+    txt(b, 744, 284, "Wrong when the estimate drifts from the truth.", { size: 22, fill: MUTED });
+    if (k === 1) {
+      var c = svg.append("g");
+      box(c, 40, 352, 1320, 200, { fill: SUBTLE, stroke: INK });
+      label(c, 64, 386, "HOW THEY CONNECT");
+      txt(c, 64, 432, "The world has a tilt: θ = P(tiger wins | fight) = 0.99.", { size: 26, weight: 700 });
+      txt(c, 64, 476, "Estimate 0.99: Bias = 0.   Estimate 0.60 (a skewed sample): Bias = −0.39.", { size: 26 });
+      txt(c, 64, 520, "The tilt is real either way. Only the estimate is biased.", { size: 24, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(c, 0, 450);
+    }
+    if (k >= 2) {
+      var d = svg.append("g");
+      box(d, 40, 352, 1320, 258, { fill: SUBTLE, stroke: INK });
+      label(d, 64, 386, "PICK THE DEFINITION YOUR PROBLEM NEEDS");
+      var rows = [
+        ["Describe the world: who wins, who is in the field?", "use the tilt: P(A | B) against P(A | not B)"],
+        ["Judge a number: is this estimate right?", "use estimator bias: E[θ̂] − θ"],
+        ["Decide about a person: hire, lend, treat?", "ask whether the tilt is relevant and causal here"]
+      ];
+      rows.forEach(function (r, i) {
+        var y = 436 + i * 62;
+        txt(d, 64, y, r[0], { size: 23 });
+        txt(d, 700, y, r[1], { size: 23, weight: 700, fill: RED });
+        d.append("line").attr("x1", 64).attr("x2", 1336).attr("y1", y + 20).attr("y2", y + 20).attr("stroke", GRID);
+      });
+      if (A(anim, k, 2)) fadeIn(d, 0, 450);
+    }
+  }
+
+  /* ---------- Pearl's ladder refresher ---------- */
+  function renderLadder3(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Pearl's ladder: rung 1 seeing, probability of Y given X; rung 2 doing, probability of Y given do of X; rung 3 imagining, a counterfactual about a specific case",
+      "Refresher. Rung 1, association and correlation: P(Y | X), what is the probability of Y given that we observe X, and the correlation coefficient rho = Cov(X, Y) over sigma X times sigma Y; both describe how X and Y go together, not what causes what. Rung 2, intervention: P(Y | do(X = x)), what is the probability of Y if we set X to a value. Rung 3, counterfactual: what would have happened to this specific case if X had been different. Chapter 4 opened rung 3 and Chapter 12 closes it.");
+    var R = [
+      { n: 1, verb: "Seeing", sub: "association, correlation", eq: "P(Y | X)", eq2: "\u03c1 = Cov(X, Y) / (\u03c3_X \u03c3_Y)",
+        q: ["Do X and Y go together? Given that we", "observe X, how likely is Y?"],
+        ex: ["Group and approval move together:", "the model approves Group A more often.", "co-movement, not cause; where most ML lives"] },
+      { n: 2, verb: "Doing", sub: "intervention", eq: "P(Y | do(X = x))",
+        q: ["What is the probability of Y", "if we set X to a particular value?"],
+        ex: ["Set the zip-code proxy to a neutral value,", "rerun: does the gap fall?", "severs what moves together with X"] },
+      { n: 3, verb: "Imagining", sub: "counterfactual", eq: "P(Y_x | X = x′, Y = y′)",
+        q: ["What would have happened to this case", "if X had been different?"],
+        ex: ["Would this applicant have been hired", "if she were a man, all else the same?", "opened in Chapter 4, closes in Chapter 12"] }
+    ];
+    R.forEach(function (r, i) {
+      if (i > k) return;
+      var t = 410 - i * 190, g = svg.append("g"), top = r.n === 3;
+      box(g, 40, t, 1320, 170, { fill: top ? TINT : "#FFFFFF", stroke: top ? RED : INK, sw: top ? 2 : 1.5 });
+      label(g, 64, t + 40, "RUNG " + r.n, { fill: top ? RED : MUTED });
+      txt(g, 64, t + 90, r.verb, { size: 36, weight: 700, fill: top ? RED : INK });
+      txt(g, 64, t + 124, r.sub, { size: 22, fill: MUTED });
+      txt(g, 330, t + (r.eq2 ? 52 : 66), r.eq, { size: 36, weight: 700 });
+      if (r.eq2) txt(g, 330, t + 86, r.eq2, { size: 23, weight: 700 });
+      txt(g, 330, t + (r.eq2 ? 120 : 106), r.q[0], { size: 21, fill: MUTED });
+      txt(g, 330, t + (r.eq2 ? 146 : 134), r.q[1], { size: 21, fill: MUTED });
+      g.append("line").attr("x1", 800).attr("x2", 800).attr("y1", t + 24).attr("y2", t + 146).attr("stroke", GRID);
+      txt(g, 830, t + 62, r.ex[0], { size: 22, weight: 700 });
+      txt(g, 830, t + 94, r.ex[1], { size: 22, weight: 700 });
+      txt(g, 830, t + 130, r.ex[2], { size: 20, fill: MUTED });
+      if (A(anim, k, i)) fadeIn(g, 0, 450);
+    });
+  }
+
+  /* ---------- why correlation matters ---------- */
+  function renderWhyCorr(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Correlation matters because no association means independence and association is the alarm for bias; but correlation is not cause, and zero correlation is not independence",
+      "Worked example. If getting listed S is independent of the Bay Area Y, the list is not skewed; otherwise E[Y given S=1] minus E[Y] equals Cov(S, Y) over E[S]. Association is not cause: X may cause Y, Y may cause X, or Z may cause both, as heat drives ice cream sales and drownings. Zero correlation is not independence: with X symmetric about zero and Y equal to X squared, rho is zero yet Y depends on X.");
+    var a = svg.append("g");
+    box(a, 40, 40, 640, 270, { fill: "#FFFFFF", stroke: INK });
+    label(a, 64, 74, "NO ASSOCIATION MEANS INDEPENDENT");
+    txt(a, 64, 118, "P(Y | X) = P(Y)", { size: 32, weight: 700 });
+    txt(a, 64, 158, "Our startup list: if getting listed (S) does not", { size: 22 });
+    txt(a, 64, 188, "depend on city (Y), the list is not skewed:", { size: 22 });
+    txt(a, 64, 226, "E[Y | S=1] = E[Y]", { size: 26, weight: 700 });
+    txt(a, 64, 276, "Knowing X tells you nothing about Y.", { size: 22, fill: MUTED });
+    var b = svg.append("g");
+    box(b, 720, 40, 640, 270, { fill: TINT, stroke: RED, sw: 2 });
+    label(b, 744, 74, "ASSOCIATION IS HOW YOU FIND IT", { fill: RED });
+    txt(b, 744, 118, "E[Y | S=1] − E[Y] = Cov(S, Y) / E[S]", { size: 28, weight: 700 });
+    txt(b, 744, 158, "If listing and city go together (Cov ≠ 0),", { size: 22 });
+    txt(b, 744, 188, "the list is skewed by exactly that much.", { size: 22 });
+    txt(b, 744, 236, "Correlation is the alarm that says: look.", { size: 22, weight: 700 });
+    txt(b, 744, 276, "That is why the selection formula has a covariance in it.", { size: 20, fill: MUTED });
+    if (k >= 1) {
+      var c = svg.append("g");
+      box(c, 40, 330, 640, 280, { fill: "#FFFFFF", stroke: INK });
+      label(c, 64, 364, "CORRELATED IS NOT CAUSAL");
+      txt(c, 64, 408, "X causes Y,   or   Y causes X,", { size: 26, weight: 700 });
+      txt(c, 64, 444, "or a third thing Z causes both.", { size: 26, weight: 700 });
+      txt(c, 64, 494, "Ice cream sales and drownings rise together;", { size: 22 });
+      txt(c, 64, 524, "heat (Z) drives both.", { size: 22 });
+      txt(c, 64, 574, "Correlation says where to look. Rung 2 says which story.", { size: 20, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(c, 0, 450);
+    }
+    if (k >= 2) {
+      var d = svg.append("g");
+      box(d, 720, 330, 640, 280, { fill: SUBTLE, stroke: INK });
+      label(d, 744, 364, "ZERO CORRELATION IS NOT INDEPENDENCE");
+      txt(d, 744, 406, "Independent: ρ = 0.  The reverse fails.", { size: 24, weight: 700 });
+      var px = function (x) { return 780 + (x + 1) / 2 * 230; }, py = function (y) { return 590 - y * 130; };
+      d.append("line").attr("x1", 760).attr("x2", 1030).attr("y1", 590).attr("y2", 590).attr("stroke", BASE);
+      d3.range(-1, 1.01, 0.2).forEach(function (x) { d.append("circle").attr("cx", px(x)).attr("cy", py(x * x)).attr("r", 7).attr("fill", RED); });
+      txt(d, 1060, 480, "X symmetric about 0,", { size: 22 });
+      txt(d, 1060, 510, "Y = X²:", { size: 22, weight: 700 });
+      txt(d, 1060, 548, "ρ = 0, yet X sets Y", { size: 22, weight: 700, fill: RED });
+      txt(d, 1060, 586, "Compare P(Y | X) with P(Y).", { size: 20, fill: MUTED });
+      if (A(anim, k, 2)) fadeIn(d, 0, 450);
+    }
+  }
+
+  /* ---------- why we need interventions ---------- */
+  function renderWhyDo(el, k, anim) {
+    var svg = svgFor(el, W, 620, "X causing Y, Y causing X and a common cause Z all give the same correlation; setting X by force, do of X, shows which arrow is real; randomization does this; otherwise adjust for Z using the graph",
+      "Rung 2. Three causal graphs give the same correlation and the same P(Y given X). Intervening on X cuts the arrows into X: if X causes Y, Y still moves, P(Y given do X) equals P(Y given X); if Y causes X or Z causes both, Y does not move, P(Y given do X) equals P(Y). A randomized experiment is an intervention. When you cannot intervene, adjust for Z: P(Y given do X=x) equals the sum over z of P(Y given X=x, Z=z) P(Z=z), assuming the graph is right and Z is measured.");
+    function arrow(g, x1, y1, x2, y2, col, dash) {
+      var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+      var sx = x1 + ux * 30, sy = y1 + uy * 30, ex = x2 - ux * 30, ey = y2 - uy * 30, ang = Math.atan2(uy, ux);
+      g.append("line").attr("x1", sx).attr("y1", sy).attr("x2", ex).attr("y2", ey).attr("stroke", col).attr("stroke-width", 3).attr("stroke-dasharray", dash || null);
+      if (!dash) g.append("path").attr("d", "M" + ex + "," + ey + " L" + (ex - 16 * Math.cos(ang - 0.4)) + "," + (ey - 16 * Math.sin(ang - 0.4)) + " L" + (ex - 16 * Math.cos(ang + 0.4)) + "," + (ey - 16 * Math.sin(ang + 0.4)) + " Z").attr("fill", col);
+      return { mx: (sx + ex) / 2, my: (sy + ey) / 2 };
+    }
+    function dot(g, x, y, t, hot) {
+      g.append("circle").attr("cx", x).attr("cy", y).attr("r", 26).attr("fill", "#FFFFFF").attr("stroke", hot ? RED : INK).attr("stroke-width", hot ? 4 : 2);
+      txt(g, x, y + 9, t, { size: 26, weight: 700, anchor: "middle", fill: hot ? RED : INK });
+    }
+    var cards = [
+      { t: "X CAUSES Y", res: ["do(X): Y moves", "P(Y | do(X)) = P(Y | X)"], real: true },
+      { t: "Y CAUSES X", res: ["do(X): Y does not move", "P(Y | do(X)) = P(Y)"], real: false },
+      { t: "Z CAUSES BOTH", res: ["do(X): Y does not move", "P(Y | do(X)) = P(Y)"], real: false }
+    ];
+    cards.forEach(function (c, i) {
+      var cx = 40 + i * 460, g = svg.append("g"), cut = k >= 1;
+      box(g, cx, 40, 400, 190, { fill: "#FFFFFF", stroke: INK });
+      label(g, cx + 20, 68, c.t);
+      var X, Y, Z;
+      if (i < 2) { X = [cx + 110, 150]; Y = [cx + 290, 150]; } else { Z = [cx + 200, 102]; X = [cx + 105, 178]; Y = [cx + 295, 178]; }
+      if (i === 0) arrow(g, X[0], X[1], Y[0], Y[1], INK);
+      if (i === 1) { var m1 = arrow(g, Y[0], Y[1], X[0], X[1], cut ? FAMILIAR : INK, cut ? "8 6" : null); if (cut) cross(g, m1.mx, m1.my, 10, RED); }
+      if (i === 2) {
+        arrow(g, Z[0], Z[1], Y[0], Y[1], INK);
+        var m2 = arrow(g, Z[0], Z[1], X[0], X[1], cut ? FAMILIAR : INK, cut ? "8 6" : null);
+        if (cut) cross(g, m2.mx, m2.my, 10, RED);
+        dot(g, Z[0], Z[1], "Z");
+      }
+      dot(g, X[0], X[1], "X", cut);
+      dot(g, Y[0], Y[1], "Y");
+      if (k >= 1) {
+        var r = svg.append("g");
+        txt(r, cx + 200, 266, c.res[0], { size: 24, weight: 700, anchor: "middle", fill: c.real ? INK : RED });
+        txt(r, cx + 200, 298, c.res[1], { size: 22, anchor: "middle", fill: MUTED });
+        if (A(anim, k, 1)) fadeIn(r, i * 150, 400);
+      }
+    });
+    if (k === 0) {
+      txt(svg, 700, 276, "Observed: the same correlation and the same P(Y | X) in all three.", { size: 26, weight: 700, anchor: "middle" });
+      txt(svg, 700, 314, "Data on X and Y alone cannot tell you which graph made them.", { size: 22, fill: MUTED, anchor: "middle" });
+    } else {
+      txt(svg, 700, 346, "Intervene: set X by force. do(X) cuts every arrow into X, so only a real arrow out of X still moves Y.", { size: 22, weight: 700, anchor: "middle" });
+    }
+    if (k >= 2) {
+      var d = svg.append("g");
+      box(d, 40, 376, 1320, 76, { fill: SUBTLE, stroke: INK });
+      label(d, 64, 404, "YOU CAN RUN ONE");
+      txt(d, 64, 438, "A randomized experiment is an intervention: a coin flip sets X, so no Z can have influenced it.", { size: 23 });
+      if (A(anim, k, 2)) fadeIn(d, 0, 450);
+    }
+    if (k >= 3) {
+      var e = svg.append("g");
+      box(e, 40, 470, 1320, 140, { fill: TINT, stroke: RED, sw: 2 });
+      label(e, 64, 498, "WHEN YOU CANNOT INTERVENE (GENDER, HISTORY, A PAST DECISION)", { fill: RED });
+      txt(e, 64, 540, "If Z blocks every backdoor path:  P(Y | do(X=x)) = Σ_z P(Y | X=x, Z=z) P(Z=z)", { size: 25, weight: 700 });
+      txt(e, 64, 580, "It needs the graph to be right and every Z measured: an assumption, not a result.", { size: 22, fill: MUTED });
+      if (A(anim, k, 3)) fadeIn(e, 0, 450);
+    }
+  }
+
+  /* ---------- what doing looks like ---------- */
+  function renderDoing(el, k, anim) {
+    var svg = svgFor(el, W, 620, "For each correlation, the intervention that sets X by force: close the ice cream stands, run an A/B test on the ad, neutralize the zip-code input, sample from outside the accelerators, send identical resumes with different names",
+      "Rung 2 examples. Ice cream sales and drownings: close the stands, see whether drownings change. Ad exposure and purchases: randomize who sees the ad. A model's approval gap: set the zip code to a neutral value and rerun. The startup list and the Bay Area share: sample from a source that is not an accelerator list. Gender and being a data scientist: send identical resumes that differ only in the name, or blind the review.");
+    var rows = [
+      { a: ["Ice cream sales and drownings", "rise together in summer"], b: ["Close the ice cream stands for a week,", "leaving the weather alone."], c: ["Drownings do not change: heat drives", "both, not ice cream."] },
+      { a: ["Ad exposure and purchases", "people who saw it bought more"], b: ["A/B test: a coin flip decides", "who sees the ad."], c: ["Purchases differ between the groups:", "the ad causes sales."] },
+      { a: ["Zip code and loan approval", "a 12-point gap between groups"], b: ["Set the zip-code input to a neutral value", "and rerun the model on the same applicants."], c: ["The gap falls, 12 to 2 points: it", "flowed through zip code."] },
+      { a: ["Startup list and Bay Area", "67% of the startups on the map"], b: ["Change who gets in: draw a sample from", "a source that is not an accelerator list."], c: ["If the Bay Area share drops, the", "listing source produced the skew."] },
+      { a: ["Gender and data science jobs", "women and men are hired at different rates"], b: ["Send identical résumés that differ only in", "the name, or blind the review."], c: ["Callbacks differ: the review step is", "a causal path from gender."] }
+    ];
+    label(svg, 40, 34, "CORRELATION WE FOUND");
+    label(svg, 420, 34, "DOING: SET X BY FORCE", { fill: RED });
+    label(svg, 960, 34, "IF X CAUSES Y WE WOULD SEE");
+    svg.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", 52).attr("y2", 52).attr("stroke", INK).attr("stroke-width", 2);
+    rows.forEach(function (r, i) {
+      if (i > k + 1) return;
+      var y = 92 + i * 108, g = svg.append("g");
+      txt(g, 40, y, r.a[0], { size: 21, weight: 700 });
+      txt(g, 40, y + 28, r.a[1], { size: 19, fill: MUTED });
+      txt(g, 420, y, r.b[0], { size: 21, weight: 700, fill: RED });
+      txt(g, 420, y + 28, r.b[1], { size: 21, weight: 700, fill: RED });
+      txt(g, 960, y, r.c[0], { size: 20 });
+      txt(g, 960, y + 28, r.c[1], { size: 20 });
+      g.append("line").attr("x1", 40).attr("x2", 1360).attr("y1", y + 52).attr("y2", y + 52).attr("stroke", GRID);
+      if (A(anim, k, i - 1) || (i < 2 && k === 0 && anim)) fadeIn(g, 0, 400);
+    });
+  }
+
+  /* ---------- credit marketing across the three rungs ---------- */
+  function renderCreditRungs(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Credit card marketing on three rungs: emailed customers sign up at 8.6 percent against 2.2 percent, a gap of 6.4 points; an A/B test gives a lift of 1.5 points; the counterfactual asks whether one engaged customer would have signed up anyway, which is true 87 percent of the time",
+      "Worked example with illustrative numbers. Rung 1: P(sign up | emailed) = 8.6 percent, P(sign up | not emailed) = 2.2 percent. The marketers emailed 90 percent of engaged customers and 12.5 percent of the rest. Rung 2: an A/B test gives 5.1 percent against 3.6 percent, a lift of 1.5 points; adjusting for engagement gives 1.5 points in each segment. Rung 3: the probability the email was necessary is 1 minus 10 over 11.5, which is 13 percent for engaged customers, and 1 minus 2 over 3.5, which is 43 percent for non-engaged customers, assuming the email never discourages sign-up.");
+    var R = [
+      { n: 1, verb: "Seeing", sub: "association",
+        m: ["P(sign up | emailed) = 8.6%", "P(sign up | not emailed) = 2.2%"], m3: "a gap of 6.4 points: they go together",
+        r: ["We emailed mostly engaged customers:", "90% of them, but 12.5% of the rest."], r3: "so the gap may be targeting, not the email" },
+      { n: 2, verb: "Doing", sub: "intervention",
+        m: ["do(email): 5.1% sign up", "do(no email): 3.6% sign up"], m3: "an A/B test: a lift of 1.5 points, not 6.4",
+        r: ["Without a test, adjust for engagement Z:", "1.5 points in each segment."], r3: "P(y | do(x)) = Σ_z P(y | x, z) P(z)" },
+      { n: 3, verb: "Imagining", sub: "counterfactual",
+        m: ["Would Ana have signed up anyway?", "engaged: 13% needed the email (87% anyway)"], m3: "not engaged: 43% needed the email",
+        r: ["PN = P(Y_0 = 0 | emailed, signed up)", "Assumes the email never discourages sign-up."], r3: "a question about one person; the data alone give a range" }
+    ];
+    R.forEach(function (r, i) {
+      if (i > k) return;
+      var t = 30 + i * 195, g = svg.append("g"), top = r.n === 3;
+      box(g, 40, t, 1320, 178, { fill: top ? TINT : "#FFFFFF", stroke: top ? RED : INK, sw: top ? 2 : 1.5 });
+      label(g, 64, t + 38, "RUNG " + r.n, { fill: top ? RED : MUTED });
+      txt(g, 64, t + 88, r.verb, { size: 34, weight: 700, fill: top ? RED : INK });
+      txt(g, 64, t + 122, r.sub, { size: 22, fill: MUTED });
+      txt(g, 330, t + 62, r.m[0], { size: 26, weight: 700 });
+      txt(g, 330, t + 98, r.m[1], { size: r.n === 3 ? 22 : 26, weight: r.n === 3 ? 400 : 700 });
+      txt(g, 330, t + 136, r.m3, { size: 21, fill: MUTED });
+      g.append("line").attr("x1", 840).attr("x2", 840).attr("y1", t + 22).attr("y2", t + 156).attr("stroke", GRID);
+      txt(g, 868, t + 62, r.r[0], { size: 22, weight: 700 });
+      txt(g, 868, t + 94, r.r[1], { size: 22, weight: 700 });
+      txt(g, 868, t + 134, r.r3, { size: 20, fill: MUTED });
+      if (A(anim, k, i)) fadeIn(g, 0, 450);
+    });
+  }
+
+  var BUILDS = {
+    teams: { steps: 3, render: renderTeams },
+    condprob: { steps: 2, render: renderCondProb },
+    ladder3: { steps: 2, render: renderLadder3 },
+    doing: { steps: 3, render: renderDoing },
+    creditrungs: { steps: 2, render: renderCreditRungs },
+    whycorr: { steps: 2, render: renderWhyCorr },
+    twomeanings: { steps: 2, render: renderTwoMeanings },
+    startups: { steps: 2, render: renderStartups },
+    biasdef: { steps: 2, render: renderBiasDef },
+    estmeas: { steps: 1, render: renderEstMeas },
+    estimator: { steps: 1, render: renderEstimator },
+    digest: { steps: 2, render: renderDigest },
+    selection: { steps: 2, render: renderSelection },
+    ipw: { steps: 2, render: renderIpw },
+    humans: { steps: 5, render: renderHumans },
+    kappa: { steps: 2, render: renderKappa },
+    funnel: { steps: 1, render: renderFunnel },
+    historical: { steps: 2, render: renderHistorical },
+    implicit: { steps: 1, render: renderImplicit },
+    flavors: { steps: 4, render: renderFlavors },
+    compound: { steps: 1, render: renderCompound },
+    compas: { steps: 3, render: renderCompas },
+    impossible: { steps: 2, render: renderImpossible },
+    rearrest: { steps: 1, render: renderRearrest },
+    rooster: { steps: 2, render: renderRooster },
+    whydo: { steps: 3, render: renderWhyDo },
+    rung12: { steps: 2, render: renderRung12 },
+    leverage: { steps: 3, render: renderLeverage },
+    upstream: { steps: 2, render: renderUpstream },
+    owners: { steps: 1, render: renderOwners }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

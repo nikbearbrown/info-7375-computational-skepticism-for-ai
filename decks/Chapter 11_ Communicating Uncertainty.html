@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Communicating Uncertainty | Chapter 11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Communicating uncertainty">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="Communicating uncertainty">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 11</p>
+      <h1 class="t-opening rise g2">Communicating uncertainty</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">Calibrating claims to evidence</p>
+      <div class="speaker-notes" hidden><p>The verb is doing epistemic work you're not noticing. A model drafts a validation paragraph in a second; whether its verb is licensed by the evidence is yours to decide. BUILD: calibrate the verbs in a report you write. AUDIT: downgrade the verbs in an AI-written claim someone hands you. Same instrument, two hands.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Same number, three verbs">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Opening</p>
+      <h2 class="t-chart">Same number, three verbs</h2>
+      <div class="diagram build" data-build="threeVerbs" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>The evidence: 87% accuracy on one held-out set, no significance test, no confidence interval. One sentence per step.</p>
+        <p><strong>Conclude</strong> claims a settled judgment. <strong>Find</strong> implies some generalization not yet earned. <strong>Observe</strong> claims what happened under these conditions. The numbers never change; the verb claims different amounts of evidence. Engineers default to "conclude" because the verb feels like grammar. It's a claim.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="The verb is a claim">
+      <div class="rule"></div>
+      <p class="eyebrow rise">The skill</p>
+      <h2 class="t-intro rise g2">The verb is a claim. Calibrate it.</h2>
+      <div class="speaker-notes" hidden><p>Downgrading the verb when the evidence is thinner than it implies is, in my experience, the single most operationally useful skill in communicating a validation finding.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The verb ladder">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">The verb ladder</h2>
+      <p class="sub-section rise g3">Warranted assertion, made mechanical</p>
+      <div class="speaker-notes" hidden><p>You're entitled to assert something in proportion to your evidence. Old idea. New use: a mechanical instrument for validation writing, with the verb as the dial.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Eight rungs">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">One frozen ordering</p>
+      <h2 class="t-chart">Eight rungs, weakest to strongest</h2>
+      <div class="diagram build" data-build="ladder" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> one ordering, frozen for the whole chapter. A ladder that contradicts itself is worse than none.</p>
+        <p><strong>Step 1:</strong> what each rung requires. Hypothesize: a reason to look. Observe: a clean measurement with its conditions. Find: replication, some robustness. Show: alternatives ruled out. Conclude: full analysis the finding survives. Prove: mathematics or formal verification.</p>
+        <p><strong>Step 2:</strong> most engineering evidence sits between observe and find. Most engineering writing says conclude. The gap is the problem.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Calibrated language exists">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">A precedent at scale</p>
+      <h2 class="t-chart">&ldquo;Likely&rdquo; means 66&ndash;100%</h2>
+      <div class="diagram build" data-build="ipcc" style="flex-basis:580px"></div>
+      <p class="source">IPCC calibrated language, Mastrandrea et al., 2010</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the IPCC pins its likelihood words to probability ranges, so "likely" and "very likely" name ranges, not vibes.</p>
+        <p><strong>Step 1:</strong> in documents governments fight over line by line. If climate assessment can hold its verbs to its evidence, a validation report can.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two axes, one line">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">An honest complication</p>
+      <h2 class="t-chart">Two axes, squeezed into one line</h2>
+      <div class="diagram build" data-build="twoAxes" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> "suggest" and "indicate" measure inferential caution; "observe," "find," "show" measure evidential strength. Different axes, which is why verb ladders wobble. I forced them into one line on purpose: first-principles clean would be the grid; usable is the line.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Downgrade the AI's verbs">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">A fluency-trap detector</p>
+      <h2 class="t-chart">Downgrade the AI's verbs</h2>
+      <div class="diagram build" data-build="aiVerbs" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> treat every strong verb as a flag. What's the evidentiary base for "conclusively demonstrates"? Did anyone do the analysis it requires? Models reach for strong verbs because they trained on text full of them; fluency and over-claim arrive welded together.</p>
+        <p><strong>Step 2:</strong> the downgrade. Usually the factual claim doesn't change, only the posture. But verbs carry action-warrant: "conclude" ships; "suggest" asks for another study. When the downgrade changes a decision, the taxonomy is earning its keep.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Measuring calibration">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Measuring calibration</h2>
+      <p class="sub-section rise g3">The numbers under the verbs</p>
+      <div class="speaker-notes" hidden><p>When the model says 80%, is it right about 80% of the time? Each metric answers part of that, and each has a blind spot.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Says 80%, right 80%?">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">Reliability diagram and ECE</p>
+      <h2 class="t-chart">Says 80%. Right 80%?</h2>
+      <div class="diagram build" data-build="reliability" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> bin the predictions by confidence; plot each bin's actual accuracy against its mean confidence. Perfect calibration sits on the diagonal.</p>
+        <p><strong>Step 1:</strong> the gaps.</p>
+        <p><strong>Step 2:</strong> Expected Calibration Error is the gaps' weighted average, weighted by how many predictions fall in each bin (Naeini et al., 2015). Simulated data, computed on the slide.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Brier, decomposed">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">A proper scoring rule</p>
+      <h2 class="t-chart">Brier, decomposed</h2>
+      <div class="diagram build" data-build="brier" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the Brier score is the mean squared gap between predicted probability and outcome. Proper: minimized only by reporting the true probability. Example: base rate 20%.</p>
+        <p><strong>Step 1:</strong> Murphy's decomposition: uncertainty, minus resolution, plus calibration error. 0.160 − 0.045 + 0.028 = 0.143.</p>
+        <p><strong>Step 2:</strong> a constant 20% prediction scores 0.160: perfectly calibrated, zero resolution. This model beats it because its discrimination outweighs its calibration error. One number hides which component is driving it; always decompose.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two ways to look fine">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Resolution vs calibration</p>
+      <h2 class="t-chart">Two ways to look fine</h2>
+      <div class="diagram build" data-build="brierCases" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> model A predicts the base rate for everyone. ECE of zero. Honest about uncertainty, useless for triage.</p>
+        <p><strong>Step 2:</strong> model B ranks cases well, but its numbers run high. Use the ranking; don't trust the probabilities.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="ECE depends on your bins">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">ECE's structural weakness</p>
+      <h2 class="t-chart">Same predictions, different ECE</h2>
+      <div class="diagram build" data-build="bins" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> one fixed set of 250 simulated predictions.</p>
+        <p><strong>Step 1:</strong> ECE computed with 5, 10, 15, and 20 bins, on the slide, from the same data. The number moves from about 0.07 to about 0.11, crossing the popular "above 0.10 means miscalibrated" line depending only on the bin count. An ECE without its bin count isn't reproducible. Treat it as directional. The thresholds people quote, "good" around 0.02–0.05, "bad" above 0.10, I couldn't source to a primary study, and they aren't scale-free anyway.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Average fine, worst bin not">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Maximum Calibration Error</p>
+      <h2 class="t-chart">Fine on average, not in one bin</h2>
+      <div class="diagram build" data-build="mce" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the gap in each confidence bin. The weighted average, ECE, is small.</p>
+        <p><strong>Step 1:</strong> the worst bin, MCE, is large. In safety-critical deployments the worst case matters more than the average. MCE is computed over the same bins, so it's no escape from bin dependence; if anything it's more sensitive.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Four shapes">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Reading the curve</p>
+      <h2 class="t-chart">The shape tells you the failure</h2>
+      <div class="diagram build" data-build="shapes" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden><p>One per step. <strong>Overconfident:</strong> below the diagonal; documented in modern deep networks (Guo et al., 2017), though newer architectures are often better calibrated (Minderer et al., 2021), so it's common, not universal. <strong>Underconfident:</strong> above; heavy regularization, label smoothing. <strong>Sigmoidal:</strong> overconfident at the extremes, underconfident in the middle; common in boosted trees. <strong>Fine in aggregate, off for a subgroup:</strong> the one aggregate metrics miss entirely.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Where aggregates lie">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Subgroup calibration</p>
+      <h2 class="t-chart">Global ECE 0.018</h2>
+      <div class="diagram build" data-build="subECE" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the global number looks excellent.</p>
+        <p><strong>Step 1:</strong> per subgroup. Four of five exceed twice the global value; the rare-disease group, 95 patients, is more than five times worse. Report the global ECE and the full distribution of subgroup ECEs. The aggregate is evidence the model is calibrated on average, not for the patient in front of you.</p>
+        <p><strong>Step 2:</strong> the 2× flag line. Whether 2× should halt a deployment is a values question I don't yet have a principled answer to.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A new site">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Epic Sepsis Model</p>
+      <h2 class="t-chart">The numbers that held elsewhere didn't hold here</h2>
+      <div class="diagram build" data-build="epic" style="flex-basis:580px"></div>
+      <p class="source">Wong et al., JAMA Internal Medicine, 2021. 27,697 patients, 38,455 hospitalizations.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> developer-reported AUC 0.76–0.83.</p>
+        <p><strong>Step 1:</strong> external validation at Michigan Medicine: AUC 0.63. Positive predictive value 12%: 88% of alerts were false alarms. It missed 1,709 of 2,552 sepsis cases, 67%. The failure only became visible through validation at a specific site with a specific population.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Temperature fixes the symptom">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Post-hoc calibration</p>
+      <h2 class="t-chart">Temperature fixes the symptom</h2>
+      <div class="diagram build" data-build="temp" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> overconfident before scaling.</p>
+        <p><strong>Step 1:</strong> divide the logits by T = 1.8, learned on the calibration hospital: onto the diagonal there. Accuracy unchanged; one number fixed.</p>
+        <p><strong>Step 2:</strong> deployed across three health systems years later: off the diagonal again. One correction for all predictions, learned on one distribution. It treats the symptom, not what the model learned. Platt scaling and isotonic regression add flexibility and overfitting risk; none handles distribution shift.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A guarantee under one assumption">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Conformal prediction</p>
+      <h2 class="t-chart">A guarantee, under one assumption</h2>
+      <div class="diagram build" data-build="conformal" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> score how unusual each calibration case looks, take the (1 − α) quantile, include every label under it. Coverage of at least 1 − α is provable for any model, if the data are exchangeable (Angelopoulos &amp; Bates, 2021; Vovk et al., 2005). Ambiguous cases get sets with both labels: honesty, not failure.</p>
+        <p><strong>Step 2:</strong> the guarantee is marginal, not per subgroup, so a minority group can fall short while the average holds. And distribution shift breaks exchangeability. Under shift, "show" is the strongest defensible verb, with the assumption stated.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Evidence to verb">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The calibration evidence ladder</p>
+      <h2 class="t-chart">The evidence picks the verb</h2>
+      <div class="diagram build" data-build="evLadder" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> each level of calibration evidence licenses one verb, and names what would move you up a rung. Internal ECE only: hypothesize. Held-out ECE: observe. Subgroup ECE: find. Replicated at another site: show. Replicated under a named shift: demonstrate. Validated in live deployment: conclude. Every calibration claim in a report should trace to a row, and the prose verb should match it.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What metrics can't see">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Scope boundaries</p>
+      <h2 class="t-chart">What the metrics can't see</h2>
+      <div class="diagram build" data-build="cantSee" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden><p>One per step. <strong>The wrong question:</strong> calibration on a label that isn't the construct; a construct review with a domain expert catches it. <strong>Calibrated but useless:</strong> probabilities hugging the base rate; AUROC and decision curves catch it. <strong>The deployment moved:</strong> static evaluation can't see drift; monitoring with alarms can. Necessary, not sufficient.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Writing it">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">Writing it</h2>
+      <p class="sub-section rise g3">Prose has no error bars</p>
+      <div class="speaker-notes" hidden><p>Saying "I'm uncertain in this specific way for this specific reason" takes more skill than drawing an interval.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Three layers, one document">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Audience layering</p>
+      <h2 class="t-chart">One finding, three layers</h2>
+      <div class="diagram build" data-build="layers" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>One finding: 89% sensitivity overall, 81% for patients over 75. One layer per step.</p>
+        <p><strong>Layer 1:</strong> plain English at the top of every section; a non-technical reader can read only these. Not dumbed down: jargon lets an uncalibrated verb hide ("state-of-the-art calibration"); plain English gives it nowhere to hide. <strong>Layer 2:</strong> methods, intervals, tables for the technical reader. <strong>Layer 3:</strong> the reproducibility appendix. One document beats two, because two drift.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Replace the throat-clearing">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Uncertainty in prose</p>
+      <h2 class="t-chart">Replace the throat-clearing</h2>
+      <div class="diagram build" data-build="hedge" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a sentence that conveys no information.</p>
+        <p><strong>Step 1:</strong> strike it.</p>
+        <p><strong>Step 2:</strong> replace it: name the uncertainty and why, say whether it's epistemic (more data would shrink it) or aleatoric (it won't), quantify or say why you can't, and state what would change your mind. The forward commitment is more honest, and easier to write.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Blind to you">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Peer critique</p>
+      <h2 class="t-chart">Your blind spots are blind to you</h2>
+      <div class="diagram build" data-build="peer" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the writer rereads and sees nothing wrong. They chose the strongest verbs that felt true, and that feeling isn't accessible on reread.</p>
+        <p><strong>Step 1:</strong> a peer sees the mismatches, because the evidence doesn't sit in their head the same way.</p>
+        <p><strong>Step 2:</strong> the protocol makes critique specific: three things that work, three verb mismatches named with the verb that fits, three evasive hedges, one structural concern, one unanswered question. "Your verbs are too strong" isn't a comment; "§3.2 says conclude on one test set; observe fits" is.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Downgrade the verb">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Takeaway</p>
+      <h2 class="t-closing rise g2">Quieter at first. Survives reading.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>The careful engineer's writing reads, at first, quieter than the careless engineer's. It also survives review. Write for the adversarial reviewer, not to defeat them, but to support them.</p>
+        <p>What would change my mind: a tool that calibrates verbs against the underlying evidence, or one calibration metric robust to shift without binning choices. Next: when the system fails and the validation missed it, who is responsible?</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function scoreCard(g, x, y, w, h, big) {
+    var c = g.append("g");
+    c.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, x + 24, y + 40, "TRIAGE SCORE");
+    txt(c, x + 24, y + 40 + (big ? 66 : 46), "Low acuity", { size: big ? 44 : 30 });
+    return c;
+  }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  var SEP = (function () {
+    var r = rng(11), idx = shuffle(d3.range(400), r);
+    var septic = idx.slice(0, 28), caught = septic.slice(0, 9), falseA = idx.slice(28, 91);
+    return { septic: new Set(septic), alerts: caught.concat(falseA), missed: septic.slice(9) };
+  })();
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function personIcon(g, x, y, s, color) { s = s || 1; color = color || INK; g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); }
+  function arrow(g, x1, y1, x2, y2, color, w) { g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", color || INK).attr("stroke-width", w || 2.5); var a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; g.append("path").attr("d", "M" + (x2 - 14) + "," + (y2 - 8) + " L" + x2 + "," + y2 + " L" + (x2 - 14) + "," + (y2 + 8) + " Z").attr("fill", color || INK).attr("transform", "rotate(" + a + " " + x2 + " " + y2 + ")"); }
+  var LADDER = ["hypothesize", "suggest", "observe", "find", "show", "demonstrate", "conclude", "prove"];
+  function relAxes(g, x0, y0, s, lab) {
+    g.append("rect").attr("x", x0).attr("y", y0 - s).attr("width", s).attr("height", s).attr("fill", "#FFFFFF").attr("stroke", BASE);
+    g.append("line").attr("x1", x0).attr("y1", y0).attr("x2", x0 + s).attr("y2", y0 - s).attr("stroke", BASE).attr("stroke-dasharray", "6 6");
+    if (lab) { txt(g, x0 + s / 2, y0 + 34, "stated confidence", { size: 18, fill: MUTED, anchor: "middle" }); txt(g, x0 - 16, y0 - s / 2, "actual accuracy", { size: 18, fill: MUTED, anchor: "middle" }).attr("transform", "rotate(-90 " + (x0 - 16) + " " + (y0 - s / 2) + ")"); }
+  }
+  function curve(g, x0, y0, s, f, col, w) { var pts = d3.range(0.05, 1.0, 0.1).map(function (p) { return [x0 + p * s, y0 - f(p) * s]; }); g.append("path").attr("d", d3.line()(pts)).attr("fill", "none").attr("stroke", col || INK).attr("stroke-width", w || 3.5); pts.forEach(function (p) { g.append("circle").attr("cx", p[0]).attr("cy", p[1]).attr("r", 5).attr("fill", col || INK); }); return pts; }
+
+  /* ---------- three verbs ---------- */
+  function renderThreeVerbs(el, k, anim) {
+    var svg = svgFor(el, W, 620, "One result written with conclude, find and observe; only observe matches the evidence",
+      "Conceptual illustration. Evidence: 87% accuracy on one held-out set, no significance test, no interval. We conclude the new model is more accurate: not supported. We find 87% versus 84%: partly compatible. We observe 87% on this single evaluation: supported.");
+    box(svg, 0, 10, 1400, 70, { fill: SUBTLE, stroke: FAMILIAR });
+    txt(svg, 24, 54, "evidence: 87% on one held-out set \u00b7 no significance test \u00b7 no interval", { size: 24, weight: 700 });
+    var S = [{ v: "conclude", t: "that the new model is more accurate.", need: 0.95, ok: "not supported", c: RED }, { v: "find", t: "87% vs. the prior model's 84%.", need: 0.55, ok: "over-reaches a little", c: BASE }, { v: "observe", t: "87% on this single evaluation.", need: 0.3, ok: "matches", c: INK }];
+    S.forEach(function (s, i) {
+      if (i >= k) return;
+      var y = 120 + i * 160, g = svg.append("g");
+      txt(g, 24, y + 40, "We", { size: 30 });
+      txt(g, 80, y + 40, s.v, { size: 30, weight: 700, fill: s.c === BASE ? INK : s.c });
+      txt(g, 100 + s.v.length * 15 + 20, y + 40, s.t, { size: 30 });
+      label(g, 24, y + 90, "EVIDENCE THE VERB CLAIMS", { size: 14 });
+      g.append("rect").attr("x", 280).attr("y", y + 76).attr("width", 600).attr("height", 22).attr("fill", SUBTLE);
+      var b = g.append("rect").attr("x", 280).attr("y", y + 76).attr("width", 600 * s.need).attr("height", 22).attr("fill", s.c);
+      g.append("line").attr("x1", 280 + 600 * 0.3).attr("x2", 280 + 600 * 0.3).attr("y1", y + 66).attr("y2", y + 108).attr("stroke", INK).attr("stroke-width", 3);
+      txt(g, 920, y + 94, s.ok, { size: 24, weight: 700, fill: s.c === BASE ? INK : s.c });
+      if (A(anim, k, i + 1)) { fadeIn(g, 0, 300); b.attr("width", 0).transition().delay(200).duration(700).attr("width", 600 * s.need); }
+    });
+    if (k >= 1) { var l = txt(svg, 280 + 180, 600, "\u2191 what the evidence supports", { size: 20, fill: MUTED, anchor: "middle" }); }
+  }
+
+  /* ---------- ladder ---------- */
+  function renderLadder(el, k, anim) {
+    var svg = svgFor(el, W, 640, "The verb ladder from hypothesize to prove, the evidence each rung needs, and the gap between typical evidence and typical verbs",
+      "Conceptual illustration. Hypothesize, suggest, observe, find, show, demonstrate, conclude, prove, weakest to strongest. Most engineering evidence sits between observe and find; most engineering writing says conclude.");
+    var need = ["a reason to look", "consistent, not distinguishing", "a clean measurement + conditions", "replication, some robustness", "alternatives ruled out", "designed test, strong control", "full analysis, survives sensitivity", "a formal proof"];
+    LADDER.forEach(function (v, i) {
+      var y = 590 - i * 72, x = 40 + i * 50, g = svg.append("g"), hot = k >= 2 && (i === 2 || i === 3), bad = k >= 2 && i === 6;
+      box(g, x, y - 52, 320, 58, { fill: hot ? INK : bad ? TINT : "#FFFFFF", stroke: bad ? RED : INK, sw: bad ? 2.5 : 1.5 });
+      txt(g, x + 20, y - 14, v, { size: 26, weight: 700, fill: hot ? "#FFFFFF" : bad ? RED : INK });
+      if (k >= 1) { var t = txt(g, x + 340, y - 14, need[i], { size: 20, fill: MUTED }); if (A(anim, k, 1)) fadeIn(t, i * 80, 250); }
+    });
+    if (k >= 2) {
+      var a = svg.append("g");
+      txt(a, 1000, 470, "most evidence", { size: 26, weight: 700 }); txt(a, 1000, 504, "sits here", { size: 26, weight: 700 });
+      txt(a, 1060, 160, "most writing", { size: 26, weight: 700, fill: RED }); txt(a, 1060, 194, "says this", { size: 26, weight: 700, fill: RED });
+      a.append("path").attr("d", "M1040,440 C1100,360 1120,300 1100,220").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3).attr("stroke-dasharray", "8 6");
+      txt(a, 1140, 330, "the gap", { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(a, 0, 500);
+    }
+  }
+
+  /* ---------- IPCC ---------- */
+  function renderIpcc(el, k, anim) {
+    var svg = svgFor(el, W, 580, "IPCC calibrated likelihood terms mapped to probability ranges",
+      "Documented case. Virtually certain 99 to 100%; very likely 90 to 100%; likely 66 to 100%; about as likely as not 33 to 66%; unlikely 0 to 33%; very unlikely 0 to 10%; exceptionally unlikely 0 to 1%.");
+    var T = [["virtually certain", 99, 100], ["very likely", 90, 100], ["likely", 66, 100], ["about as likely as not", 33, 66], ["unlikely", 0, 33], ["very unlikely", 0, 10], ["exceptionally unlikely", 0, 1]];
+    var x = d3.scaleLinear().domain([0, 100]).range([420, 1340]);
+    T.forEach(function (t, i) {
+      var y = 40 + i * 66, g = svg.append("g"), hot = t[0] === "likely" || t[0] === "very likely";
+      txt(g, 0, y + 30, t[0], { size: 24, weight: hot ? 700 : 400, fill: hot ? RED : INK });
+      g.append("rect").attr("x", 420).attr("y", y + 8).attr("width", 920).attr("height", 34).attr("fill", SUBTLE);
+      var b = g.append("rect").attr("x", x(t[1])).attr("y", y + 8).attr("width", Math.max(4, x(t[2]) - x(t[1]))).attr("height", 34).attr("fill", hot ? RED : INK);
+      txt(g, 1350, y + 32, t[1] + "\u2013" + t[2] + "%", { size: 18, family: MONO, anchor: "start", fill: MUTED });
+      if (A(anim, k, 0)) b.attr("width", 0).transition().delay(i * 100).duration(500).attr("width", Math.max(4, x(t[2]) - x(t[1])));
+    });
+    [0, 50, 100].forEach(function (t) { txt(svg, x(t), 530, t + "%", { size: 18, family: MONO, fill: MUTED, anchor: "middle" }); });
+    if (k >= 1) { var n = txt(svg, 0, 575, "words pinned to ranges, in documents governments fight over line by line", { size: 24, weight: 700 }); if (A(anim, k, 1)) fadeIn(n, 0, 400); }
+  }
+
+  /* ---------- two axes ---------- */
+  function renderTwoAxes(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Caution and strength are two axes; the ladder collapses them into one line",
+      "Conceptual illustration. On a grid, suggest and indicate vary along an inferential-caution axis while observe, find and show vary along an evidential-strength axis. The chapter's ladder projects both onto a single line.");
+    var x0 = 120, y0 = 480, s = 400;
+    svg.append("line").attr("x1", x0).attr("x2", x0 + 560).attr("y1", y0).attr("y2", y0).attr("stroke", BASE).attr("stroke-width", 2);
+    svg.append("line").attr("x1", x0).attr("x2", x0).attr("y1", y0).attr("y2", y0 - s).attr("stroke", BASE).attr("stroke-width", 2);
+    txt(svg, x0 + 560, y0 + 36, "evidential strength \u2192", { size: 20, fill: MUTED, anchor: "end" });
+    txt(svg, x0 - 20, y0 - s / 2, "inferential caution \u2192", { size: 20, fill: MUTED, anchor: "middle" }).attr("transform", "rotate(-90 " + (x0 - 20) + " " + (y0 - s / 2) + ")");
+    [["suggest", 100, 300], ["indicate", 160, 340], ["observe", 200, 120], ["find", 320, 110], ["show", 440, 90]].forEach(function (p) { svg.append("circle").attr("cx", x0 + p[1]).attr("cy", y0 - p[2]).attr("r", 10).attr("fill", INK); txt(svg, x0 + p[1] + 16, y0 - p[2] + 8, p[0], { size: 22, weight: 700 }); });
+    if (k >= 1) {
+      var g = svg.append("g");
+      arrow(g, 720, 280, 820, 280, RED, 3);
+      g.append("line").attr("x1", 860).attr("x2", 1360).attr("y1", 280).attr("y2", 280).attr("stroke", INK).attr("stroke-width", 3);
+      [["suggest", 880], ["observe", 1010], ["find", 1140], ["show", 1260]].forEach(function (p) { g.append("circle").attr("cx", p[1]).attr("cy", 280).attr("r", 10).attr("fill", INK); txt(g, p[1], 260, p[0], { size: 20, weight: 700, anchor: "middle" }); });
+      txt(g, 860, 380, "correct: the grid", { size: 24, fill: MUTED });
+      txt(g, 860, 420, "usable: the line", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- AI verbs ---------- */
+  function renderAiVerbs(el, k, anim) {
+    var svg = svgFor(el, W, 620, "An AI-written paragraph with its strong verbs flagged, then rewritten with calibrated verbs",
+      "Conceptual illustration. Original: our analysis conclusively demonstrates state-of-the-art performance across all evaluated domains; the results clearly show the approach resolves the fairness concerns; we therefore conclude deployment is warranted. Rewritten: we observe higher scores on the evaluated benchmarks; the results suggest reduced disparity on one fairness metric; whether deployment is warranted is not yet established.");
+    box(svg, 0, 10, 1400, 270, { fill: "#FFFFFF", stroke: FAMILIAR });
+    label(svg, 24, 46, "AI DRAFT");
+    var lines = [["Our analysis ", "conclusively demonstrates", " state-of-the-art performance across all domains."], ["The results ", "clearly show", " the approach resolves the fairness concerns."], ["We therefore ", "conclude", " that deployment is warranted."]];
+    lines.forEach(function (l, i) {
+      var y = 100 + i * 60, x = 24;
+      l.forEach(function (part, j) { var flag = j === 1 && k >= 1; var t = txt(svg, x, y, part, { size: 26, weight: flag ? 700 : 400, fill: flag ? RED : INK }).style("white-space", "pre"); var w = t.node().getComputedTextLength(); if (flag) { var u = svg.append("line").attr("x1", x).attr("x2", x + w).attr("y1", y + 8).attr("y2", y + 8).attr("stroke", RED).attr("stroke-width", 3); if (A(anim, k, 1)) u.attr("x2", x).transition().delay(i * 200).duration(400).attr("x2", x + w); } x += w; });
+    });
+    if (k >= 2) {
+      var R = svg.append("g");
+      box(R, 0, 310, 1400, 220, { fill: SUBTLE, stroke: INK });
+      label(R, 24, 346, "CALIBRATED");
+      ["We observe higher scores on the evaluated benchmarks.", "The results suggest reduced disparity on one fairness metric.", "Whether deployment is warranted is not yet established."].forEach(function (s, i) { txt(R, 24, 396 + i * 50, s, { size: 26 }); });
+      txt(R, 0, 590, "conclude \u2192 ship;  suggest \u2192 another study.  The verb changed the decision.", { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(R, 0, 500);
+    }
+  }
+
+  /* ---------- simulated predictions for reliability + bins ---------- */
+  var SIM = (function () { var r = rng(77), out = []; for (var i = 0; i < 1200; i++) { var p = Math.min(0.99, Math.max(0.01, Math.pow(r(), 0.7))); var trueP = p > 0.6 ? p - (p - 0.6) * 0.45 : p * 0.98; out.push([p, r() < trueP ? 1 : 0]); } return out; })();
+  var SIM2 = (function () { var r = rng(5), out = []; for (var i = 0; i < 250; i++) { var p = Math.min(0.99, Math.max(0.01, Math.pow(r(), 0.7))); var trueP = p > 0.6 ? p - (p - 0.6) * 0.45 : p * 0.98; out.push([p, r() < trueP ? 1 : 0]); } return out; })();
+  function binStats(M, D) { D = D || SIM; var bins = d3.range(M).map(function () { return { n: 0, c: 0, a: 0 }; }); D.forEach(function (d) { var b = Math.min(M - 1, Math.floor(d[0] * M)); bins[b].n++; bins[b].c += d[0]; bins[b].a += d[1]; }); bins.forEach(function (b) { b.conf = b.n ? b.c / b.n : 0; b.acc = b.n ? b.a / b.n : 0; }); var ece = d3.sum(bins, function (b) { return b.n / D.length * Math.abs(b.acc - b.conf); }); var mce = d3.max(bins, function (b) { return b.n ? Math.abs(b.acc - b.conf) : 0; }); return { bins: bins, ece: ece, mce: mce }; }
+
+  /* ---------- reliability ---------- */
+  function renderReliability(el, k, anim) {
+    var st = binStats(10);
+    var svg = svgFor(el, W, 620, "Reliability diagram for 1,200 simulated predictions in ten bins, with gaps to the diagonal and the resulting ECE",
+      "Computed from simulated data. Points below the diagonal at high confidence show overconfidence. ECE, the bin-size-weighted average gap, is " + st.ece.toFixed(3) + " with ten bins.");
+    var x0 = 140, y0 = 560, s = 500, g = svg.append("g");
+    relAxes(g, x0, y0, s, true);
+    st.bins.forEach(function (b, i) {
+      if (!b.n) return;
+      var cx = x0 + b.conf * s, cy = y0 - b.acc * s;
+      if (k >= 1) { var ln = g.append("line").attr("x1", cx).attr("x2", cx).attr("y1", cy).attr("y2", y0 - b.conf * s).attr("stroke", RED).attr("stroke-width", 4); if (A(anim, k, 1)) ln.attr("y2", cy).transition().delay(i * 60).duration(400).attr("y2", y0 - b.conf * s); }
+      g.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 5 + Math.sqrt(b.n) / 2.5).attr("fill", INK).attr("opacity", 0.85);
+    });
+    txt(svg, 720, 120, "dot size = predictions in the bin", { size: 20, fill: MUTED });
+    if (k >= 1) txt(svg, 720, 180, "red = gap to the diagonal", { size: 24, weight: 700, fill: RED });
+    if (k >= 2) {
+      var e = svg.append("g");
+      txt(e, 720, 280, "ECE = \u03a3 (n\u2098 / N) \u00b7 |acc\u2098 \u2212 conf\u2098|", { size: 28, family: MONO, weight: 700 });
+      txt(e, 720, 380, "ECE = " + st.ece.toFixed(3), { size: 56, weight: 700, family: MONO, fill: RED });
+      txt(e, 720, 430, "10 bins, 1,200 simulated predictions", { size: 22, fill: MUTED });
+      if (A(anim, k, 2)) fadeIn(e, 0, 500);
+    }
+  }
+
+  /* ---------- Brier ---------- */
+  function renderBrier(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Brier score of 0.143 decomposed into uncertainty 0.160, minus resolution 0.045, plus calibration error 0.028, versus 0.160 for a constant predictor",
+      "Computed. Base rate 20%: uncertainty term 0.16. Resolution 0.045. Calibration error 0.028. Brier score 0.143. A constant 20% predictor scores 0.160, with zero resolution and zero calibration error.");
+    txt(svg, 40, 70, "BS = (1/N) \u03a3 (p\u1d62 \u2212 y\u1d62)\u00b2", { size: 36, weight: 700, family: MONO });
+    var x = d3.scaleLinear().domain([0, 0.2]).range([0, 1000]), x0 = 300;
+    if (k >= 1) {
+      var g = svg.append("g");
+      [["uncertainty", 0.16, INK, "base rate 20%: 0.2 \u00d7 0.8"], ["\u2212 resolution", 0.045, BASE, "discrimination, subtracted"], ["+ calibration", 0.028, RED, "probability dishonesty, added"]].forEach(function (r, i) {
+        var y = 130 + i * 90;
+        txt(g, 40, y + 38, r[0], { size: 28, weight: 700, fill: r[2] === BASE ? INK : r[2] });
+        var b = g.append("rect").attr("x", x0).attr("y", y + 6).attr("width", x(r[1])).attr("height", 50).attr("fill", r[2]);
+        txt(g, x0 + x(r[1]) + 14, y + 40, r[1].toFixed(3), { size: 26, weight: 700, family: MONO });
+        txt(g, x0 + x(r[1]) + 120, y + 40, r[3], { size: 20, fill: MUTED });
+        if (A(anim, k, 1)) b.attr("width", 0).transition().delay(i * 200).duration(600).attr("width", x(r[1]));
+      });
+      txt(g, 40, 440, "= 0.143", { size: 44, weight: 700, family: MONO });
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      box(h, 340, 400, 1040, 140, { fill: SUBTLE, stroke: INK });
+      txt(h, 364, 450, "constant \u201c20%\u201d for everyone: 0.160", { size: 28, weight: 700, family: MONO });
+      txt(h, 364, 496, "perfectly calibrated, zero resolution. This model beats it because its discrimination outweighs its error.", { size: 19 });
+      if (A(anim, k, 2)) fadeIn(h, 0, 400);
+    }
+  }
+
+  /* ---------- two ways to look fine ---------- */
+  function renderBrierCases(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Model A predicts the base rate for everyone: calibrated but useless; model B ranks well but its probabilities run high",
+      "Conceptual illustration. Model A: every prediction is 20%, ECE zero, no ability to separate cases. Model B: cases are well ordered but the probabilities are inflated, so the ranking can be used and the numbers cannot.");
+    [{ x: 0, n: "MODEL A", step: 1 }, { x: 720, n: "MODEL B", step: 2 }].forEach(function (p, i) {
+      var on = k >= p.step, g = svg.append("g");
+      box(g, p.x, 10, 680, 560, { fill: "#FFFFFF", stroke: on ? INK : GRID });
+      label(g, p.x + 24, 48, p.n, { fill: on ? INK : FAMILIAR });
+      if (!on) return;
+      var x0 = p.x + 60, y0 = 400, s = 300, r = rng(11 + i);
+      g.append("line").attr("x1", x0).attr("x2", x0 + 560).attr("y1", y0).attr("y2", y0).attr("stroke", BASE);
+      txt(g, x0 + 560, y0 + 30, "predicted probability", { size: 18, fill: MUTED, anchor: "end" });
+      d3.range(40).forEach(function (j) { var pos = r() < 0.2; var px = i ? (pos ? 0.7 + r() * 0.28 : 0.3 + r() * 0.35) : 0.2; g.append("circle").attr("cx", x0 + px * 560 + (i ? 0 : (r() - 0.5) * 8)).attr("cy", y0 - 20 - (j % 10) * 24).attr("r", 8).attr("fill", pos ? RED : "#FFFFFF").attr("stroke", pos ? RED : INK).attr("stroke-width", 2); });
+      txt(g, p.x + 24, 470, i ? "ranks well; numbers run high" : "everyone gets 20%; ECE = 0", { size: 26, weight: 700 });
+      txt(g, p.x + 24, 510, i ? "use the order, not the probabilities" : "honest, and useless for triage", { size: 24, fill: RED, weight: 700 });
+      if (A(anim, k, p.step)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 400);
+    });
+    var lg = svg.append("g"); lg.append("circle").attr("cx", 20).attr("cy", 590).attr("r", 7).attr("fill", RED); txt(lg, 36, 597, "actually positive", { size: 16 });
+  }
+
+  /* ---------- bins ---------- */
+  function renderBins(el, k, anim) {
+    var Ms = [5, 10, 15, 20], vals = Ms.map(function (m) { return binStats(m, SIM2).ece; });
+    var svg = svgFor(el, W, 580, "ECE for the same simulated predictions computed with 5, 10, 15 and 20 bins",
+      "Computed. ECE with 5 bins " + vals[0].toFixed(3) + ", 10 bins " + vals[1].toFixed(3) + ", 15 bins " + vals[2].toFixed(3) + ", 20 bins " + vals[3].toFixed(3) + ". Same predictions, different numbers.");
+    txt(svg, 40, 60, "250 simulated predictions, fixed", { size: 26 });
+    var mx = d3.max(vals) * 1.25, y = d3.scaleLinear().domain([0, mx]).range([480, 120]);
+    svg.append("line").attr("x1", 140).attr("x2", 1300).attr("y1", 480).attr("y2", 480).attr("stroke", BASE);
+    if (k >= 1) {
+      Ms.forEach(function (m, i) {
+        var x = 200 + i * 280, g = svg.append("g");
+        var b = g.append("rect").attr("x", x).attr("y", y(vals[i])).attr("width", 160).attr("height", 480 - y(vals[i])).attr("fill", i === 1 ? INK : FAMILIAR);
+        txt(g, x + 80, y(vals[i]) - 14, vals[i].toFixed(3), { size: 30, weight: 700, family: MONO, anchor: "middle" });
+        txt(g, x + 80, 520, m + " bins", { size: 24, weight: 700, anchor: "middle" });
+        if (A(anim, k, 1)) b.attr("y", 480).attr("height", 0).transition().delay(i * 150).duration(600).attr("y", y(vals[i])).attr("height", 480 - y(vals[i]));
+      });
+      var t = txt(svg, 40, 575, "report the bin count with every ECE", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(t, 800, 300);
+    }
+  }
+
+  /* ---------- MCE ---------- */
+  function renderMce(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Per-bin calibration gaps: a small weighted average, one large worst-case bin",
+      "Illustrative data. Ten confidence bins with gaps mostly near 0.01 to 0.03 and one bin at 0.85 to 0.95 with a gap of 0.19. ECE is small; MCE is large.");
+    var gaps = [0.01, 0.02, 0.01, 0.015, 0.02, 0.025, 0.03, 0.02, 0.19, 0.03], ns = [80, 110, 130, 150, 160, 160, 150, 130, 25, 20];
+    var ece = d3.sum(gaps.map(function (g, i) { return g * ns[i]; })) / d3.sum(ns);
+    var y = d3.scaleLinear().domain([0, 0.22]).range([480, 80]);
+    svg.append("line").attr("x1", 100).attr("x2", 1320).attr("y1", 480).attr("y2", 480).attr("stroke", BASE);
+    gaps.forEach(function (g0, i) { var x = 120 + i * 118, hot = k >= 1 && i === 8; svg.append("rect").attr("x", x).attr("y", y(g0)).attr("width", 90).attr("height", 480 - y(g0)).attr("fill", hot ? RED : INK); txt(svg, x + 45, 510, (i / 10).toFixed(1) + "\u2013" + ((i + 1) / 10).toFixed(1), { size: 15, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(svg, 100, 50, "gap per confidence bin", { size: 20, fill: MUTED });
+    svg.append("line").attr("x1", 100).attr("x2", 1320).attr("y1", y(ece)).attr("y2", y(ece)).attr("stroke", INK).attr("stroke-width", 2).attr("stroke-dasharray", "8 6");
+    txt(svg, 1320, y(ece) - 10, "ECE \u2248 " + ece.toFixed(3), { size: 22, weight: 700, anchor: "end" });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 120 + 8 * 118 + 45, y(0.19) - 14, "MCE = 0.19", { size: 26, weight: 700, fill: RED, anchor: "middle" }); txt(t, 100, 570, "fine on average; dangerous at 85\u201395% confidence", { size: 26, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 0, 400); }
+  }
+
+  /* ---------- four shapes ---------- */
+  function renderShapes(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Four reliability-diagram shapes: overconfident, underconfident, sigmoidal, and fine in aggregate but off for a subgroup",
+      "Conceptual illustration. Overconfident: below the diagonal. Underconfident: above it. Sigmoidal: below at the high end, above in the middle. Aggregate on the diagonal while one subgroup's curve sits well below it.");
+    var F = [{ n: "overconfident", f: function (p) { return p - (p > 0.4 ? (p - 0.4) * 0.5 : 0); } }, { n: "underconfident", f: function (p) { return Math.min(1, p + 0.12 * Math.sin(Math.PI * p)); } }, { n: "sigmoidal", f: function (p) { return 0.5 + (p - 0.5) * 0.7 + 0.08 * Math.sin(2 * Math.PI * p); } }, { n: "fine overall, not for a group", f: function (p) { return p; }, sub: function (p) { return p * 0.65; } }];
+    F.forEach(function (c, i) {
+      var x0 = 40 + i * 345, y0 = 420, s = 290, on = i < k, g = svg.append("g");
+      relAxes(g, x0, y0, s, false);
+      if (!on) return;
+      curve(g, x0, y0, s, c.f, INK, 3);
+      if (c.sub) curve(g, x0, y0, s, c.sub, RED, 3);
+      txt(g, x0, y0 + 50, c.n, { size: 22, weight: 700, fill: c.sub ? RED : INK });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("path, circle, text").filter(function (d, j) { return j > 0; }), 0, 400);
+    });
+  }
+
+  /* ---------- subgroup ECE ---------- */
+  function renderSubECE(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Global ECE 0.018 against subgroup ECEs: adult 0.019, pediatric 0.029, elderly 0.044, pregnancy-related 0.071, rare disease 0.103",
+      "Illustrative data. With a global ECE of 0.018, the adult subgroup sits at 0.019, pediatric 0.029, elderly 0.044, pregnancy-related 0.071 and rare disease 0.103. Four of five exceed twice the global value.");
+    var S = [["adult 18\u201364", 8420, 0.019], ["pediatric", 1210, 0.029], ["elderly 65+", 2850, 0.044], ["pregnancy-related", 380, 0.071], ["rare disease", 95, 0.103]];
+    var x = d3.scaleLinear().domain([0, 0.11]).range([380, 1300]);
+    txt(svg, 40, 60, "global ECE", { size: 26 }); svg.append("rect").attr("x", 380).attr("y", 30).attr("width", x(0.018) - 380).attr("height", 40).attr("fill", INK); txt(svg, x(0.018) + 14, 60, "0.018", { size: 24, weight: 700, family: MONO });
+    if (k >= 1) S.forEach(function (s, i) {
+      var y = 120 + i * 80, flag = s[2] > 0.036, g = svg.append("g");
+      txt(g, 40, y + 30, s[0], { size: 24 }); txt(g, 290, y + 30, "n=" + s[1], { size: 16, family: MONO, fill: MUTED });
+      var b = g.append("rect").attr("x", 380).attr("y", y).attr("width", x(s[2]) - 380).attr("height", 40).attr("fill", flag && k >= 2 ? RED : BASE);
+      txt(g, x(s[2]) + 14, y + 30, s[2].toFixed(3), { size: 24, weight: 700, family: MONO, fill: flag && k >= 2 ? RED : INK });
+      if (A(anim, k, 1)) b.attr("width", 0).transition().delay(i * 120).duration(600).attr("width", x(s[2]) - 380);
+    });
+    if (k >= 2) { var l = svg.append("g"); l.append("line").attr("x1", x(0.036)).attr("x2", x(0.036)).attr("y1", 100).attr("y2", 520).attr("stroke", RED).attr("stroke-width", 2).attr("stroke-dasharray", "8 6"); txt(l, x(0.036), 560, "2\u00d7 global", { size: 22, weight: 700, fill: RED, anchor: "middle" }); if (A(anim, k, 2)) fadeIn(l, 0, 400); }
+  }
+
+  /* ---------- Epic ---------- */
+  function renderEpic(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Epic Sepsis Model: developer-reported AUC 0.76 to 0.83; external AUC 0.63, PPV 12%, 67% of sepsis cases missed",
+      "Documented case. Developer-reported AUC 0.76 to 0.83. External validation at Michigan Medicine: AUC 0.63, positive predictive value 12%, 1,709 of 2,552 sepsis cases missed.");
+    var x = d3.scaleLinear().domain([0.5, 0.9]).range([300, 1300]);
+    svg.append("line").attr("x1", 300).attr("x2", 1300).attr("y1", 220).attr("y2", 220).attr("stroke", BASE).attr("stroke-width", 2);
+    [0.5, 0.6, 0.7, 0.8, 0.9].forEach(function (t) { txt(svg, x(t), 256, t.toFixed(1), { size: 18, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(svg, 40, 228, "AUC", { size: 26, weight: 700 });
+    svg.append("rect").attr("x", x(0.76)).attr("y", 190).attr("width", x(0.83) - x(0.76)).attr("height", 60).attr("fill", INK);
+    txt(svg, x(0.795), 170, "developer: 0.76\u20130.83", { size: 24, weight: 700, anchor: "middle" });
+    if (k >= 1) {
+      var g = svg.append("g");
+      g.append("circle").attr("cx", x(0.63)).attr("cy", 220).attr("r", 18).attr("fill", RED);
+      txt(g, x(0.63), 170, "external: 0.63", { size: 24, weight: 700, fill: RED, anchor: "middle" });
+      [["12%", "of alerts were real"], ["67%", "of sepsis cases missed"]].forEach(function (s, i) { txt(g, 300 + i * 520, 380, s[0], { size: 80, weight: 700, family: MONO, fill: RED }); txt(g, 300 + i * 520, 430, s[1], { size: 24 }); });
+      txt(g, 300 + 520, 466, "1,709 of 2,552", { size: 20, family: MONO, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- temperature ---------- */
+  function renderTemp(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Temperature scaling moves an overconfident curve onto the diagonal at the calibration hospital; at other systems it drifts off again",
+      "Illustrative data. Before scaling, the reliability curve sits below the diagonal. After dividing logits by T equals 1.8, it sits on the diagonal for the calibration hospital. Applied at three other health systems years later, it is off the diagonal again.");
+    var x0 = 140, y0 = 540, s = 480, g = svg.append("g");
+    relAxes(g, x0, y0, s, true);
+    var f0 = function (p) { return p - (p > 0.3 ? (p - 0.3) * 0.45 : 0); }, f1 = function (p) { return p + 0.01 * Math.sin(6 * p); }, f2 = function (p) { return p - 0.12 * Math.sin(Math.PI * p) - (p > 0.6 ? (p - 0.6) * 0.2 : 0); };
+    var f = k === 0 ? f0 : k === 1 ? f1 : f2;
+    var cg = g.append("g"); curve(cg, x0, y0, s, f, k === 2 ? RED : INK, 3.5);
+    if (anim) fadeIn(cg, 0, 500);
+    var lab = ["before: overconfident", "T = 1.8, calibration hospital: on the diagonal", "three other systems, years later: off again"][k];
+    txt(svg, 700, 160, lab, { size: 28, weight: 700, fill: k === 2 ? RED : INK });
+    if (k >= 1) txt(svg, 700, 220, "softmax(z / T): one number for every prediction", { size: 22, family: MONO, fill: MUTED });
+    if (k >= 2) { txt(svg, 700, 300, "learned on one distribution", { size: 24 }); txt(svg, 700, 336, "treats the symptom, not the cause", { size: 24, weight: 700, fill: RED }); }
+  }
+
+  /* ---------- conformal ---------- */
+  function renderConformal(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Conformal prediction: a quantile of calibration scores sets a threshold guaranteeing 90% coverage under exchangeability; coverage can fall for a subgroup and under shift",
+      "Conceptual illustration. Nonconformity scores from a calibration set, with the 90th percentile marked as the threshold. New predictions include every label under the threshold, giving at least 90% coverage on average. Coverage for a minority subgroup can fall below 90%, and under distribution shift the guarantee no longer applies.");
+    var r = rng(8), sc = d3.range(120).map(function () { return Math.pow(r(), 1.8); }).sort(d3.ascending), q = sc[Math.ceil(0.9 * 121) - 1];
+    var x = d3.scaleLinear().domain([0, 1]).range([100, 1300]);
+    label(svg, 100, 50, "CALIBRATION SET: HOW UNUSUAL EACH CASE LOOKS");
+    sc.forEach(function (v, i) { svg.append("circle").attr("cx", x(v)).attr("cy", 120 + (i % 6) * 18).attr("r", 6).attr("fill", v <= q ? INK : FAMILIAR); });
+    svg.append("line").attr("x1", x(q)).attr("x2", x(q)).attr("y1", 90).attr("y2", 240).attr("stroke", RED).attr("stroke-width", 4);
+    txt(svg, x(q) + 12, 90, "q\u0302 = 90th percentile", { size: 22, weight: 700, fill: RED });
+    if (k >= 1) {
+      var g = svg.append("g");
+      txt(g, 100, 320, "P( true label \u2208 set ) \u2265 1 \u2212 \u03b1 = 90%", { size: 30, weight: 700, family: MONO });
+      txt(g, 100, 360, "for any model, if the data are exchangeable", { size: 22, fill: MUTED });
+      [["{ positive }", false], ["{ negative }", false], ["{ positive, negative }", true]].forEach(function (s, i) { box(g, 100 + i * 360, 390, 330, 60, { fill: s[1] ? SUBTLE : "#FFFFFF", stroke: INK }); txt(g, 120 + i * 360, 428, s[0], { size: 22, family: MONO, weight: 700 }); });
+      txt(g, 1180, 428, "ambiguous: honest", { size: 18, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      box(h, 100, 480, 560, 100, { fill: TINT, stroke: RED, sw: 2 }); txt(h, 124, 522, "marginal, not per subgroup:", { size: 22, weight: 700, fill: RED }); txt(h, 124, 556, "a minority group can get 78%", { size: 22, fill: RED });
+      box(h, 700, 480, 600, 100, { fill: TINT, stroke: RED, sw: 2 }); txt(h, 724, 522, "distribution shift \u2260 exchangeable:", { size: 22, weight: 700, fill: RED }); txt(h, 724, 556, "the guarantee no longer applies", { size: 22, fill: RED });
+      if (A(anim, k, 2)) fadeIn(h, 0, 500);
+    }
+  }
+
+  /* ---------- evidence ladder ---------- */
+  function renderEvLadder(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Calibration evidence levels from internal-only ECE to validated in deployment, each licensing one verb",
+      "Conceptual illustration. L0 internal ECE: hypothesize. L1 held-out ECE: observe. L2 subgroup ECE: find. L3 replicated subgroup ECE: show. L4 replicated under a named shift: demonstrate. L5 validated in deployment: conclude.");
+    var L = [["L0", "internal-only ECE", "hypothesize"], ["L1", "held-out test ECE", "observe"], ["L2", "subgroup ECE", "find"], ["L3", "replicated at another site", "show"], ["L4", "replicated under a named shift", "demonstrate"], ["L5", "validated in live deployment", "conclude"]];
+    L.forEach(function (l, i) {
+      var y = 540 - i * 88, x = 40 + i * 70, g = svg.append("g");
+      box(g, x, y, 700, 72, { fill: i === 5 ? TINT : "#FFFFFF", stroke: i === 5 ? RED : INK });
+      txt(g, x + 20, y + 46, l[0], { size: 24, weight: 700, family: MONO, fill: MUTED });
+      txt(g, x + 90, y + 46, l[1], { size: 24 });
+      txt(g, x + 680, y + 46, l[2], { size: 26, weight: 700, anchor: "end", fill: i === 5 ? RED : INK });
+      if (A(anim, k, 0) || A(anim, k, 1)) fadeIn(g, i * 120, 300);
+    });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 1110, 140, "each rung names", { size: 26, weight: 700 }); txt(t, 1110, 176, "what moves you up", { size: 26, weight: 700 }); txt(t, 1110, 240, "the prose verb must", { size: 24, fill: RED }); txt(t, 1110, 272, "match the row", { size: 24, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 700, 400); }
+  }
+
+  /* ---------- what metrics can't see ---------- */
+  function renderCantSee(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Three things calibration metrics cannot see and what catches each",
+      "Conceptual illustration. Construct validity: calibrated on a label that is not the target; caught by construct review. Calibration without usefulness: probabilities near the base rate; caught by AUROC and decision curves. Distribution shift: the deployment moved; caught by deployment monitoring.");
+    var C = [["the wrong question", "calibrated on a label that isn't the construct", "construct review with a domain expert"], ["calibrated, useless", "probabilities hug the base rate", "AUROC, decision-curve analysis"], ["the deployment moved", "evaluation is static; populations drift", "monitoring with drift alarms"]];
+    C.forEach(function (c, i) {
+      var y = 10 + i * 190, on = i < k, g = svg.append("g");
+      box(g, 0, y, 1400, 170, { fill: "#FFFFFF", stroke: on ? INK : GRID, dash: on ? null : "6 6" });
+      txt(g, 30, y + 56, c[0], { size: 30, weight: 700, fill: on ? INK : FAMILIAR });
+      if (!on) return;
+      txt(g, 30, y + 104, c[1], { size: 22, fill: MUTED });
+      arrow(g, 760, y + 85, 840, y + 85, RED, 3);
+      txt(g, 860, y + 94, c[2], { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 400);
+    });
+  }
+
+  /* ---------- three layers ---------- */
+  function renderLayers(el, k, anim) {
+    var svg = svgFor(el, W, 620, "One finding written as a plain-English summary, as technical detail, and as a reproducibility appendix",
+      "Illustrative data. Layer 1: the system catches about 9 in 10 cases overall but about 8 in 10 for patients over 75. Layer 2: sensitivity 0.89 with interval, 0.81 for over 75 with a wider interval, test set details. Layer 3: thresholds, code, data documentation.");
+    var L = [{ n: "LAYER 1: PLAIN ENGLISH", t: ["The system catches about 9 in 10 cases overall, but", "about 8 in 10 for patients over 75. Expect more misses there."], who: "deployment partner" },
+      { n: "LAYER 2: TECHNICAL", t: ["Sensitivity 0.89 [0.86, 0.92] overall; 0.81 [0.74, 0.87], age > 75.", "Held-out set, n = 2,140; age > 75 subgroup n = 310."], who: "technical reviewer" },
+      { n: "LAYER 3: REPRODUCIBILITY", t: ["Decision threshold, model version, code commit,", "data dictionary, full subgroup sensitivity tables."], who: "auditor" }];
+    L.forEach(function (l, i) {
+      var y = 10 + i * 200, on = i < k, g = svg.append("g");
+      box(g, i * 40, y, 1400 - i * 40, 180, { fill: i === 0 && on ? SUBTLE : "#FFFFFF", stroke: on ? INK : GRID, dash: on ? null : "6 6" });
+      label(g, i * 40 + 24, y + 38, l.n, { fill: on ? INK : FAMILIAR });
+      if (!on) return;
+      txt(g, 1376, y + 38, "for: " + l.who, { size: 18, fill: MUTED, anchor: "end" });
+      l.t.forEach(function (s, j) { txt(g, i * 40 + 24, y + 92 + j * 44, s, { size: i === 0 ? 28 : 24, family: i === 0 ? SANS : MONO, weight: i === 0 ? 700 : 400 }); });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("text"), 0, 400);
+    });
+  }
+
+  /* ---------- hedge ---------- */
+  function renderHedge(el, k, anim) {
+    var svg = svgFor(el, W, 600, "A throat-clearing hedge struck and replaced with a specific, typed, quantified uncertainty and a what-would-change-it commitment",
+      "Conceptual illustration. Struck: we note that further work is needed to assess performance on underrepresented populations. Replacement: the over-75 subgroup is 310 patients; its sensitivity interval is 0.74 to 0.87; this is epistemic and would narrow with about 1,000 more cases; a lower bound below 0.80 on that data would change our recommendation.");
+    var t = txt(svg, 40, 80, "\u201cWe note that further work is needed to assess", { size: 30, fill: k >= 1 ? FAMILIAR : INK });
+    var t2 = txt(svg, 40, 124, "performance on underrepresented populations.\u201d", { size: 30, fill: k >= 1 ? FAMILIAR : INK });
+    if (k >= 1) { [80, 124].forEach(function (y, i) { var ln = svg.append("line").attr("x1", 36).attr("x2", i ? 680 : 740).attr("y1", y - 10).attr("y2", y - 10).attr("stroke", RED).attr("stroke-width", 4); if (A(anim, k, 1)) ln.attr("x2", 36).transition().delay(i * 200).duration(400).attr("x2", i ? 680 : 740); }); txt(svg, 820, 104, "conveys nothing", { size: 26, weight: 700, fill: RED }); }
+    if (k >= 2) {
+      var R = svg.append("g");
+      var rows = [["name it", "the over-75 subgroup: 310 patients"], ["type it", "epistemic: more data would narrow it"], ["size it", "sensitivity 0.81, interval 0.74\u20130.87"], ["commit", "a lower bound under 0.80 with ~1,000 more cases would change our recommendation"]];
+      rows.forEach(function (r, i) { var y = 200 + i * 92; box(R, 40, y, 1320, 76, { fill: i === 3 ? TINT : "#FFFFFF", stroke: i === 3 ? RED : INK }); txt(R, 64, y + 48, r[0], { size: 24, weight: 700, fill: i === 3 ? RED : INK }); txt(R, 240, y + 48, r[1], { size: 22 }); });
+      if (A(anim, k, 2)) R.selectAll("rect, text").each(function (d, i) { fadeIn(d3.select(this), Math.floor(i / 3) * 200, 300); });
+    }
+  }
+
+  /* ---------- peer ---------- */
+  function renderPeer(el, k, anim) {
+    var svg = svgFor(el, W, 600, "The writer rereading sees no problems; a peer reading the same draft flags the over-strong verbs; the critique protocol",
+      "Conceptual illustration. The writer's view of the draft shows no flags. A peer's view of the same draft flags three verbs. The protocol: three things that work, three verb mismatches with the fitting verb, three evasive hedges, one structural concern, one unanswered question.");
+    function draft(x, flags, who, col) {
+      var g = svg.append("g");
+      box(g, x, 20, 620, 360, { fill: "#FFFFFF", stroke: INK });
+      personIcon(g, x + 40, 80, 1.1, col); txt(g, x + 80, 76, who, { size: 22, weight: 700, fill: col });
+      var L = [["We ", "conclude", " the gap is closed."], ["Results ", "show", " robustness across sites."], ["We observe ECE 0.04 on one set."], ["This ", "demonstrates", " readiness."]];
+      L.forEach(function (l, i) { var xx = x + 30, y = 160 + i * 52; l.forEach(function (p, j) { var flag = flags && j === 1; var t = txt(g, xx, y, p, { size: 24, weight: flag ? 700 : 400, fill: flag ? RED : INK }).style("white-space", "pre"); var w = t.node().getComputedTextLength(); if (flag) g.append("ellipse").attr("cx", xx + w / 2).attr("cy", y - 8).attr("rx", w / 2 + 10).attr("ry", 22).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2.5); xx += w; }); });
+      txt(g, x + 30, 360, flags ? "3 mismatches flagged" : "looks fine to me", { size: 22, weight: 700, fill: flags ? RED : MUTED });
+      return g;
+    }
+    draft(0, false, "the writer, rereading", INK);
+    if (k >= 1) { var p = draft(760, true, "a peer", RED); if (A(anim, k, 1)) fadeIn(p, 0, 500); }
+    if (k >= 2) {
+      var P = svg.append("g");
+      ["3 things that work", "3 verb mismatches + the verb that fits", "3 evasive hedges", "1 structural concern", "1 unanswered question"].forEach(function (s, i) { box(P, i * 280, 420, 262, 90, { fill: SUBTLE, stroke: FAMILIAR }); txt(P, i * 280 + 16, 472, s, { size: s.length > 24 ? 16 : 19, weight: 700 }); });
+      txt(P, 0, 570, "specific or it doesn't count: \u201c\u00a73.2 says conclude on one test set; observe fits\u201d", { size: 22, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(P, 0, 500);
+    }
+  }
+
+  var BUILDS = {
+    threeVerbs: { steps: 3, render: renderThreeVerbs },
+    ladder: { steps: 2, render: renderLadder },
+    ipcc: { steps: 1, render: renderIpcc },
+    twoAxes: { steps: 1, render: renderTwoAxes },
+    aiVerbs: { steps: 2, render: renderAiVerbs },
+    reliability: { steps: 2, render: renderReliability },
+    brier: { steps: 2, render: renderBrier },
+    brierCases: { steps: 2, render: renderBrierCases },
+    bins: { steps: 1, render: renderBins },
+    mce: { steps: 1, render: renderMce },
+    shapes: { steps: 4, render: renderShapes },
+    subECE: { steps: 2, render: renderSubECE },
+    epic: { steps: 1, render: renderEpic },
+    temp: { steps: 2, render: renderTemp },
+    conformal: { steps: 2, render: renderConformal },
+    evLadder: { steps: 1, render: renderEvLadder },
+    cantSee: { steps: 3, render: renderCantSee },
+    layers: { steps: 3, render: renderLayers },
+    hedge: { steps: 2, render: renderHedge },
+    peer: { steps: 2, render: renderPeer }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

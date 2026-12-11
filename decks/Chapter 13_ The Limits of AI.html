@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Limits of AI | Chapter 13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="The limits of AI">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="The limits of AI">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 13</p>
+      <h1 class="t-opening rise g2">The limits of AI</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">What the tools cannot do</p>
+      <div class="speaker-notes" hidden><p>Three things capability scaling cannot fix, and what the supervisor does about them. All book long, computational skepticism has been AI's speed married to a doubt that stays human. This chapter bounds that doubt from the other side.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Safe for whom">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Opening</p>
+      <h2 class="t-chart">&ldquo;Is this system safe to deploy?&rdquo;</h2>
+      <div class="diagram build" data-build="safe" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> ask your AI agent about any system you've validated in this book. You get a fluent, organized, confident recommendation.</p>
+        <p><strong>Step 1:</strong> it answered the question whose symbols it processed.</p>
+        <p><strong>Step 2:</strong> the question you have to answer is about the world the system enters: safe for whom, doing what, in which world? Not the same question. The gap between them is this chapter.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Passed every test">
+      <div class="rule"></div>
+      <span class="evidence">Composite case</span>
+      <p class="eyebrow">The model that passed</p>
+      <h2 class="t-chart">Passed every test</h2>
+      <div class="diagram build" data-build="passed" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>A composite, assembled from a repeated, documented pattern; the real named case comes later.</p>
+        <p><strong>Step 1:</strong> a clinical decision-support system: 94% accuracy, every review threshold met, regulatory clearance, fairness within tolerance, robustness acceptable, accountability documented.</p>
+        <p><strong>Step 2:</strong> within six months, three patients harmed by recommendations clinicians accepted.</p>
+        <p><strong>Step 3:</strong> the system was tested on whether a presentation matches a category in the training data. The harms came from a different question: what's going on with this patient? Its accuracy on the first was real; it was never built to answer the second, and the validation was scoped to the first.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="The wrong tests">
+      <div class="rule"></div>
+      <p class="eyebrow rise">The lesson</p>
+      <h2 class="t-intro rise g2">The engineers designed the wrong tests.</h2>
+      <div class="speaker-notes" hidden><p>Not negligence. A categorical limit on what the system could be tested for, given what it was. The validator's job is to recognize the limit and decide whether deployment should proceed in its absence. That's the training this chapter is for.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Three categorical limits">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">Three categorical limits</h2>
+      <p class="sub-section rise g3">Structural, not contingent</p>
+      <div class="speaker-notes" hidden><p>They aren't obstacles to engineer around. They're the reason the human supervisor exists.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Three limits">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The limits</p>
+      <h2 class="t-chart">Meaning, intentionality, the data-world gap</h2>
+      <div class="diagram build" data-build="three" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden><p>One per step. <strong>Meaning:</strong> the system manipulates symbols; what they refer to in the world is supplied by the user. The supervisor does the semantic work. <strong>Intentionality:</strong> outputs don't carry stable directedness across deployments; their "aboutness" tracks the reader. The supervisor supplies the directedness. <strong>The data-world gap:</strong> competence is over the data, not the world, and the data is always less than the world. The supervisor specifies the deployment distribution, watches for shift, and overrides at the edge. Meaning and intentionality are contested; the gap is the one I'm most certain of.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Scaling moves the boundary">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Why it's categorical, not frequent</p>
+      <h2 class="t-chart">Scaling moves the boundary. It never removes it.</h2>
+      <div class="diagram build" data-build="boundary" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the functionalist objection: mismatches are frequent, not structural; scale enough and they shrink to nothing. Fair, if the argument were frequency.</p>
+        <p><strong>Step 1:</strong> scale the data. The covered region grows.</p>
+        <p><strong>Step 2:</strong> it still has a boundary, and the gap lives at the boundary. A sample can't contain the structure of what it excluded, because the exclusion is what made it a sample. Wider sample and excluded region are complementary by construction. Closing the gap would require the data to contain what it's defined as not containing.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Custom, not reason">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Hume, 1748</p>
+      <h2 class="t-chart">Every learner is an inductive engine</h2>
+      <div class="diagram build" data-build="hume" style="flex-basis:560px"></div>
+      <p class="source">Hume, An Enquiry Concerning Human Understanding, 1748, §IV</p>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> "the unobserved will resemble the observed": justified by the fact that it has so far, which is the very thing in question. Hume found no non-circular justification and put inductive belief down to custom, not reason. Every learning system, however large, generalizes from a sample. The categorical claim is Hume's, not mine.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Inheriting the bite">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Sidestepping the metaphysics</p>
+      <h2 class="t-chart">Meaning and intentionality inherit the bite</h2>
+      <div class="diagram build" data-build="inherit" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> whether a grounded multimodal system "really" has meaning is a live fight (Bender et al. 2021; Chalmers 2023; Searle 1980). I'm not pretending it's settled.</p>
+        <p><strong>Step 1:</strong> I don't need to win it. Whatever meaning the system has was learned from the sample. At the sample's boundary the user still reads outputs as claims about the world, and the system still produces symbols shaped by a sample that excluded that region. The mismatch there is guaranteed by the same complementarity. Meaning and intentionality are the data-world gap in different clothes.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The turkey">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Taleb, The Black Swan, 2007</p>
+      <h2 class="t-chart">A thousand good days</h2>
+      <div class="diagram build" data-build="turkey" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> fed every day for a thousand days. By every metric that matters to the turkey, confidence that the human cares about its welfare rises monotonically.</p>
+        <p><strong>Step 1:</strong> day 1,001. The training distribution was a smooth routine; the world contained an event no in-distribution data could anticipate. A system with 99.7% accuracy on ten thousand routine cases may still be a turkey.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Mediocristan and Extremistan">
+      <div class="rule"></div>
+      <span class="evidence">Simulation</span>
+      <p class="eyebrow">Which world is the deployment in?</p>
+      <h2 class="t-chart">Mediocristan and Extremistan</h2>
+      <div class="diagram build" data-build="extremistan" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, Mediocristan:</strong> heights. Ten thousand draws; the single largest is a vanishing share of the total. One more observation barely moves anything. Averaging works.</p>
+        <p><strong>Step 2, Extremistan:</strong> wealth, returns, casualties, one deployment failure. A heavy-tailed draw of the same size: one observation is a large share of everything. Averaging misleads. The supervisor's job is to know which world the deployment lives in; most high-stakes deployments live in Extremistan even when routine traffic looks like Mediocristan. Simulated, computed on the slide.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Turing and Searle">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Turing and Searle</h2>
+      <p class="sub-section rise g3">What each settles, and what it doesn't</p>
+      <div class="speaker-notes" hidden><p>Cited constantly, understood less than they should be, and both regularly overclaimed.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Turing">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Turing, 1950</p>
+      <h2 class="t-chart">A methodological claim, not a metaphysical one</h2>
+      <div class="diagram build" data-build="turing" style="flex-basis:580px"></div>
+      <p class="source">Turing, "Computing Machinery and Intelligence," Mind, 1950</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> what it settles: we accept behavioral evidence of intelligence from other humans; demanding more from machines is unprincipled. Behavior is the testable evidence.</p>
+        <p><strong>Step 2:</strong> what it doesn't: whether the system has meaning, intentionality, or competence over the world the test assumes. "Turing proved machines can be intelligent" credits him with more than he claimed.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Searle">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Searle, 1980</p>
+      <h2 class="t-chart">The Chinese Room</h2>
+      <div class="diagram build" data-build="searle" style="flex-basis:580px"></div>
+      <p class="source">Searle, "Minds, Brains, and Programs," Behavioral and Brain Sciences, 1980</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> someone who doesn't read Chinese follows a rulebook; Chinese slips go in, correct Chinese slips come out. Outside, it looks like a Chinese speaker.</p>
+        <p><strong>Step 1:</strong> what it settles: behavior consistent with understanding doesn't entail understanding; syntax isn't sufficient for semantics. What it doesn't: whether today's systems are only manipulating symbols, or whether embeddings and multimodal grounding are something more. It shows sufficiency fails, not necessity.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Do both">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The working stance</p>
+      <h2 class="t-chart">Test the behavior. Name the limits.</h2>
+      <div class="diagram build" data-build="both" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> the validator who only tests behavior misses the limits. The validator who only invokes the limits skips the testing. Behavior is serious evidence, and it isn't the whole of what we mean by understanding. The job is both at once.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="When the limits bite">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">When the limits bite</h2>
+      <p class="sub-section rise g3">Skepticism as a safety mechanism</p>
+      <div class="speaker-notes" hidden><p>Some deployments make the limits irrelevant; some make them lethal. Know the difference.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Methodology or safety mechanism">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Where the limits matter</p>
+      <h2 class="t-chart">Methodology, or the safety mechanism?</h2>
+      <div class="diagram build" data-build="bite" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a classifier for parts on a manufacturing line: well-specified context, small monitorable gap. Skepticism is methodology: verify, monitor, calibrate.</p>
+        <p><strong>Step 1:</strong> clinical recommendations, vehicle decisions, agents in shared spaces, judicial risk scores, open-ended language models. Here apparent competence outruns actual competence in ways the metrics can't capture, and the supervisor's skepticism is the safety mechanism. 94% accuracy and three harmed patients.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Cribbing the clinician">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Epic Sepsis Model, the named case</p>
+      <h2 class="t-chart">It learned to confirm suspicion, not form it</h2>
+      <div class="diagram build" data-build="crib" style="flex-basis:600px"></div>
+      <p class="source">Kamran et al., "Evaluation of Sepsis Prediction Models before Onset of Treatment," NEJM AI, 2024; Wong et al., JAMA Internal Medicine, 2021</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> Wong et al. (2021) found the model missed two-thirds of sepsis cases externally. Kamran et al. (2024) asked when its signal arrives. Including predictions made before sepsis criteria but sometimes after clinicians recognized it: AUROC 0.62.</p>
+        <p><strong>Step 1:</strong> keep only predictions made before clinicians showed signs of acting (antibiotics, fluids, blood culture, lactate): AUROC 0.47, no better than chance. The authors suspect the data encodes clinician suspicion.</p>
+        <p><strong>Step 2:</strong> noticing that requires knowing what a blood-culture order means in practice, and why a confirmatory signal is the wrong kind for an early warning. A model can write a fluent sentence about it. It can't notice, from inside the validation workflow, that the workflow's premise is wrong.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Five components">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The practice for high-stakes deployments</p>
+      <h2 class="t-chart">Five components</h2>
+      <div class="diagram build" data-build="five" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden><p>One per step. <strong>Specify</strong> what the system can be tested for and what it can't, as part of the validation product, not fine print. <strong>Oversee</strong> where the limits bite: semantic review, supplied directedness, distribution monitoring with override power. <strong>Build the override</strong> so it's practice, not disclaimer. <strong>Make the limits visible</strong> to the people affected, which is still an open problem. <strong>Have a stop condition.</strong></p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A fiction in the documentation">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Override infrastructure</p>
+      <h2 class="t-chart">An override nobody can use is a fiction</h2>
+      <div class="diagram build" data-build="override" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> "clinicians may override the recommendation." On paper.</p>
+        <p><strong>Step 1:</strong> the test: is there time to disagree, the authority to do it without penalty, and enough legibility to know when to? Missing any one, the override is a fiction in the documentation.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Test the assumption first">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Rapid prototyping for skepticism</p>
+      <h2 class="t-chart">Test the assumption before you launch</h2>
+      <div class="diagram build" data-build="proto" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> state the load-bearing assumption in writing; name the evidence that would falsify it (Popper); design a cheap, fast test; lock the prediction; run it and record the gap; then decide: proceed, modify, defer, refuse. The validation set tests performance on the training distribution, not the assumption. The assumption needs its own test. Do two or three before launch.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The cognitive profile">
+      <p class="eyebrow rise">Part four</p>
+      <h2 class="t-section rise g2">The cognitive profile</h2>
+      <p class="sub-section rise g3">Great, weak, absent</p>
+      <div class="speaker-notes" hidden><p>Not what it sounds like it can do. What it's genuinely strong at, structurally weak at, and simply missing.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Strong, weak, absent">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">AI's profile</p>
+      <h2 class="t-chart">Strong, weak, absent</h2>
+      <div class="diagram build" data-build="profile" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden><p>One column per step. <strong>Strong:</strong> retrieval and synthesis at scale, generation against a clear spec, pattern recognition on well-defined inputs: all high-fidelity matching where failures show on inspection. <strong>Weak:</strong> problem formulation, plausibility auditing, judgment under stakes: everything that connects a representation to the world. Trained on human text that over-claims, it learns to over-claim. <strong>Absent:</strong> accountability: answerability to the consequence of being wrong.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A cognitive extremophile">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Legg &amp; Hutter: the range is what matters</p>
+      <h2 class="t-chart">A cognitive extremophile</h2>
+      <div class="diagram build" data-build="extremo" style="flex-basis:580px"></div>
+      <p class="source">Legg &amp; Hutter, "Universal Intelligence," Minds and Machines, 2007</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the book's working definition: intelligence is the ability to achieve goals across a wide range of environments. The range is what matters.</p>
+        <p><strong>Step 1:</strong> this profile is superhuman in one niche, symbolic pattern-matching over text and structured data, and near-absent on embodied action, causal counterfactuals, calibrated self-monitoring, and accountability. An extremophile: not a put-down, an explanation of why it's so impressive and why treating it as general is a category error.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The delegation map">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The profile, applied</p>
+      <h2 class="t-chart">Delegate, verify, keep</h2>
+      <div class="diagram build" data-build="delegate" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden><p>One per step. <strong>Delegate freely:</strong> procedural EDA, first drafts against a template, charts from specified data, a first verb pass; failures are visible. <strong>Delegate with verification:</strong> interpretive claims needing domain knowledge; errors don't announce themselves. <strong>Don't delegate:</strong> problem formulation, plausibility auditing, judgment under stakes, the sign-off. Not because the model isn't capable enough, but because they're unavailable to anything that can't be wrong in a way that matters to it.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The third baseline">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Closing the calibration arc</p>
+      <h2 class="t-chart">The third baseline</h2>
+      <div class="diagram build" data-build="baseline3" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the same forecasting questions, 90% intervals, a third time.</p>
+        <p><strong>Step 1:</strong> the expected shape: overconfident at the first measure, improving by the second, better again by the third, rarely reaching 0.9. The shape is the claim; the specific ranges in the chapter are illustrative, not measured. Most engineers spend careers stating 90% confidence and being right far less often, and never find out because nobody runs the experiment on them. You can be different.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The authority to refuse">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The most important thing in the book</p>
+      <h2 class="t-chart">The practice includes &ldquo;no&rdquo;</h2>
+      <div class="diagram build" data-build="refuse" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> proceed, modify, defer, refuse. Most deployments assume the last option away: the validator is hired to validate, and validation is expected to clear. The supervisory capacities, the lenses, the delegation maps, the verb taxonomy, the governance counterfactual all culminate in a practice that includes the option to say no. A practice without it is not the one this book teaches.</p></div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Go do the work">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">There is no Chapter 14</p>
+      <h2 class="t-closing rise g2">Go do the work.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>The capacity for confident wrongness scales with capability; supervisory capacity scales with deliberate practice. The bottleneck isn't models. It's supervisors who can do this work.</p>
+        <p>What would change my mind: a development that closes one of the three limits across architectures; or calibrated metacognitive monitoring, an internal certainty signal that actually predicts accuracy on novel material. Still open: making limits visible to affected people in a form they can act on. You can be the engineer who designs the right tests, recognizes the limit, and holds the authority to refuse.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function scoreCard(g, x, y, w, h, big) {
+    var c = g.append("g");
+    c.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, x + 24, y + 40, "TRIAGE SCORE");
+    txt(c, x + 24, y + 40 + (big ? 66 : 46), "Low acuity", { size: big ? 44 : 30 });
+    return c;
+  }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  var SEP = (function () {
+    var r = rng(11), idx = shuffle(d3.range(400), r);
+    var septic = idx.slice(0, 28), caught = septic.slice(0, 9), falseA = idx.slice(28, 91);
+    return { septic: new Set(septic), alerts: caught.concat(falseA), missed: septic.slice(9) };
+  })();
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function node(g, x, y, w, h, t, o) { o = o || {}; box(g, x - w / 2, y - h / 2, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash }); txt(g, x, y + 8, t, { size: o.size || 22, weight: o.weight || 400, anchor: "middle", fill: o.color || INK }); }
+  function personIcon(g, x, y, s, color) { s = s || 1; color = color || INK; g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); }
+  function arrow(g, x1, y1, x2, y2, color, w) { g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", color || INK).attr("stroke-width", w || 2.5); var a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; g.append("path").attr("d", "M" + (x2 - 14) + "," + (y2 - 8) + " L" + x2 + "," + y2 + " L" + (x2 - 14) + "," + (y2 + 8) + " Z").attr("fill", color || INK).attr("transform", "rotate(" + a + " " + x2 + " " + y2 + ")"); }
+  function wrap(g, x, y, s, n, o) { var words = s.split(" "), line = "", ly = y; words.forEach(function (w) { if ((line + w).length > n) { txt(g, x, ly, line.trim(), o); ly += (o.size || 22) * 1.35; line = ""; } line += w + " "; }); txt(g, x, ly, line.trim(), o); return ly; }
+
+  /* ---------- safe for whom ---------- */
+  function renderSafe(el, k, anim) {
+    var svg = svgFor(el, W, 600, "An AI's fluent answer to whether a system is safe, set against the question it cannot ask: safe for whom, doing what, in which world",
+      "Conceptual illustration. The AI returns a confident recommendation that the system is safe to deploy, citing its metrics. It answered the question whose symbols it processed. The question about the world is safe for whom, doing what, in which world.");
+    box(svg, 0, 20, 760, 400, { fill: SUBTLE, stroke: FAMILIAR });
+    label(svg, 24, 58, "THE AI'S ANSWER, IN SECONDS");
+    ["Weighing accuracy, fairness and robustness", "metrics, all within tolerance, the system", "meets the criteria for deployment.", "Recommendation: proceed."].forEach(function (s, i) { txt(svg, 24, 120 + i * 50, s, { size: 28, weight: i === 3 ? 700 : 400 }); });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 24, 380, "answers the question whose symbols it processed", { size: 22, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 0, 400); }
+    if (k >= 2) {
+      var R = svg.append("g");
+      ["safe for whom?", "doing what?", "in which world?"].forEach(function (q, i) { box(R, 820, 30 + i * 130, 560, 106, { fill: TINT, stroke: RED, sw: 2.5 }); txt(R, 850, 98 + i * 130, q, { size: 40, weight: 700, fill: RED }); });
+      txt(R, 820, 470, "the question about the world the system enters", { size: 24, weight: 700 });
+      if (A(anim, k, 2)) R.selectAll("rect, text").each(function (d, i) { fadeIn(d3.select(this), Math.floor(i / 2) * 250, 300); });
+    }
+  }
+
+  /* ---------- passed every test ---------- */
+  function renderPassed(el, k, anim) {
+    var svg = svgFor(el, W, 620, "A clinical system passes every validation check, then harms three patients within six months, because it was tested on a different question",
+      "Composite case. Checks passed: 94% accuracy, internal review thresholds, regulatory clearance, fairness within tolerance, robustness acceptable, accountability documented. Within six months, three patients harmed. Tested question: does this presentation match a training category? The question that mattered: what is going on with this patient?");
+    var C = ["accuracy: 94%", "internal review thresholds", "regulatory clearance", "fairness within tolerance", "robustness acceptable", "accountability documented"];
+    if (k >= 1) C.forEach(function (c, i) { var y = 30 + i * 70, g = svg.append("g"); box(g, 0, y, 560, 56, { fill: "#FFFFFF", stroke: FAMILIAR }); check(g, 36, y + 28, 12, INK); txt(g, 70, y + 38, c, { size: 24 }); if (A(anim, k, 1)) fadeIn(g, i * 120, 250); });
+    if (k >= 2) {
+      var h = svg.append("g");
+      txt(h, 640, 80, "live, within six months:", { size: 26 });
+      [0, 1, 2].forEach(function (i) { personIcon(h, 680 + i * 90, 190, 1.6, RED); });
+      txt(h, 640, 280, "three patients harmed", { size: 34, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(h, 0, 500);
+    }
+    if (k >= 3) {
+      var q = svg.append("g");
+      box(q, 0, 460, 680, 130, { fill: SUBTLE, stroke: INK }); label(q, 24, 494, "THE QUESTION IT WAS TESTED ON"); txt(q, 24, 548, "does this match a training category?", { size: 26, weight: 700 });
+      box(q, 720, 460, 680, 130, { fill: TINT, stroke: RED, sw: 2.5 }); label(q, 744, 494, "THE QUESTION THAT MATTERED", { fill: RED }); txt(q, 744, 548, "what's going on with this patient?", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 3)) fadeIn(q, 0, 500);
+    }
+  }
+
+  /* ---------- three limits ---------- */
+  function renderThree(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Three categorical limits and the supervisor's job for each",
+      "Conceptual illustration. Meaning: the system processes symbols; the user supplies referents; the supervisor does the semantic work. Intentionality: outputs lack stable directedness; the supervisor supplies it. Data-world gap: competence is over the data, not the world; the supervisor specifies the deployment distribution, monitors shift, overrides at the edge.");
+    var L = [{ n: "meaning", s: "symbols in; the referents are yours", j: "the supervisor does the semantic work" }, { n: "intentionality", s: "\u201caboutness\u201d tracks the reader", j: "the supervisor supplies the directedness" }, { n: "data-world gap", s: "the data is always less than the world", j: "specify, monitor for shift, override at the edge" }];
+    L.forEach(function (l, i) {
+      var x = i * 470, on = i < k, g = svg.append("g"), core = i === 2;
+      box(g, x, 20, 440, 560, { fill: on && core ? TINT : "#FFFFFF", stroke: on ? (core ? RED : INK) : GRID, sw: on && core ? 3 : 1.5, dash: on ? null : "6 6" });
+      txt(g, x + 24, 76, l.n, { size: 34, weight: 700, fill: on ? (core ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      var cx = x + 220, cy = 230;
+      if (i === 0) { box(g, cx - 160, cy - 40, 140, 80, { fill: INK, stroke: INK }); txt(g, cx - 90, cy + 8, "\u201ccat\u201d", { size: 26, weight: 700, fill: "#FFFFFF", anchor: "middle" }); arrow(g, cx - 10, cy, cx + 40, cy, RED, 2.5); g.append("circle").attr("cx", cx + 110).attr("cy", cy).attr("r", 50).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2.5).attr("stroke-dasharray", "6 5"); txt(g, cx + 110, cy + 8, "the cat", { size: 20, fill: RED, anchor: "middle" }); }
+      if (i === 1) { box(g, cx - 60, cy - 40, 120, 80, { fill: INK, stroke: INK }); txt(g, cx, cy + 8, "output", { size: 22, weight: 700, fill: "#FFFFFF", anchor: "middle" }); [[-150, -70], [150, -70], [0, 90]].forEach(function (o) { arrow(g, cx, cy, cx + o[0] * 0.75, cy + o[1] * 0.75, BASE, 2); personIcon(g, cx + o[0], cy + o[1] + 10, 0.9, BASE); }); }
+      if (i === 2) { g.append("rect").attr("x", cx - 170).attr("y", cy - 90).attr("width", 340).attr("height", 180).attr("fill", SUBTLE).attr("stroke", BASE); g.append("ellipse").attr("cx", cx - 30).attr("cy", cy).attr("rx", 110).attr("ry", 60).attr("fill", INK); txt(g, cx - 30, cy + 8, "data", { size: 22, weight: 700, fill: "#FFFFFF", anchor: "middle" }); txt(g, cx + 140, cy - 60, "world", { size: 20, fill: MUTED, anchor: "end" }); }
+      txt(g, x + 24, 400, l.s, { size: 22 });
+      wrap(g, x + 24, 460, l.j, 30, { size: 24, weight: 700, fill: core ? RED : INK });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 450);
+    });
+  }
+
+  /* ---------- boundary ---------- */
+  function renderBoundary(el, k, anim) {
+    var svg = svgFor(el, W, 620, "The sample grows with scale inside the world, but always has a boundary, and the gap lives at the boundary",
+      "Conceptual illustration. A world rectangle containing a sample region. As data scales, the sample region grows, but it always has an edge. The region beyond the edge is not learnable from the data, by construction.");
+    svg.append("rect").attr("x", 20).attr("y", 20).attr("width", 1000).attr("height", 580).attr("fill", SUBTLE).attr("stroke", BASE).attr("stroke-width", 2);
+    txt(svg, 40, 60, "the world", { size: 26, fill: MUTED });
+    var cx = 500, cy = 320, r0 = [150, 90], r1 = [380, 230];
+    var rr = k >= 1 ? r1 : r0;
+    var e = svg.append("ellipse").attr("cx", cx).attr("cy", cy).attr("rx", rr[0]).attr("ry", rr[1]).attr("fill", INK).attr("opacity", 0.9);
+    var lt = txt(svg, cx, cy + 10, k >= 1 ? "the sample, scaled" : "the sample", { size: 30, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+    if (A(anim, k, 1)) e.attr("rx", r0[0]).attr("ry", r0[1]).transition().duration(1400).ease(d3.easeCubicInOut).attr("rx", r1[0]).attr("ry", r1[1]);
+    if (k >= 2) {
+      var g = svg.append("g");
+      g.append("ellipse").attr("cx", cx).attr("cy", cy).attr("rx", r1[0]).attr("ry", r1[1]).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 8).attr("stroke-dasharray", "14 10");
+      txt(g, 1060, 200, "still a boundary", { size: 30, weight: 700, fill: RED });
+      txt(g, 1060, 250, "the gap lives here", { size: 26, weight: 700, fill: RED });
+      txt(g, 1060, 340, "a sample can't contain", { size: 22 }); txt(g, 1060, 372, "the structure of what", { size: 22 }); txt(g, 1060, 404, "it excluded", { size: 22 });
+      txt(g, 1060, 480, "categorical, not frequent", { size: 24, weight: 700 });
+      if (A(anim, k, 2)) fadeIn(g, 0, 500);
+    } else txt(svg, 1060, 300, k >= 1 ? "more data, wider sample" : "", { size: 26, weight: 700 });
+  }
+
+  /* ---------- Hume ---------- */
+  function renderHume(el, k, anim) {
+    var svg = svgFor(el, W, 560, "The circular justification of induction: the unobserved will resemble the observed, because so far it has",
+      "Conceptual illustration. Claim: the unobserved will resemble the observed. Justification offered: it always has so far. That justification assumes the claim. Hume attributed inductive belief to custom, not reason.");
+    node(svg, 420, 120, 640, 100, "the unobserved will resemble the observed", { size: 28, weight: 700 });
+    if (k >= 1) {
+      var g = svg.append("g");
+      node(g, 420, 400, 560, 100, "because so far, it has", { size: 28, weight: 700, fill: TINT, stroke: RED, color: RED });
+      g.append("path").attr("d", "M720,140 C860,180 860,360 700,400").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); arrowHead(g, 700, 400, "left", RED);
+      g.append("path").attr("d", "M140,380 C0,340 0,160 100,120").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); arrowHead(g, 100, 120, "right", RED);
+      txt(g, 960, 230, "the justification", { size: 26, weight: 700 }); txt(g, 960, 266, "assumes the claim", { size: 26, weight: 700 });
+      txt(g, 960, 340, "custom, not reason", { size: 30, weight: 700, fill: RED });
+      txt(g, 960, 400, "every learner generalizes", { size: 22 }); txt(g, 960, 430, "from a sample", { size: 22 });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- inherit ---------- */
+  function renderInherit(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The contested metaphysics of meaning set aside; meaning and intentionality draw their operational force from the data-world gap",
+      "Conceptual illustration. A box labeled the metaphysics, contested, live. Below, the data-world gap at the center with arrows to meaning and intentionality: at the sample's boundary, the mismatch is guaranteed regardless of who wins the metaphysical argument.");
+    var M = svg.append("g").attr("opacity", k >= 1 ? 0.35 : 1);
+    box(M, 300, 20, 800, 150, { fill: "#FFFFFF", stroke: INK, dash: "8 6" });
+    label(M, 330, 58, "THE METAPHYSICS: CONTESTED, LIVE");
+    txt(M, 330, 108, "does a grounded multimodal system \u201creally\u201d mean?", { size: 26 });
+    txt(M, 330, 146, "Bender et al. 2021 \u00b7 Chalmers 2023 \u00b7 Searle 1980", { size: 18, fill: MUTED });
+    if (k >= 1) {
+      var g = svg.append("g");
+      node(g, 700, 330, 420, 110, "the data-world gap", { size: 32, weight: 700, fill: TINT, stroke: RED, sw: 3, color: RED });
+      node(g, 220, 480, 320, 80, "meaning", { size: 28, weight: 700 }); node(g, 1180, 480, 320, 80, "intentionality", { size: 28, weight: 700 });
+      arrow(g, 520, 370, 360, 448, RED, 3); arrow(g, 880, 370, 1040, 448, RED, 3);
+      txt(g, 700, 560, "the same gap in different clothes: binds whoever wins", { size: 24, weight: 700, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- turkey ---------- */
+  function renderTurkey(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The turkey's confidence rises for 1,000 days and collapses on day 1,001",
+      "Conceptual illustration. A line of the turkey's confidence that it is cared for rises steadily from day 1 to day 1,000. On day 1,001 it drops to zero.");
+    var x = d3.scaleLinear().domain([0, 1060]).range([100, 1320]), y = d3.scaleLinear().domain([0, 1]).range([480, 80]);
+    svg.append("line").attr("x1", 100).attr("x2", 1320).attr("y1", 480).attr("y2", 480).attr("stroke", BASE);
+    [1, 250, 500, 750, 1000].forEach(function (d) { txt(svg, x(d), 512, "day " + d, { size: 18, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(svg, 100, 60, "confidence the human cares", { size: 20, fill: MUTED });
+    var pts = d3.range(1, 1001, 10).map(function (d) { return [x(d), y(1 - Math.exp(-d / 200) * 0.9)]; });
+    var p = svg.append("path").attr("d", d3.line()(pts)).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 4);
+    if (A(anim, k, 0)) drawIn(p, 0, 1600);
+    if (k >= 1) {
+      var g = svg.append("g");
+      g.append("path").attr("d", "M" + x(1000) + "," + y(0.99) + " L" + x(1001) + "," + y(0)).attr("stroke", RED).attr("stroke-width", 5);
+      g.append("circle").attr("cx", x(1001)).attr("cy", y(0)).attr("r", 12).attr("fill", RED);
+      txt(g, x(1001), y(0.2), "day 1,001", { size: 28, weight: 700, fill: RED, anchor: "end" });
+      txt(g, 100, 560, "99.7% on 10,000 routine cases can still be a turkey", { size: 26, weight: 700 });
+      if (A(anim, k, 1)) fadeIn(g, 0, 400);
+    }
+  }
+
+  /* ---------- Mediocristan / Extremistan ---------- */
+  function renderExtremistan(el, k, anim) {
+    var r = rng(13), N = 10000, med = [], ext = [];
+    for (var i = 0; i < N; i++) { var u = Math.max(1e-9, r()), v = r(); med.push(170 + 10 * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)); ext.push(Math.pow(1 - r(), -1 / 1.1)); }
+    var shareM = d3.max(med) / d3.sum(med), shareE = d3.max(ext) / d3.sum(ext);
+    var svg = svgFor(el, W, 600, "Share of the total contributed by the single largest of 10,000 draws: tiny for heights, large for a heavy-tailed quantity",
+      "Simulation. Ten thousand heights: the largest is " + (shareM * 100).toFixed(3) + "% of the total. Ten thousand draws from a heavy-tailed distribution: the largest is " + (shareE * 100).toFixed(1) + "% of the total.");
+    function panel(x0, title, vals, share, col, step) {
+      var g = svg.append("g"), on = k >= step;
+      box(g, x0, 20, 660, 540, { fill: "#FFFFFF", stroke: on ? INK : GRID });
+      label(g, x0 + 24, 58, title, { fill: on ? INK : FAMILIAR });
+      if (!on) return g;
+      var top = vals.slice().sort(d3.descending).slice(0, 40), mx = top[0], yb = 380;
+      top.forEach(function (v, j) { g.append("rect").attr("x", x0 + 40 + j * 14).attr("y", yb - 260 * v / mx).attr("width", 10).attr("height", 260 * v / mx).attr("fill", j === 0 ? col : FAMILIAR); });
+      txt(g, x0 + 40, 410, "the 40 largest of 10,000 draws", { size: 18, fill: MUTED });
+      txt(g, x0 + 24, 470, "largest single draw:", { size: 22 });
+      txt(g, x0 + 24, 530, (share * 100 < 1 ? (share * 100).toFixed(3) : (share * 100).toFixed(1)) + "% of the total", { size: 40, weight: 700, family: MONO, fill: col });
+      if (A(anim, k, step)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 500);
+      return g;
+    }
+    panel(0, "MEDIOCRISTAN: HEIGHTS", med, shareM, INK, 1);
+    panel(740, "EXTREMISTAN: HEAVY-TAILED", ext, shareE, RED, 2);
+  }
+
+  /* ---------- Turing ---------- */
+  function renderTuring(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Turing's imitation game: what it settles, behavior as evidence, and what it does not, meaning, intentionality, world-competence",
+      "Conceptual illustration. Settles: behavioral evidence warrants the attribution, since we demand no more from other humans. Does not settle: whether the system has meaning, intentionality or competence over the world. Misreading: Turing proved machines can be intelligent.");
+    personIcon(svg, 120, 200, 1.8, INK);
+    box(svg, 220, 120, 180, 150, { fill: SUBTLE, stroke: FAMILIAR }); txt(svg, 310, 200, "?", { size: 60, weight: 700, anchor: "middle", fill: MUTED });
+    txt(svg, 40, 330, "human or machine?", { size: 24, fill: MUTED });
+    if (k >= 1) { var g = svg.append("g"); box(g, 480, 20, 900, 200, { fill: "#FFFFFF", stroke: INK }); label(g, 504, 58, "WHAT IT SETTLES"); wrap(g, 504, 110, "behavior is the testable evidence; demanding more from machines than from other humans is unprincipled", 52, { size: 26, weight: 700 }); if (A(anim, k, 1)) fadeIn(g, 0, 400); }
+    if (k >= 2) {
+      var h = svg.append("g");
+      box(h, 480, 250, 900, 200, { fill: TINT, stroke: RED, sw: 2 }); label(h, 504, 288, "WHAT IT DOESN'T", { fill: RED });
+      ["meaning", "intentionality", "competence over the world"].forEach(function (s, i) { cross(h, 520 + i * 0, 340 + i * 38, 9, RED); txt(h, 544, 348 + i * 38, s, { size: 24, weight: 700, fill: RED }); });
+      txt(h, 0, 540, "misreading: \u201cTuring proved machines can be intelligent\u201d", { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, 2)) fadeIn(h, 0, 400);
+    }
+  }
+
+  /* ---------- Searle ---------- */
+  function renderSearle(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The Chinese Room: symbols in, rulebook, symbols out; settles that syntax is not sufficient for semantics, not that understanding is impossible",
+      "Conceptual illustration. A room with a person and a rulebook; Chinese slips go in and correct Chinese slips come out. Settles: behavior consistent with understanding does not entail understanding. Does not settle: whether current architectures do only symbol manipulation.");
+    box(svg, 300, 100, 440, 300, { fill: SUBTLE, stroke: INK, sw: 2.5 });
+    personIcon(svg, 420, 300, 1.6, INK);
+    box(svg, 520, 250, 160, 100, { fill: "#FFFFFF", stroke: INK }); txt(svg, 600, 310, "rulebook", { size: 20, weight: 700, anchor: "middle" });
+    [["\u4f60\u597d\u5417", 60, 170], ["\u6211\u5f88\u597d", 780, 330]].forEach(function (s, i) { box(svg, s[1], s[2], 160, 60, { fill: "#FFFFFF", stroke: FAMILIAR }); txt(svg, s[1] + 80, s[2] + 42, s[0], { size: 28, anchor: "middle" }); });
+    arrow(svg, 220, 200, 300, 200, INK); arrow(svg, 740, 360, 780, 360, INK);
+    txt(svg, 520, 440, "doesn't read Chinese", { size: 22, fill: MUTED, anchor: "middle" });
+    if (k >= 1) {
+      var g = svg.append("g");
+      box(g, 980, 20, 420, 230, { fill: "#FFFFFF", stroke: INK }); label(g, 1004, 58, "SETTLES");
+      wrap(g, 1004, 106, "syntax isn't sufficient for semantics", 26, { size: 26, weight: 700 });
+      box(g, 980, 280, 420, 230, { fill: TINT, stroke: RED, sw: 2 }); label(g, 1004, 318, "DOESN'T SETTLE", { fill: RED });
+      wrap(g, 1004, 366, "whether today's systems are only manipulating symbols", 26, { size: 24, weight: 700, fill: RED });
+      txt(g, 0, 560, "sufficiency fails; necessity isn't established", { size: 24, weight: 700 });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- both ---------- */
+  function renderBoth(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Testing behavior and naming limits: doing only one misses something; doing both is the job",
+      "Conceptual illustration. Only tests behavior: misses the limits. Only invokes the limits: skips the testing. Both: the job.");
+    [{ x: 0, n: "only tests behavior", m: "misses the limits", c: BASE }, { x: 470, n: "only invokes limits", m: "skips the testing", c: BASE }, { x: 940, n: "both", m: "the job", c: RED }].forEach(function (p, i) {
+      var g = svg.append("g"), on = i < 2 || k >= 1;
+      box(g, p.x, 40, 440, 380, { fill: on && i === 2 ? TINT : "#FFFFFF", stroke: on ? (i === 2 ? RED : INK) : GRID, sw: i === 2 && on ? 3 : 1.5 });
+      txt(g, p.x + 24, 110, p.n, { size: 30, weight: 700, fill: on ? (i === 2 ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      if (i < 2) cross(g, p.x + 220, 230, 30, RED); else check(g, p.x + 220, 230, 34, RED);
+      txt(g, p.x + 24, 360, p.m, { size: 28, weight: 700, fill: i === 2 ? RED : INK });
+      if (i === 2 && A(anim, k, 1)) fadeIn(g, 0, 400);
+    });
+  }
+
+  /* ---------- bite ---------- */
+  function renderBite(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A spectrum from a manufacturing classifier, where limits barely matter, to clinical, vehicle, agentic, judicial and open-ended language deployments, where they bite",
+      "Conceptual illustration. Left: product classification on a manufacturing line, skepticism as methodology. Right: clinical recommendations, autonomous vehicles, agents in shared spaces, judicial risk scores, open-ended language models, skepticism as the safety mechanism.");
+    var gr = svg.append("defs").append("linearGradient").attr("id", "bite"); gr.append("stop").attr("offset", "0%").attr("stop-color", "#E3E3E3"); gr.append("stop").attr("offset", "100%").attr("stop-color", RED);
+    svg.append("rect").attr("x", 40).attr("y", 240).attr("width", 1320).attr("height", 30).attr("fill", "url(#bite)");
+    txt(svg, 40, 220, "limits barely matter", { size: 22, fill: MUTED }); txt(svg, 1360, 220, "limits bite", { size: 22, weight: 700, fill: RED, anchor: "end" });
+    node(svg, 200, 380, 320, 90, "parts on a line", { size: 24, weight: 700 });
+    txt(svg, 40, 470, "methodology: verify, monitor, calibrate", { size: 22 });
+    if (k >= 1) {
+      var g = svg.append("g");
+      ["clinical", "vehicles", "agents", "judicial", "open LLMs"].forEach(function (s, i) { node(g, 640 + i * 150, 380, 140, 70, s, { size: 20, weight: 700, fill: TINT, stroke: RED, color: RED }); });
+      txt(g, 560, 480, "the supervisor's skepticism is the safety mechanism", { size: 24, weight: 700, fill: RED });
+      txt(g, 560, 520, "apparent competence outruns actual competence", { size: 20, fill: RED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- crib ---------- */
+  function renderCrib(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Epic Sepsis Model AUROC 0.62 including predictions after clinicians recognized sepsis, 0.47 when only earlier predictions are kept",
+      "Documented case. Kamran et al., NEJM AI 2024. Including predictions before sepsis criteria but sometimes after clinical recognition: AUROC 0.62. Excluding predictions after signs of clinical recognition such as antibiotics, fluids, blood culture or lactate: AUROC 0.47, no better than chance.");
+    var x = d3.scaleLinear().domain([0.4, 0.7]).range([320, 1300]);
+    svg.append("line").attr("x1", 320).attr("x2", 1300).attr("y1", 300).attr("y2", 300).attr("stroke", BASE).attr("stroke-width", 2);
+    [0.4, 0.5, 0.6, 0.7].forEach(function (t) { txt(svg, x(t), 336, t.toFixed(1), { size: 18, family: MONO, fill: MUTED, anchor: "middle" }); });
+    svg.append("line").attr("x1", x(0.5)).attr("x2", x(0.5)).attr("y1", 120).attr("y2", 300).attr("stroke", BASE).attr("stroke-dasharray", "6 6");
+    txt(svg, x(0.5), 110, "chance", { size: 20, fill: MUTED, anchor: "middle" });
+    txt(svg, 20, 306, "AUROC", { size: 26, weight: 700 });
+    svg.append("circle").attr("cx", x(0.62)).attr("cy", 300).attr("r", 16).attr("fill", INK);
+    txt(svg, x(0.62), 260, "0.62", { size: 30, weight: 700, family: MONO, anchor: "middle" });
+    txt(svg, x(0.62), 220, "incl. after clinicians recognized it", { size: 18, anchor: "middle" });
+    if (k >= 1) {
+      var g = svg.append("g");
+      g.append("circle").attr("cx", x(0.47)).attr("cy", 300).attr("r", 16).attr("fill", RED);
+      txt(g, x(0.47), 260, "0.47", { size: 30, weight: 700, family: MONO, fill: RED, anchor: "middle" });
+      txt(g, x(0.47), 220, "before clinicians acted", { size: 18, fill: RED, anchor: "middle" });
+      ["antibiotics", "fluids", "blood culture", "lactate"].forEach(function (s, i) { box(g, 320 + i * 250, 380, 220, 50, { fill: SUBTLE, stroke: FAMILIAR }); txt(g, 430 + i * 250, 413, s, { size: 20, anchor: "middle" }); });
+      txt(g, 20, 412, "signs of action:", { size: 20, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      box(h, 0, 470, 1400, 110, { fill: TINT, stroke: RED, sw: 2.5 });
+      txt(h, 24, 516, "it confirmed suspicion instead of forming it", { size: 28, weight: 700, fill: RED });
+      txt(h, 24, 556, "seeing that takes standing outside the data and the workflow built on it", { size: 22, fill: RED });
+      if (A(anim, k, 2)) fadeIn(h, 0, 400);
+    }
+  }
+
+  /* ---------- five components ---------- */
+  var FIVE = [{ n: "specify the limits", s: "what it can and can't be tested for, in the product" }, { n: "oversee where they bite", s: "semantic review, directedness, distribution watch" }, { n: "build the override", s: "practice, not disclaimer" }, { n: "make limits visible", s: "to the people affected (an open problem)" }, { n: "have a stop condition", s: "the authority to refuse" }];
+  function renderFive(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Five components of the engineering practice for high-stakes deployments",
+      "Conceptual illustration. Specify what can and cannot be tested; oversee where the limits bite; build a usable override; make limits visible to affected people, an open problem; have a stop condition.");
+    FIVE.forEach(function (f, i) {
+      var y = 10 + i * 120, on = i < k, g = svg.append("g"), stop = i === 4;
+      box(g, 0, y, 1400, 100, { fill: on && stop ? TINT : "#FFFFFF", stroke: on ? (stop ? RED : INK) : GRID, sw: stop && on ? 3 : 1.5, dash: on ? null : "6 6" });
+      txt(g, 30, y + 62, (i + 1) + "  " + f.n, { size: 32, weight: 700, fill: on ? (stop ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      txt(g, 640, y + 60, f.s, { size: 24, fill: stop ? RED : MUTED, weight: stop ? 700 : 400 });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("text").filter(function (d, j) { return j > 0; }), 0, 400);
+    });
+  }
+
+  /* ---------- override ---------- */
+  function renderOverride(el, k, anim) {
+    var svg = svgFor(el, W, 560, "A documented override versus a real one: time, authority and legibility",
+      "Conceptual illustration. The documentation says clinicians may override. A real override needs time to disagree, authority to do so without penalty, and enough legibility to know when to. Missing any one, it is a fiction.");
+    box(svg, 0, 30, 600, 180, { fill: SUBTLE, stroke: FAMILIAR });
+    label(svg, 24, 68, "THE DOCUMENTATION");
+    txt(svg, 24, 128, "\u201cClinicians may override", { size: 30 }); txt(svg, 24, 170, "the recommendation.\u201d", { size: 30 });
+    if (k >= 1) {
+      var g = svg.append("g");
+      [["time", "to disagree in the workflow?"], ["authority", "to do it without penalty?"], ["legibility", "to know when it's warranted?"]].forEach(function (r, i) { var y = 260 + i * 90; box(g, 0, y, 1100, 72, { fill: "#FFFFFF", stroke: INK }); txt(g, 24, y + 46, r[0], { size: 28, weight: 700 }); txt(g, 240, y + 46, r[1], { size: 24 }); });
+      box(g, 1140, 260, 260, 252, { fill: TINT, stroke: RED, sw: 2.5 });
+      txt(g, 1160, 330, "missing one?", { size: 24, weight: 700, fill: RED }); txt(g, 1160, 380, "a fiction in", { size: 26, weight: 700, fill: RED }); txt(g, 1160, 416, "the docs", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- prototype loop ---------- */
+  function renderProto(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Six-step loop for testing a deployment assumption: specify, falsifier, design, pre-register, run, decide",
+      "Conceptual illustration. Specify the assumption; name the evidence that would falsify it; design a cheap test; pre-register the prediction; run it and record the gap; decide to proceed, modify, defer or refuse.");
+    var S = ["state the assumption", "what would falsify it?", "design a cheap test", "lock the prediction", "run it, record the gap", "decide"], cx = 520, cy = 290, R = 220;
+    S.forEach(function (s, i) {
+      var a = (-90 + i * 60) * Math.PI / 180, x = cx + Math.cos(a) * R * 1.3, y = cy + Math.sin(a) * R, g = svg.append("g");
+      node(g, x, y, 270, 68, (i + 1) + "  " + s, { size: 20, weight: 700, fill: i === 5 ? TINT : "#FFFFFF", stroke: i === 5 ? RED : INK, color: i === 5 ? RED : INK });
+      var a2 = (-90 + (i + 0.5) * 60) * Math.PI / 180;
+      g.append("circle").attr("cx", cx + Math.cos(a2) * R * 1.1).attr("cy", cy + Math.sin(a2) * R * 0.85).attr("r", 5).attr("fill", BASE);
+      if (A(anim, k, 0) || A(anim, k, 1)) fadeIn(g, i * 150, 300);
+    });
+    if (k >= 1) {
+      var d = svg.append("g");
+      ["proceed", "modify", "defer", "refuse"].forEach(function (s, i) { box(d, 1080, 140 + i * 80, 280, 60, { fill: i === 3 ? TINT : "#FFFFFF", stroke: i === 3 ? RED : INK }); txt(d, 1100, 180 + i * 80, s, { size: 24, weight: 700, fill: i === 3 ? RED : INK }); });
+      txt(d, 1080, 110, "decide:", { size: 22, fill: MUTED });
+      txt(d, 1080, 500, "the validation set tests", { size: 20 }); txt(d, 1080, 528, "performance, not the assumption", { size: 20, weight: 700 });
+      if (A(anim, k, 1)) fadeIn(d, 600, 400);
+    }
+  }
+
+  /* ---------- profile ---------- */
+  function renderProfile(el, k, anim) {
+    var svg = svgFor(el, W, 620, "AI's cognitive profile: strong at retrieval, generation and pattern recognition; weak at problem formulation, plausibility auditing and judgment under stakes; absent for accountability",
+      "Conceptual illustration. Strong: retrieval and synthesis at scale, generation against a spec, pattern recognition on defined inputs. Weak: problem formulation, plausibility auditing, interpretive judgment under stakes. Absent: accountability.");
+    var C = [{ n: "STRONG", items: ["retrieval + synthesis at scale", "generation against a spec", "pattern recognition, defined inputs"], c: INK, f: "#FFFFFF" }, { n: "STRUCTURALLY WEAK", items: ["problem formulation", "plausibility auditing", "judgment under stakes"], c: BASE, f: "#FFFFFF" }, { n: "ABSENT", items: ["accountability"], c: RED, f: TINT }];
+    C.forEach(function (c, i) {
+      var x = i * 470, on = i < k, g = svg.append("g");
+      box(g, x, 20, 440, 560, { fill: on ? c.f : "#FFFFFF", stroke: on ? c.c : GRID, sw: on ? 2.5 : 1.5, dash: on ? null : "6 6" });
+      label(g, x + 24, 60, c.n, { fill: on ? (i === 2 ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      c.items.forEach(function (it, j) { box(g, x + 24, 100 + j * 110, 392, 86, { fill: "#FFFFFF", stroke: FAMILIAR }); txt(g, x + 44, 152 + j * 110, it, { size: 23, weight: 700, fill: i === 2 ? RED : INK }); });
+      var note = ["failures show on inspection", "connecting outputs to the world", "answerable for being wrong"][i];
+      txt(g, x + 24, 540, note, { size: 22, fill: i === 2 ? RED : MUTED, weight: i === 2 ? 700 : 400 });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 400);
+    });
+  }
+
+  /* ---------- extremophile ---------- */
+  function renderExtremo(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A capability profile high in symbolic pattern-matching and near zero on embodied action, causal counterfactuals, calibrated self-monitoring and accountability",
+      "Conceptual illustration. Bars: symbolic pattern-matching over text and data very high; embodied action, causal counterfactual reasoning, calibrated self-monitoring and accountability near zero. Superhuman in one niche; the range is what intelligence requires.");
+    var B = [["symbolic pattern-matching", 0.98], ["embodied action", 0.12], ["causal counterfactuals", 0.1], ["calibrated self-monitoring", 0.08], ["accountability", 0.0]];
+    var x = d3.scaleLinear().domain([0, 1]).range([0, 760]);
+    B.forEach(function (b, i) {
+      var y = 40 + i * 96, g = svg.append("g");
+      txt(g, 0, y + 40, b[0], { size: 26, weight: 700, fill: i === 0 ? INK : (k >= 1 ? RED : INK) });
+      g.append("rect").attr("x", 420).attr("y", y + 14).attr("width", 760).attr("height", 40).attr("fill", SUBTLE);
+      var r = g.append("rect").attr("x", 420).attr("y", y + 14).attr("width", Math.max(3, x(b[1]))).attr("height", 40).attr("fill", i === 0 ? INK : RED);
+      if (A(anim, k, 0)) r.attr("width", 0).transition().delay(i * 120).duration(600).attr("width", Math.max(3, x(b[1])));
+    });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 0, 540, "superhuman in one niche; intelligence is the range (Legg & Hutter)", { size: 24, weight: 700 }); if (A(anim, k, 1)) fadeIn(t, 0, 400); }
+  }
+
+  /* ---------- delegation ---------- */
+  function renderDelegate(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Delegate freely, delegate with verification, do not delegate",
+      "Conceptual illustration. Delegate freely: procedural EDA, first drafts, charts from specified data, first verb pass. Delegate with verification: interpretive claims needing domain knowledge. Do not delegate: problem formulation, plausibility auditing, judgment under stakes, the sign-off.");
+    var D = [{ n: "DELEGATE FREELY", items: ["procedural EDA", "first drafts to a template", "charts from specified data"], c: INK }, { n: "VERIFY FIRST", items: ["why a value is missing", "what's unusual here", "which verb fits"], c: BASE }, { n: "KEEP", items: ["problem formulation", "plausibility auditing", "judgment under stakes", "the sign-off"], c: RED }];
+    D.forEach(function (d, i) {
+      var x = i * 470, on = i < k, g = svg.append("g");
+      box(g, x, 20, 440, 540, { fill: on && i === 2 ? TINT : "#FFFFFF", stroke: on ? d.c : GRID, sw: on ? 2.5 : 1.5, dash: on ? null : "6 6" });
+      label(g, x + 24, 60, d.n, { fill: on ? (i === 2 ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      d.items.forEach(function (it, j) { var t = g.append("g"); box(t, x + 24, 96 + j * 108, 392, 84, { fill: "#FFFFFF", stroke: FAMILIAR }); txt(t, x + 44, 146 + j * 108, it, { size: 24, weight: i === 2 ? 700 : 400, fill: i === 2 ? RED : INK }); if (A(anim, k, i + 1)) t.attr("opacity", 0).attr("transform", "translate(0,-30)").transition().delay(j * 150).duration(400).attr("opacity", 1).attr("transform", "translate(0,0)"); });
+    });
+  }
+
+  /* ---------- third baseline ---------- */
+  function renderBaseline3(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Schematic trajectory of calibration across three baselines: overconfident, improving, rarely reaching the 0.9 target",
+      "Conceptual illustration. Three measures, Chapter 2, Chapter 4, Chapter 13. The share of 90% intervals containing the truth starts well below 0.9, improves, and improves again, usually without reaching 0.9. Shape only; no measured values.");
+    var x = d3.scaleLinear().domain([0, 2]).range([240, 1120]), y = d3.scaleLinear().domain([0.3, 1]).range([460, 60]);
+    svg.append("line").attr("x1", 160).attr("x2", 1200).attr("y1", y(0.9)).attr("y2", y(0.9)).attr("stroke", RED).attr("stroke-width", 2.5).attr("stroke-dasharray", "8 6");
+    txt(svg, 1200, y(0.9) - 12, "0.9: what 90% intervals should hit", { size: 20, weight: 700, fill: RED, anchor: "end" });
+    svg.append("line").attr("x1", 160).attr("x2", 1200).attr("y1", 460).attr("y2", 460).attr("stroke", BASE);
+    var labs = ["Chapter 2", "Chapter 4", "Chapter 13"];
+    labs.forEach(function (l, i) { txt(svg, x(i), 500, l, { size: 24, weight: 700, anchor: "middle", fill: i === 2 ? RED : INK }); });
+    txt(svg, 160, 40, "share of intervals containing the truth (schematic)", { size: 20, fill: MUTED });
+    var vals = [0.5, 0.67, 0.77];
+    vals.forEach(function (v, i) { if (i === 2 && k < 1) { svg.append("circle").attr("cx", x(i)).attr("cy", y(0.6)).attr("r", 18).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 3).attr("stroke-dasharray", "4 4"); txt(svg, x(i), y(0.6) + 7, "?", { size: 22, weight: 700, fill: RED, anchor: "middle" }); return; } svg.append("circle").attr("cx", x(i)).attr("cy", y(v)).attr("r", 14).attr("fill", i === 2 ? RED : INK); });
+    if (k >= 1) { var p = svg.append("path").attr("d", d3.line().curve(d3.curveMonotoneX)(vals.map(function (v, i) { return [x(i), y(v)]; }))).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 3); if (A(anim, k, 1)) drawIn(p, 0, 900); var t = txt(svg, x(2) + 30, y(0.77) + 8, "rarely reaches 0.9", { size: 22, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 700, 300); }
+  }
+
+  /* ---------- refuse ---------- */
+  function renderRefuse(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Four outcomes of a deployment decision, with refuse highlighted as the option most practices assume away",
+      "Conceptual illustration. The validator's decision branches to proceed, modify, defer, or refuse. Refuse is highlighted: the supervisor's authority to refuse is the most important structural authority in the system.");
+    node(svg, 220, 280, 300, 110, "the validation", { size: 30, weight: 700 });
+    var O = ["proceed", "modify", "defer", "refuse"];
+    O.forEach(function (o, i) {
+      var y = 40 + i * 125, hot = i === 3 && k >= 1, g = svg.append("g");
+      arrow(g, 370, 280, 620, y + 40, hot ? RED : BASE, hot ? 4 : 2.5);
+      box(g, 630, y, 360, 80, { fill: hot ? TINT : "#FFFFFF", stroke: hot ? RED : INK, sw: hot ? 3 : 1.5 });
+      txt(g, 660, y + 52, o, { size: 32, weight: 700, fill: hot ? RED : INK });
+    });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 1030, 470, "the option most", { size: 24, weight: 700, fill: RED }); txt(t, 1030, 502, "practices assume away", { size: 24, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 0, 400); }
+  }
+
+  var BUILDS = {
+    safe: { steps: 2, render: renderSafe },
+    passed: { steps: 3, render: renderPassed },
+    three: { steps: 3, render: renderThree },
+    boundary: { steps: 2, render: renderBoundary },
+    hume: { steps: 1, render: renderHume },
+    inherit: { steps: 1, render: renderInherit },
+    turkey: { steps: 1, render: renderTurkey },
+    extremistan: { steps: 2, render: renderExtremistan },
+    turing: { steps: 2, render: renderTuring },
+    searle: { steps: 1, render: renderSearle },
+    both: { steps: 1, render: renderBoth },
+    bite: { steps: 1, render: renderBite },
+    crib: { steps: 2, render: renderCrib },
+    five: { steps: 5, render: renderFive },
+    override: { steps: 1, render: renderOverride },
+    proto: { steps: 1, render: renderProto },
+    profile: { steps: 3, render: renderProfile },
+    extremo: { steps: 1, render: renderExtremo },
+    delegate: { steps: 3, render: renderDelegate },
+    baseline3: { steps: 1, render: renderBaseline3 },
+    refuse: { steps: 1, render: renderRefuse }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Confidence Illusion | Chapter 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="The Confidence Illusion">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="The confidence illusion">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 2</p>
+      <h1 class="t-opening rise g2">The confidence illusion</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">Why intuition forgets the prior</p>
+      <div class="speaker-notes" hidden>
+        <p>Probability, uncertainty, and the gap between the confidence a system radiates and the confidence it has earned. The capacity this chapter trains hardest is plausibility auditing: hearing the wrong note in a number before you can prove it wrong.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="0.94">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Opening</p>
+      <h2 class="t-chart">0.94</h2>
+      <div class="diagram build" data-build="score094" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a classifier hands back a column of probabilities. Clean, sorted, ready for a dashboard. It looks done.</p>
+        <p><strong>Step 1:</strong> take every case it scored 0.94.</p>
+        <p><strong>Step 2:</strong> see what actually happened to them. The number was a degree of belief formatted to look like a fact about the world. It doesn't say how often 0.94 comes true, what the base rate is, or whether training rewarded saying 0.94 when it meant 0.85. These numbers are illustrative.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="What a probability is">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">What a probability is</h2>
+      <p class="sub-section rise g3">A degree of belief, not a bit</p>
+      <div class="speaker-notes" hidden>
+        <p>Most of us came up through a Boolean education. Probability is a different animal: the output is a degree of belief, conditional on what you currently know.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Same evidence, two answers">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Probability</p>
+      <h2 class="t-chart">Same evidence, two answers</h2>
+      <div class="diagram build" data-build="priors" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> two engineers, two starting beliefs.</p>
+        <p><strong>Step 1:</strong> the same evidence reaches both.</p>
+        <p><strong>Step 2:</strong> both update by the same rule and land in different places. Both reasoned correctly. Probability is always conditional on your information state, and different people walk in with different priors.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Probability is area">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Probability</p>
+      <h2 class="t-chart">Probability is area</h2>
+      <div class="diagram build" data-build="area" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the square is everything that can happen. Its area is 1. That's normalization. No area is negative. That's nonnegativity.</p>
+        <p><strong>Step 1:</strong> the complement: P(not A) = 1 − P(A).</p>
+        <p><strong>Step 2:</strong> two events that can't both happen: their areas simply add. That's additivity. Every formula in this chapter follows from these three rules.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Three ways to get the number">
+      <div class="rule"></div>
+      <span class="evidence">Simulation</span>
+      <p class="eyebrow">Probability</p>
+      <h2 class="t-chart">Three ways to get the number</h2>
+      <div class="diagram build" data-build="interp3" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, classical:</strong> equally likely outcomes. One face of six.</p>
+        <p><strong>Step 2, frequentist:</strong> repeat the experiment and watch the relative frequency settle. That converging line is the definition. A seeded simulation of fair coin flips.</p>
+        <p><strong>Step 3, Bayesian:</strong> a degree of belief updated by evidence. The natural tool for one-off questions: is this transaction fraud, did this agent finish its task. Use whichever fits. Don't get tribal about it.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Conditioning">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Conditioning</h2>
+      <p class="sub-section rise g3">Probability, given what you already know</p>
+      <div class="speaker-notes" hidden>
+        <p>The engine of the chapter. Every audit in this book is a conditional probability wearing a different costume.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Given B, shrink the world">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Conditional probability</p>
+      <h2 class="t-chart">Given B, shrink the world</h2>
+      <div class="diagram build" data-build="condition" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> cases crossing a triage model's desk. B: the case arrives with an abnormal lab flag, 40%. A: genuinely high-acuity, 10%. Both: 8%.</p>
+        <p><strong>Step 1:</strong> a flagged case arrives. Everything outside B is no longer possible.</p>
+        <p><strong>Step 2:</strong> B becomes the whole world. A's share of it: 8 / 40 = 20%. The flag doubles the risk, and still four of five flagged cases are not serious. Intuition reads the flag as bad news; the conditioning says how bad.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Each step drains the chain">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">The chain rule</p>
+      <h2 class="t-chart">Each step drains the chain</h2>
+      <div class="diagram build" data-build="chain" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> an agent reports "task complete." The task was three tool calls, all of which had to succeed.</p>
+        <p><strong>Step 1:</strong> step one into a fresh environment, 0.9. Step two runs on the state step one produced, 0.85 given the first. Step three, 0.8 given both. Multiply: 0.612. One clean report; a product of three shrinking conditionals.</p>
+        <p><strong>Step 2:</strong> assume the steps are independent at 0.9 each and you get 0.729. Twelve points of unearned confidence, and the error always runs in the optimistic direction, because failures cluster.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Split, then sum">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Total probability</p>
+      <h2 class="t-chart">Split, then sum</h2>
+      <div class="diagram build" data-build="fleet" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> a fraud-screening pipeline routes cases across three model versions still in production: A takes 40%, B 30%, C 30%.</p>
+        <p><strong>Step 2:</strong> they aren't equally good. A errs 2% of the time, B 3%, C 5%.</p>
+        <p><strong>Step 3:</strong> no single model reports the pipeline's error rate, but the partition does: 0.40×0.02 + 0.30×0.03 + 0.30×0.05 = 3.2%. Hold onto this picture; we'll run it backward.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The 99% test">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">The 99% test</h2>
+      <p class="sub-section rise g3">And the patient it misleads</p>
+      <div class="speaker-notes" hidden>
+        <p>The single most common mistake in reading probabilistic outputs.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Lock your number">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The 99% test</p>
+      <h2 class="t-chart">Lock your number</h2>
+      <div class="diagram build" data-build="prompt" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p>A rare disease: one person in ten thousand. A test the company says is 99% accurate. A patient tests positive. How confident are you that they have the disease?</p>
+        <p>Make everyone write a number down before advancing. Most engineers answer above 90%. In Casscells, Schoenberger, and Graboys (1978), 60 Harvard students, residents, and attendings got a 1-in-1,000 version with a 5% false-positive rate. The most common answer, from 27 of 60, was 95%. The correct answer was about 2%. Only 11 got it right.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Count the people">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">The 99% test</p>
+      <h2 class="t-chart">Count the people</h2>
+      <div class="diagram build" data-build="count10k" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> ten thousand people take the test.</p>
+        <p><strong>Step 1:</strong> on average, one of them has the disease.</p>
+        <p><strong>Step 2:</strong> the test catches that person. It also wrongly flags 1% of the 9,999 healthy people: about 100.</p>
+        <p><strong>Step 3:</strong> gather everyone who tested positive. One sick person among about 101. About 1%.</p>
+        <p>Precision note: "99% accurate" is doing double duty as both sensitivity and specificity. A real test has two numbers.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="You can't see the prior">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">Bayes' theorem</p>
+      <h2 class="t-chart">You can't see the prior</h2>
+      <div class="diagram build" data-build="areaBayes" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the same calculation as area. The sick sliver, 0.01%, is narrower than a pixel at this scale.</p>
+        <p><strong>Step 1:</strong> the positive results: 99% of the invisible sliver, and 1% of the huge healthy region.</p>
+        <p><strong>Step 2:</strong> put the two positive areas side by side at their true sizes. Posterior = prior × likelihood, normalized: 0.0001×0.99 / (0.0001×0.99 + 0.9999×0.01) ≈ 0.0098. The prior sits in the numerator with the same weight as the test's quality. Drop it and you've thrown away half the equation.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="A hundredfold, still 1%">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">Bayes' theorem</p>
+      <h2 class="t-chart">A hundredfold, still 1%</h2>
+      <div class="diagram build" data-build="scales" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> on a log scale, the positive test does real work: it raises the probability of disease about a hundredfold.</p>
+        <p><strong>Step 2:</strong> on the scale that decides treatment, both are still close to zero. Both facts matter, and neither is visible if you only read the test's accuracy.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Run it backward">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Bayes' theorem</p>
+      <h2 class="t-chart">Run it backward</h2>
+      <div class="diagram build" data-build="fleetBack" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the fleet from before: 32 wrong outputs out of 1,000.</p>
+        <p><strong>Step 1:</strong> given that an output was wrong, which version produced it? Trace each back. C handles only 30% of traffic but produced 47% of the errors, because its error rate is highest. Bayes and total probability are the same machinery run in opposite directions.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Where it crosses 50%">
+      <div class="rule"></div>
+      <span class="evidence">Computed</span>
+      <p class="eyebrow">Base rates</p>
+      <h2 class="t-chart">Where it crosses 50%</h2>
+      <div class="diagram build" data-build="ppv" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the same 99% test, at every base rate from 1 in 100,000 to 1 in 10. Ask: at what base rate does a positive result become more likely right than wrong? Lock it.</p>
+        <p><strong>Step 1:</strong> 1 in 100. At 1 in 10,000 it's about 1%. Whenever the positive class is rare, even an excellent detector produces mostly false alarms. That's structural; no engineering escapes it without raising the base rate or giving up sensitivity.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Alerts teach people to ignore them">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Base rates</p>
+      <h2 class="t-chart">Alerts teach people to ignore them</h2>
+      <div class="diagram build" data-build="fatigue" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the analysts check the first alerts. False. The next. False again. Within a week or two they learn in their bones that alerts don't mean anything.</p>
+        <p><strong>Step 2:</strong> they miss the real one when it comes. Not because they're careless: the system's signal-to-noise ratio was too low, by a structural fact nobody warned them about.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The Chapter 1 grid">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Base rates</p>
+      <h2 class="t-chart">The Chapter 1 grid</h2>
+      <div class="diagram build" data-build="sepsisPPV" style="flex-basis:640px"></div>
+      <p class="source">Wong et al., JAMA Internal Medicine, 2021</p>
+      <div class="speaker-notes" hidden>
+        <p>The Epic Sepsis Model is this structure caught in the act. Sepsis occurred in 7% of hospitalizations; the model alerted on 18%. Only 12% of its alerts were septic patients, and it still missed 67% of the patients who had sepsis. Alert fatigue at hospital scale.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Claims, not facts">
+      <p class="eyebrow rise">Part four</p>
+      <h2 class="t-section rise g2">Claims, not facts</h2>
+      <p class="sub-section rise g3">Every model output is conditional</p>
+      <div class="speaker-notes" hidden>
+        <p>In deterministic systems the output is a fact. In probabilistic systems it's a degree of belief, conditional on the model's training, its calibration, and the world not having moved.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="0.87 stands on three conditions">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Claims</p>
+      <h2 class="t-chart">0.87 stands on three conditions</h2>
+      <div class="diagram build" data-build="struts" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>A triage model flags a patient high-acuity at 0.87. That means: conditional on this patient resembling the training distribution, on the model being calibrated, and on no shift having occurred.</p>
+        <p><strong>Steps 1–3:</strong> remove any one condition and the 0.87 means something else, or nothing.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The world moved. Was the model right?">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Distribution shift</p>
+      <h2 class="t-chart">The world moved. Was the model right?</h2>
+      <div class="diagram build" data-build="covid" style="flex-basis:620px"></div>
+      <p class="source">Wong et al., "Quantification of Sepsis Model Alerts in 24 US Hospitals Before and During the COVID-19 Pandemic," JAMA Network Open, 2021</p>
+      <div class="speaker-notes" hidden>
+        <p>Hume's problem in engineering clothes: the training set is the past, deployment is the future, and distribution shift is the world declining to cooperate.</p>
+        <p><strong>Step 1:</strong> the Epic Sepsis Model at 24 hospitals, three weeks before and after each system's first COVID case. Hospitals cancelled elective surgery; census fell 35%.</p>
+        <p><strong>Step 2:</strong> the share of patients generating sepsis alerts each day went from 9% to 21%. Total daily alerts rose 43%.</p>
+        <p><strong>Step 3:</strong> were those alerts right? The study didn't measure accuracy. The outputs moved with the world, and from the outputs alone nobody could tell whether the model was right. Detection requires watching outcomes. Most deployments don't budget for that.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What 70% should mean">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Calibration</p>
+      <h2 class="t-chart">What 70% should mean</h2>
+      <div class="diagram build" data-build="seventy" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> a calibrated model: of the cases it called 70%, seventy turn out positive.</p>
+        <p><strong>Step 2:</strong> an overconfident model: same stated 70%, forty come true. A model can be very accurate without being calibrated, and the difference matters.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The overconfident tail">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Calibration</p>
+      <h2 class="t-chart">The overconfident tail</h2>
+      <div class="diagram build" data-build="reliab" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> stated probability across, actual frequency up. A calibrated model traces the diagonal. The shape of how it peels off tells you how it's wrong.</p>
+        <p><strong>Step 1:</strong> the pattern Guo et al. (2017) documented in modern networks: reasonable in the middle, overconfident at the extremes. It says 99% when it should say 85%, and says it fluently. The curve here is illustrative.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Turn the temperature">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Calibration</p>
+      <h2 class="t-chart">Turn the temperature</h2>
+      <div class="diagram build" data-build="temp" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> temperature scaling: divide the logits by one learned parameter T before the softmax. The points slide onto the diagonal. Watch the ranked cases: every score changes, the order doesn't. Confidence and correctness were separable all along; the number was decorative.</p>
+        <p><strong>Step 2:</strong> the data shifts, and the fix goes stale, silently. Honesty bought cheaply on the data you have, at the price of silence on the data you don't. Method: Guo, Pleiss, Sun &amp; Weinberger, ICML 2017. Values illustrative, T = 1.4.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Your 90% intervals">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Calibration</p>
+      <h2 class="t-chart">Your 90% intervals</h2>
+      <div class="diagram build" data-build="intervals" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> twenty forecasting questions, each with a 90% interval. A calibrated forecaster should contain the truth about eighteen times.</p>
+        <p><strong>Step 1:</strong> the truths arrive. This run is illustrative; your class's real numbers come from the calibration baseline exercise, which returns in Chapters 4 and 13. Calibration is a property of forecasters too, including you.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Heavy tails">
+      <p class="eyebrow rise">Part five</p>
+      <h2 class="t-section rise g2">Heavy tails</h2>
+      <p class="sub-section rise g3">When the Central Limit Theorem declines to help</p>
+      <div class="speaker-notes" hidden>
+        <p>The CLT has two requirements buried in it: independence and finite variance. When either fails, the theorem fails, usually quietly.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The average that never settles">
+      <div class="rule"></div>
+      <span class="evidence">Simulation</span>
+      <p class="eyebrow">Heavy tails</p>
+      <h2 class="t-chart">The average that never settles</h2>
+      <div class="diagram build" data-build="cauchy" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the running mean of Gaussian samples settles down, as the CLT promises.</p>
+        <p><strong>Step 1:</strong> the same experiment with Cauchy samples. It can look settled for a long time, and then one observation moves the average a long way. Confidence intervals computed under Gaussian assumptions look exactly normal here, and mean nothing. Seeded simulation.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="One error outweighs a thousand">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Heavy tails</p>
+      <h2 class="t-chart">One error outweighs a thousand</h2>
+      <div class="diagram build" data-build="tail" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the cost of a thousand wrong outputs. Most are minor inconveniences. The average looks fine.</p>
+        <p><strong>Step 1:</strong> one wipes a database or misses a patient, and the average moves by orders of magnitude. The triage system from Chapter 1 lived here: validated on average loss, beautiful, and irrelevant. You need tail-aware metrics and deliberate adversarial testing.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Four questions, one number">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Synthesis</p>
+      <h2 class="t-chart">Four questions, one number</h2>
+      <div class="diagram build" data-build="four" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Back to the 0.94. Four questions, in order. <strong>1:</strong> what is the base rate? <strong>2:</strong> is the model calibrated on data from this deployment? <strong>3:</strong> what is the cost distribution? <strong>4:</strong> what changed since training? Asked in that order, they'd have prevented most of the disasters I've watched unfold.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Watch outcomes, not just outputs">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Takeaway</p>
+      <h2 class="t-closing rise g2">Watch outcomes, not just outputs.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>What would change my mind: a monitoring method that reliably detects distribution shift from output statistics alone, without ground-truth outcomes. Current methods catch a subset; the general problem is open (Rabanser, Günnemann &amp; Lipton, 2019).</p>
+        <p>Still unsolved: knowing a loss distribution is heavy-tailed before the catastrophe reveals it. Heuristic: when the cost of error includes harm to people, assume heavy tails. Next, Chapter 3: before the model there is data, and before the data, the frame behind it.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function scoreCard(g, x, y, w, h, big) {
+    var c = g.append("g");
+    c.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, x + 24, y + 40, "TRIAGE SCORE");
+    txt(c, x + 24, y + 40 + (big ? 66 : 46), "Low acuity", { size: big ? 44 : 30 });
+    return c;
+  }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  var SEP = (function () {
+    var r = rng(11), idx = shuffle(d3.range(400), r);
+    var septic = idx.slice(0, 28), caught = septic.slice(0, 9), falseA = idx.slice(28, 91);
+    return { septic: new Set(septic), alerts: caught.concat(falseA), missed: septic.slice(9) };
+  })();
+  function dotPath(pts, r) { return pts.map(function (p) { return "M" + (p[0] - r).toFixed(1) + "," + p[1].toFixed(1) + "a" + r + "," + r + " 0 1,0 " + (2 * r) + ",0a" + r + "," + r + " 0 1,0 " + (-2 * r) + ",0"; }).join(""); }
+  function tweenNum(sel, from, to, fmt, delay, dur) {
+    sel.text(fmt(from)).transition().delay(delay || 0).duration(dur || 1000).ease(d3.easeCubicOut)
+      .tween("text", function () { var it = d3.interpolate(from, to), node = this; return function (t) { node.textContent = fmt(it(t)); }; });
+  }
+  var pct0 = function (v) { return Math.round(v) + "%"; };
+
+  /* ---------- 2. 0.94 ---------- */
+  var S94 = (function () { var r = rng(94), idx = shuffle(d3.range(100), r); return new Set(idx.slice(0, 78)); })();
+  function renderScore094(el, k, anim) {
+    var svg = svgFor(el, W, 640, "A model score of 0.94 resolves into 100 cases, of which 78 turn out positive",
+      "Illustrative data. A column of scores: 0.94, 0.91, 0.88. The 100 cases scored 0.94 are shown; when outcomes arrive, 78 are positive.");
+    [0.94, 0.91, 0.88].forEach(function (v, i) {
+      var y = 120 + i * 130, hot = i === 0;
+      svg.append("rect").attr("x", 40.5).attr("y", y - 60.5).attr("width", 240).attr("height", 100).attr("fill", "#FFFFFF").attr("stroke", hot && k >= 1 ? INK : FAMILIAR).attr("stroke-width", hot && k >= 1 ? 2.5 : 1.5);
+      txt(svg, 160, y + 8, v.toFixed(2), { size: 52, weight: 700, family: MONO, anchor: "middle", fill: i === 0 || k < 1 ? INK : MUTED });
+    });
+    if (k >= 1) {
+      var g = svg.append("g"), ox = 520, oy = 60, pitch = 46;
+      var dots = d3.range(100).map(function (i) {
+        var x = ox + (i % 10) * pitch, y = oy + Math.floor(i / 10) * pitch, pos = k >= 2 && S94.has(i), neg = k >= 2 && !S94.has(i);
+        var c = g.append("circle").attr("cx", x).attr("cy", y).attr("r", 15).attr("fill", pos ? INK : "#FFFFFF").attr("stroke", neg ? FAMILIAR : INK).attr("stroke-width", 2);
+        if (A(anim, k, 1)) c.attr("cx", 280).attr("cy", 110).attr("opacity", 0).transition().delay(i * 9).duration(600).ease(d3.easeCubicOut).attr("cx", x).attr("cy", y).attr("opacity", 1);
+        return { c: c, i: i };
+      });
+      var l1 = txt(svg, 1020, 110, "100 cases", { size: 30, weight: 700 });
+      var l1b = txt(svg, 1020, 146, "all scored 0.94", { size: 24, fill: MUTED });
+      if (A(anim, k, 1)) { fadeIn(l1, 900, 300); fadeIn(l1b, 900, 300); }
+      if (k >= 2) {
+        var R = svg.append("g");
+        R.append("circle").attr("cx", 1032).attr("cy", 262).attr("r", 12).attr("fill", INK);
+        txt(R, 1056, 270, "turned out positive", { size: 24 });
+        var n = txt(R, 1020, 360, "78", { size: 96, weight: 700, family: MONO });
+        txt(R, 1020, 404, "said 94, was 78", { size: 26, weight: 700, fill: RED });
+        if (A(anim, k, 2)) {
+          var order = shuffle(d3.range(100), rng(7));
+          order.forEach(function (i, j) { var d = dots[i].c; if (S94.has(i)) d.attr("fill", "#FFFFFF").transition().delay(j * 14).duration(150).attr("fill", INK); else d.attr("stroke", INK).transition().delay(j * 14).duration(150).attr("stroke", FAMILIAR); });
+          fadeIn(R, 0, 300); tweenNum(n, 0, 78, function (v) { return Math.round(v); }, 0, 1400);
+        }
+      }
+    }
+  }
+
+  /* ---------- 4. priors ---------- */
+  function renderPriors(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Two engineers with priors of 20% and 60% receive the same evidence and update to 50% and 86%",
+      "Conceptual illustration. The same evidence, multiplying the odds by four, moves engineer A from 20% to 50% and engineer B from 60% to 86%.");
+    var E = [{ x: 40, n: "ENGINEER A", p: 0.2, q: 0.5 }, { x: 740, n: "ENGINEER B", p: 0.6, q: 6 / 7 }];
+    E.forEach(function (e) {
+      var g = svg.append("g"), tx = e.x + 24, tw = 572;
+      g.append("rect").attr("x", e.x + 0.5).attr("y", 230.5).attr("width", 620).attr("height", 380).attr("fill", "#FFFFFF").attr("stroke", FAMILIAR);
+      label(g, tx, 272, e.n);
+      txt(g, tx, 330, "prior", { size: 22, fill: MUTED });
+      g.append("rect").attr("x", tx + 0.5).attr("y", 346.5).attr("width", tw).attr("height", 40).attr("fill", "#FFFFFF").attr("stroke", BASE);
+      g.append("rect").attr("x", tx + 1).attr("y", 347).attr("width", tw * e.p).attr("height", 39).attr("fill", FAMILIAR);
+      txt(g, tx + tw * e.p + 12, 376, pct0(e.p * 100), { size: 28, weight: 700, family: MONO, fill: MUTED });
+      if (k >= 2) {
+        txt(g, tx, 470, "after the evidence", { size: 22, fill: MUTED });
+        g.append("rect").attr("x", tx + 0.5).attr("y", 486.5).attr("width", tw).attr("height", 40).attr("fill", "#FFFFFF").attr("stroke", BASE);
+        var bar = g.append("rect").attr("x", tx + 1).attr("y", 487).attr("width", tw * e.q).attr("height", 39).attr("fill", INK);
+        var v = txt(g, tx + tw * e.q + 12, 516, pct0(e.q * 100), { size: 28, weight: 700, family: MONO });
+        if (e.q > 0.8) v.attr("x", tx + tw * e.q - 12).attr("text-anchor", "end").attr("fill", "#FFFFFF");
+        if (A(anim, k, 2)) { bar.attr("width", tw * e.p).transition().delay(300).duration(1100).ease(d3.easeCubicInOut).attr("width", tw * e.q); fadeIn(v, 1300, 300); }
+      }
+    });
+    if (k >= 1) {
+      var ev = svg.append("g");
+      ev.append("rect").attr("x", 520.5).attr("y", 30.5).attr("width", 360).attr("height", 80).attr("fill", INK);
+      txt(ev, 700, 82, "same evidence", { size: 30, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      [350, 1050].forEach(function (x) {
+        var p = ev.append("path").attr("d", "M700,110 C700,170 " + x + ",160 " + x + ",214").attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+        arrowHead(ev, x, 228, "down", INK);
+        if (A(anim, k, 1)) drawIn(p, 300, 500);
+      });
+      if (A(anim, k, 1)) fadeIn(ev, 0, 400);
+    }
+  }
+
+  /* ---------- 5. area ---------- */
+  function renderArea(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Probability as area: the whole square is 1, A is 0.3, not-A is 0.7, disjoint A and B add to 0.5",
+      "Conceptual illustration. A unit square of area 1. Event A covers 0.3. Its complement covers 0.7. A disjoint event B of 0.2 slides next to A and together they cover 0.5.");
+    var X0 = 60, Y0 = 40, S = 560;
+    svg.append("rect").attr("x", X0 + 0.5).attr("y", Y0 + 0.5).attr("width", S).attr("height", S).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 2);
+    var Ar = svg.append("rect").attr("x", X0 + 1).attr("y", Y0 + 1).attr("width", S * 0.3).attr("height", S - 1).attr("fill", RED).attr("opacity", 0.85);
+    txt(svg, X0 + S * 0.15, Y0 + S / 2 + 12, "A", { size: 44, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+    var L = svg.append("g");
+    label(L, 760, 90, "EVERYTHING THAT CAN HAPPEN");
+    txt(L, 760, 150, "1", { size: 56, weight: 700, family: MONO });
+    label(L, 760, 230, "A");
+    txt(L, 760, 290, "0.3", { size: 56, weight: 700, family: MONO, fill: RED });
+    if (k >= 1) {
+      var notA = svg.append("rect").attr("x", X0 + S * 0.3 + 1).attr("y", Y0 + 1).attr("width", S * 0.7 - 2).attr("height", S - 2).attr("fill", FAMILIAR);
+      var na = txt(svg, X0 + S * 0.65, Y0 + S / 2 + 12, "not A", { size: 36, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      var l2 = svg.append("g"); label(l2, 1060, 230, "NOT A"); txt(l2, 1060, 290, "1 \u2212 0.3 = 0.7", { size: 40, weight: 700, family: MONO, fill: MUTED });
+      if (k >= 2) { notA.attr("opacity", 0.25); na.attr("opacity", 0); l2.attr("opacity", 0.35); }
+      if (A(anim, k, 1)) { fadeIn(notA, 0, 500); fadeIn(na, 200, 300); fadeIn(l2, 300, 300); }
+    }
+    if (k >= 2) {
+      var B = svg.append("g");
+      var br = B.append("rect").attr("x", X0 + S * 0.3 + 1).attr("y", Y0 + 1).attr("width", S * 0.2).attr("height", S - 2).attr("fill", INK);
+      var bt = txt(B, X0 + S * 0.4, Y0 + S / 2 + 12, "B", { size: 44, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      var l3 = svg.append("g"); label(l3, 760, 380, "A OR B, NEVER BOTH"); txt(l3, 760, 440, "0.3 + 0.2 = 0.5", { size: 44, weight: 700, family: MONO });
+      if (A(anim, k, 2)) { B.attr("transform", "translate(" + (S * 0.5) + ",0)").transition().delay(200).duration(900).ease(d3.easeCubicInOut).attr("transform", "translate(0,0)"); fadeIn(l3, 1100, 300); }
+    }
+  }
+
+  /* ---------- 6. three interpretations ---------- */
+  function renderInterp3(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Classical, frequentist and Bayesian probability",
+      "Simulation. Classical: one face of a die, 1/6. Frequentist: the running frequency of heads in 300 seeded fair coin flips settles toward 0.5. Bayesian: a belief of 30% updates to 70% after evidence.");
+    var P = [40, 500, 960], names = ["CLASSICAL", "FREQUENTIST", "BAYESIAN"];
+    P.forEach(function (x, i) {
+      var on = i < k;
+      svg.append("rect").attr("x", x + 0.5).attr("y", 30.5).attr("width", 400).attr("height", 560).attr("fill", "#FFFFFF").attr("stroke", on ? INK : GRID).attr("stroke-width", on ? 1.5 : 1);
+      label(svg, x + 24, 72, names[i], { fill: on ? MUTED : FAMILIAR });
+    });
+    if (k >= 1) {
+      var g = svg.append("g"), cx = 240, cy = 290, r = 150;
+      var arc = d3.arc().innerRadius(0).outerRadius(r);
+      d3.pie().sort(null)(d3.range(6).map(function () { return 1; })).forEach(function (a, i) {
+        g.append("path").attr("d", arc(a)).attr("transform", "translate(" + cx + "," + cy + ")").attr("fill", i === 0 ? RED : FAMILIAR).attr("stroke", "#FFFFFF").attr("stroke-width", 4);
+      });
+      txt(g, cx, 530, "1/6", { size: 44, weight: 700, family: MONO, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(g, 0, 400);
+    }
+    if (k >= 2) {
+      var G = svg.append("g"), x0 = 560, x1 = 870, yT = 140, yB = 460;
+      var y = d3.scaleLinear().domain([0, 1]).range([yB, yT]), x = d3.scaleLinear().domain([1, 300]).range([x0, x1]);
+      G.append("line").attr("x1", x0).attr("x2", x1).attr("y1", y(0.5)).attr("y2", y(0.5)).attr("stroke", RED).attr("stroke-width", 2).attr("stroke-dasharray", "6 6");
+      G.append("line").attr("x1", x0).attr("x2", x1).attr("y1", yB).attr("y2", yB).attr("stroke", BASE);
+      txt(G, x0 - 10, y(1) + 6, "1", { size: 17, family: MONO, fill: MUTED, anchor: "end" });
+      txt(G, x0 - 10, y(0.5) + 6, "0.5", { size: 17, family: MONO, fill: RED, anchor: "end" });
+      txt(G, x0 - 10, yB + 6, "0", { size: 17, family: MONO, fill: MUTED, anchor: "end" });
+      txt(G, x1, yB + 30, "300 flips", { size: 17, family: MONO, fill: MUTED, anchor: "end" });
+      var r2 = rng(2024), h = 0, pts = d3.range(1, 301).map(function (n) { h += r2() < 0.5 ? 1 : 0; return [x(n), y(h / n)]; });
+      var p = G.append("path").attr("d", d3.line()(pts)).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+      txt(G, 720, 530, "\u2192 0.5", { size: 44, weight: 700, family: MONO, anchor: "middle" });
+      if (A(anim, k, 2)) { fadeIn(G, 0, 200); drawIn(p, 200, 1800); }
+    }
+    if (k >= 3) {
+      var Bz = svg.append("g"), bx = 1010;
+      [{ y: 200, v: 0.3, n: "before" }, { y: 360, v: 0.7, n: "after" }].forEach(function (b, i) {
+        txt(Bz, bx, b.y - 16, b.n, { size: 22, fill: MUTED });
+        Bz.append("rect").attr("x", bx + 0.5).attr("y", b.y + 0.5).attr("width", 300).attr("height", 40).attr("fill", "#FFFFFF").attr("stroke", BASE);
+        var f = Bz.append("rect").attr("x", bx + 1).attr("y", b.y + 1).attr("width", 299 * b.v).attr("height", 39).attr("fill", i ? INK : FAMILIAR);
+        if (A(anim, k, 3) && i) f.attr("width", 299 * 0.3).transition().delay(500).duration(900).attr("width", 299 * 0.7);
+      });
+      txt(Bz, 1160, 530, "update", { size: 44, weight: 700, anchor: "middle" });
+      if (A(anim, k, 3)) fadeIn(Bz, 0, 400);
+    }
+  }
+
+  /* ---------- 8. conditioning ---------- */
+  function renderCondition(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Conditioning on B: of the flagged 40%, 8 points are high-acuity, so P(A given B) is 20%",
+      "Illustrative data. Flagged cases (B) are 40% of the square. High-acuity cases (A) are 10%, 8% of them inside B. Conditioning on B discards everything else and rescales B to the whole: A becomes 20%.");
+    var X0 = 60, Y0 = 40, S = 560, bw = S * 0.4;
+    var outA = svg.append("g");
+    outA.append("rect").attr("x", X0).attr("y", Y0).attr("width", S).attr("height", S).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 2);
+    outA.append("rect").attr("x", X0 + bw).attr("y", Y0).attr("width", S - bw).attr("height", S * (0.02 / 0.6)).attr("fill", RED);
+    var inB = svg.append("g");
+    inB.append("rect").attr("x", X0).attr("y", Y0).attr("width", bw).attr("height", S).attr("fill", SUBTLE);
+    inB.append("rect").attr("x", X0).attr("y", Y0).attr("width", bw).attr("height", S * 0.2).attr("fill", RED);
+    inB.append("rect").attr("x", X0).attr("y", Y0).attr("width", bw).attr("height", S).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 5).attr("vector-effect", "non-scaling-stroke");
+    var bl = txt(svg, X0 + bw / 2, Y0 + S * 0.6, "B", { size: 52, weight: 700, anchor: "middle" });
+    var L = svg.append("g");
+    [["FLAGGED (B)", "40%", INK], ["HIGH-ACUITY (A)", "10%", RED], ["BOTH", "8%", RED]].forEach(function (r, i) {
+      label(L, 760, 80 + i * 110, r[0]); txt(L, 760, 130 + i * 110, r[1], { size: 44, weight: 700, family: MONO, fill: r[2] });
+    });
+    if (k >= 1) {
+      outA.attr("opacity", 0.12);
+      if (A(anim, k, 1)) outA.attr("opacity", 1).transition().duration(600).attr("opacity", 0.12);
+    }
+    if (k >= 2) {
+      var tf = "translate(" + X0 + ",0) scale(2.5,1) translate(" + (-X0) + ",0)";
+      inB.attr("transform", tf); bl.attr("x", X0 + S / 2);
+      outA.attr("opacity", 0);
+      var R = svg.append("g");
+      label(R, 760, 440, "A, GIVEN B");
+      txt(R, 760, 510, "8 / 40 = 20%", { size: 56, weight: 700, family: MONO, fill: RED });
+      if (A(anim, k, 2)) {
+        inB.attr("transform", "translate(0,0)").transition().duration(1000).ease(d3.easeCubicInOut).attr("transform", tf);
+        bl.attr("x", X0 + bw / 2).transition().duration(1000).ease(d3.easeCubicInOut).attr("x", X0 + S / 2);
+        outA.attr("opacity", 0.12).transition().duration(400).attr("opacity", 0);
+        fadeIn(R, 1000, 300);
+      }
+    }
+  }
+
+  /* ---------- 9. chain ---------- */
+  function renderChain(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Three tool calls drain the probability the task completed from 100% to 61%; assuming independence gives 73%",
+      "Illustrative data. Step 1 succeeds with 0.9, step 2 with 0.85 given step 1, step 3 with 0.8 given both: 0.9, 0.765, 0.612. Assuming independence at 0.9 each gives 0.9, 0.81, 0.729, twelve points too high.");
+    var bub = svg.append("g");
+    bub.append("rect").attr("x", 40.5).attr("y", 20.5).attr("width", 300).attr("height", 76).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    check(bub, 76, 58, 12, INK);
+    txt(bub, 104, 68, "Task complete.", { size: 28, weight: 700 });
+    var X = [180, 520, 860, 1200], base = 600, Hm = 400, vals = [1, 0.9, 0.765, 0.612], ind = [1, 0.9, 0.81, 0.729], f = ["", "\u00d70.90", "\u00d70.85", "\u00d70.80"];
+    svg.append("line").attr("x1", 80).attr("x2", 1360).attr("y1", base).attr("y2", base).attr("stroke", BASE);
+    X.forEach(function (x, i) {
+      txt(svg, x + 60, base + 34, i === 0 ? "start" : "after step " + i, { size: 20, fill: MUTED, anchor: "middle" });
+      if (i > 0) {
+        svg.append("line").attr("x1", x - 110).attr("x2", x - 110).attr("y1", 160).attr("y2", base).attr("stroke", GRID).attr("stroke-width", 2);
+        txt(svg, x - 110, 150, f[i], { size: 26, weight: 700, family: MONO, anchor: "middle" });
+      }
+    });
+    var startBar = svg.append("rect").attr("x", X[0]).attr("y", base - Hm).attr("width", 120).attr("height", Hm).attr("fill", INK);
+    txt(svg, X[0] + 60, base - Hm - 14, "100%", { size: 28, weight: 700, family: MONO, anchor: "middle" });
+    if (k >= 1) {
+      [1, 2, 3].forEach(function (i) {
+        var h = Hm * vals[i], b = svg.append("rect").attr("x", X[i]).attr("y", base - h).attr("width", 120).attr("height", h).attr("fill", i === 3 ? RED : INK);
+        var t = txt(svg, X[i] + 60, base - h - 14, (vals[i] * 100).toFixed(1).replace(".0", "") + "%", { size: 28, weight: 700, family: MONO, anchor: "middle", fill: i === 3 ? RED : INK });
+        if (A(anim, k, 1)) { var hp = Hm * vals[i - 1]; b.attr("y", base - hp).attr("height", hp).attr("opacity", 0).transition().delay((i - 1) * 700).duration(150).attr("opacity", 1).transition().duration(500).ease(d3.easeCubicOut).attr("y", base - h).attr("height", h); fadeIn(t, (i - 1) * 700 + 600, 200); }
+      });
+    }
+    if (k >= 2) {
+      var G = svg.append("g");
+      [1, 2, 3].forEach(function (i) {
+        var h = Hm * ind[i];
+        G.append("rect").attr("x", X[i] + 132).attr("y", base - h).attr("width", 50).attr("height", h).attr("fill", "none").attr("stroke", BASE).attr("stroke-width", 2).attr("stroke-dasharray", "6 5");
+        txt(G, X[i] + 157, base - h - 12, (ind[i] * 100).toFixed(1).replace(".0", ""), { size: 20, family: MONO, fill: MUTED, anchor: "middle" });
+      });
+      G.append("path").attr("d", "M" + (X[3] + 190) + "," + (base - Hm * 0.729) + " H" + (X[3] + 200) + " V" + (base - Hm * 0.612) + " H" + (X[3] + 190)).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2.5);
+      G.append("rect").attr("x", 1000).attr("y", 40).attr("width", 24).attr("height", 30).attr("fill", "none").attr("stroke", BASE).attr("stroke-width", 2).attr("stroke-dasharray", "6 5");
+      txt(G, 1038, 64, "if the steps were independent", { size: 22, fill: MUTED });
+      txt(G, 1360, 236, "+12 pts", { size: 28, weight: 700, family: MONO, fill: RED, anchor: "end" });
+      txt(G, 1360, 266, "unearned", { size: 22, weight: 700, fill: RED, anchor: "end" });
+      if (A(anim, k, 2)) fadeIn(G, 0, 600);
+    }
+  }
+
+  /* ---------- 10 & 16. fleet ---------- */
+  var LANES = [{ n: "A", share: 400, err: 8, rate: "2%", y: 150 }, { n: "B", share: 300, err: 9, rate: "3%", y: 320 }, { n: "C", share: 300, err: 15, rate: "5%", y: 490 }];
+  function laneFrame(svg, showErr) {
+    svg.append("rect").attr("x", 40.5).attr("y", 230.5).attr("width", 160).attr("height", 180).attr("fill", INK);
+    txt(svg, 120, 312, "1,000", { size: 36, weight: 700, family: MONO, fill: "#FFFFFF", anchor: "middle" });
+    txt(svg, 120, 350, "cases", { size: 22, fill: "#E3E3E3", anchor: "middle" });
+    LANES.forEach(function (l) {
+      svg.append("path").attr("d", "M200,320 C260,320 260," + l.y + " 320," + l.y).attr("fill", "none").attr("stroke", FAMILIAR).attr("stroke-width", 2);
+      svg.append("rect").attr("x", 320.5).attr("y", l.y - 50.5).attr("width", 620).attr("height", 100).attr("fill", SUBTLE).attr("stroke", FAMILIAR);
+      txt(svg, 344, l.y + 14, l.n, { size: 40, weight: 700 });
+      txt(svg, 400, l.y + 12, d3.format(",")(l.share), { size: 30, weight: 700, family: MONO });
+    });
+  }
+  function errPos(l, j) { return [560 + (j % 8) * 30, l.y - 16 + Math.floor(j / 8) * 30]; }
+  function outPos(j) { return [1110 + (j % 8) * 30, 230 + Math.floor(j / 8) * 30]; }
+  function renderFleet(el, k, anim) {
+    var svg = svgFor(el, W, 640, "1,000 cases split across three model versions with 2%, 3% and 5% error rates; 32 errors, 3.2% overall",
+      "Illustrative data. Version A handles 400 cases and errs on 8, B handles 300 and errs on 9, C handles 300 and errs on 15. Together: 32 errors, 3.2%.");
+    if (k < 1) {
+      svg.append("rect").attr("x", 40.5).attr("y", 230.5).attr("width", 160).attr("height", 180).attr("fill", INK);
+      txt(svg, 120, 312, "1,000", { size: 36, weight: 700, family: MONO, fill: "#FFFFFF", anchor: "middle" });
+      txt(svg, 120, 350, "cases", { size: 22, fill: "#E3E3E3", anchor: "middle" });
+      return;
+    }
+    var F = svg.append("g"); laneFrame(F);
+    if (A(anim, k, 1)) F.selectAll("path, rect, text").filter(function (d, i) { return i > 2; }).each(function (d, i) { fadeIn(d3.select(this), 100 + i * 60, 300); });
+    if (k >= 2) {
+      LANES.forEach(function (l, li) {
+        var t = txt(svg, 940 - 20, l.y + 12, l.rate + " wrong", { size: 24, weight: 700, fill: RED, anchor: "end" });
+        d3.range(l.err).forEach(function (j) {
+          var p = k >= 3 ? outPos(LANES.slice(0, li).reduce(function (s, q) { return s + q.err; }, 0) + j) : errPos(l, j);
+          var c = svg.append("circle").attr("cx", p[0]).attr("cy", p[1]).attr("r", 10).attr("fill", RED);
+          if (A(anim, k, 2)) fadeIn(c, li * 300 + j * 40, 150);
+          if (A(anim, k, 3)) { var s = errPos(l, j); c.attr("cx", s[0]).attr("cy", s[1]).transition().delay(li * 200 + j * 25).duration(700).ease(d3.easeCubicInOut).attr("cx", p[0]).attr("cy", p[1]); }
+        });
+        if (A(anim, k, 2)) fadeIn(t, li * 300, 300);
+      });
+    }
+    if (k >= 3) {
+      var O = svg.append("g");
+      LANES.forEach(function (l) { O.append("path").attr("d", "M940," + l.y + " C1020," + l.y + " 1020,280 1090,280").attr("fill", "none").attr("stroke", FAMILIAR).attr("stroke-width", 2); });
+      label(O, 1110, 190, "ALL ERRORS");
+      txt(O, 1110, 420, "32", { size: 64, weight: 700, family: MONO, fill: RED });
+      txt(O, 1110, 466, "of 1,000 = 3.2%", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 3)) fadeIn(O, 600, 400);
+    }
+  }
+  function renderFleetBack(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Tracing the 32 errors back: 25% from A, 28% from B, 47% from C",
+      "Illustrative data. Of 32 wrong outputs, 8 came from A, 9 from B and 15 from C. C handles 30% of traffic but produced 47% of the errors.");
+    var F = svg.append("g"); laneFrame(F);
+    LANES.forEach(function (l, li) {
+      var off = LANES.slice(0, li).reduce(function (s, q) { return s + q.err; }, 0);
+      d3.range(l.err).forEach(function (j) {
+        var o = outPos(off + j), e = errPos(l, j), p = k >= 1 ? e : o;
+        var c = svg.append("circle").attr("cx", p[0]).attr("cy", p[1]).attr("r", 10).attr("fill", RED);
+        if (A(anim, k, 1)) c.attr("cx", o[0]).attr("cy", o[1]).transition().delay(off * 30 + j * 30).duration(800).ease(d3.easeCubicInOut).attr("cx", e[0]).attr("cy", e[1]);
+      });
+    });
+    if (k < 1) { label(svg, 1110, 190, "ALL ERRORS"); txt(svg, 1110, 420, "32", { size: 64, weight: 700, family: MONO, fill: RED }); }
+    if (k >= 1) {
+      var R = svg.append("g");
+      label(R, 1000, 80, "SHARE OF ERRORS");
+      [["A", "25%", 8], ["B", "28%", 9], ["C", "47%", 15]].forEach(function (r, i) {
+        var y = LANES[i].y;
+        R.append("rect").attr("x", 1000).attr("y", y - 20).attr("width", r[2] * 16).attr("height", 40).attr("fill", i === 2 ? RED : FAMILIAR);
+        txt(R, 1000 + r[2] * 16 + 14, y + 12, r[1], { size: 34, weight: 700, family: MONO, fill: i === 2 ? RED : INK });
+      });
+      if (A(anim, k, 1)) fadeIn(R, 1300, 500);
+    }
+  }
+
+  /* ---------- 12. prompt ---------- */
+  function renderPrompt(el) {
+    var svg = svgFor(el, W, 600, "One in ten thousand, a 99% accurate test, a positive result: how likely is disease?",
+      "A rare disease affecting 1 in 10,000 people, a test described as 99% accurate, and a positive result. The question: what is the chance this person has the disease?");
+    var cards = [{ x: 40, big: "1 in 10,000", s: "have the disease" }, { x: 400, big: "99%", s: "accurate test" }, { x: 760, big: "+", s: "positive result" }];
+    cards.forEach(function (c, i) {
+      svg.append("rect").attr("x", c.x + 0.5).attr("y", 120.5).attr("width", 320).attr("height", 300).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+      txt(svg, c.x + 160, 290, c.big, { size: i === 2 ? 120 : i === 0 ? 40 : 52, weight: 700, family: MONO, anchor: "middle", fill: i === 2 ? RED : INK });
+      txt(svg, c.x + 160, 380, c.s, { size: 26, fill: MUTED, anchor: "middle" });
+    });
+    txt(svg, 1250, 320, "?", { size: 240, weight: 700, fill: RED, anchor: "middle" });
+  }
+
+  /* ---------- 13. count 10,000 ---------- */
+  var C10 = (function () { var r = rng(10000), idx = shuffle(d3.range(10000), r); return { sick: idx[0], fp: idx.slice(1, 101) }; })();
+  function renderCount(el, k, anim) {
+    var svg = svgFor(el, W, 640, "10,000 people: one sick, about 100 false positives; among the 101 positives, 1 is sick",
+      "Illustrative data. In 10,000 people, one has the disease. The test catches that person and wrongly flags about 100 of the healthy. Gathered together, the positives are 1 sick person among 101: about 1%.");
+    var pitch = 5.8, x0 = 40, y0 = 14;
+    var pos = function (i) { return [x0 + (i % 100) * pitch + 3, y0 + Math.floor(i / 100) * pitch + 3]; };
+    svg.append("path").attr("d", dotPath(d3.range(10000).map(pos), 2.2)).attr("fill", FAMILIAR);
+    txt(svg, x0, 630, "10,000 people", { size: 20, fill: MUTED });
+    var L = svg.append("g");
+    if (k >= 1) {
+      var sp = pos(C10.sick);
+      var s = svg.append("g");
+      s.append("circle").attr("cx", sp[0]).attr("cy", sp[1]).attr("r", 4).attr("fill", RED);
+      if (k < 3) s.append("circle").attr("cx", sp[0]).attr("cy", sp[1]).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3);
+      var l1 = L.append("g"); l1.append("circle").attr("cx", 780).attr("cy", 92).attr("r", 10).attr("fill", RED); txt(l1, 804, 101, "sick: 1", { size: 28 });
+      if (A(anim, k, 1)) { fadeIn(s, 0, 300); s.select("circle:last-child").attr("r", 60).transition().duration(700).ease(d3.easeCubicOut).attr("r", 16); fadeIn(l1, 300, 300); }
+    }
+    if (k >= 2) {
+      var targets = [C10.sick].concat(C10.fp);
+      var cl = function (j) { var q = j === 0 ? 45 : j < 46 ? j - 1 : j; return [800 + (q % 11) * 48, 220 + Math.floor(q / 11) * 40]; };
+      var rings = targets.map(function (i, j) {
+        var p = pos(i), t = k >= 3 ? cl(j) : p;
+        var c = svg.append("circle").attr("cx", t[0]).attr("cy", t[1]).attr("r", k >= 3 ? 13 : 5).attr("fill", j === 0 ? RED : (k >= 3 ? "#FFFFFF" : "none")).attr("stroke", j === 0 ? RED : INK).attr("stroke-width", k >= 3 ? 2.5 : 1.8);
+        if (A(anim, k, 2)) fadeIn(c, j * 12, 150);
+        if (A(anim, k, 3)) c.attr("cx", p[0]).attr("cy", p[1]).attr("r", 5).transition().delay(j * 8).duration(900).ease(d3.easeCubicInOut).attr("cx", t[0]).attr("cy", t[1]).attr("r", 13);
+        return c;
+      });
+      if (k < 3) {
+        var l2 = L.append("g"); l2.append("circle").attr("cx", 780).attr("cy", 152).attr("r", 9).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); txt(l2, 804, 161, "tested positive: 101", { size: 28 });
+        if (A(anim, k, 2)) fadeIn(l2, 600, 300);
+      }
+    }
+    if (k >= 3) {
+      L.selectAll("*").remove();
+      var R = svg.append("g");
+      label(R, 800, 180, "EVERYONE WHO TESTED POSITIVE");
+      txt(R, 800, 640, "1 of 101", { size: 44, weight: 700, family: MONO, fill: RED });
+      txt(R, 1060, 640, "\u2248 1%", { size: 44, weight: 700, family: MONO, fill: RED });
+      if (A(anim, k, 3)) fadeIn(R, 900, 300);
+    }
+  }
+
+  /* ---------- 14. area Bayes ---------- */
+  function renderAreaBayes(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Bayes as area: the 0.01% prior is invisible; positive areas at true scale are 1 to 101",
+      "Computed. In a unit square, the sick region is 0.01%, narrower than a pixel. Positives are 99% of that sliver and 1% of the healthy region. Drawn at true scale side by side, the sick-positive area is about 1% of all positive area.");
+    var X0 = 60, Y0 = 40, S = 560;
+    svg.append("rect").attr("x", X0 + 0.5).attr("y", Y0 + 0.5).attr("width", S).attr("height", S).attr("fill", SUBTLE).attr("stroke", INK).attr("stroke-width", 2);
+    txt(svg, X0 + S / 2, Y0 + S / 2 + 10, "healthy: 99.99%", { size: 28, fill: MUTED, anchor: "middle" });
+    var ann = svg.append("g");
+    ann.append("path").attr("d", "M" + (X0 + 2) + "," + (Y0 + S + 6) + " V" + (Y0 + S + 26) + " H" + (X0 + 40)).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2);
+    txt(ann, X0 + 50, Y0 + S + 34, "sick: 0.01%, narrower than a pixel", { size: 22, weight: 700, fill: RED });
+    if (k >= 1) {
+      var P = svg.append("g");
+      P.append("rect").attr("x", X0 + 1).attr("y", Y0 + 1).attr("width", S - 2).attr("height", S * 0.01).attr("fill", INK);
+      P.append("path").attr("d", "M" + (X0 + S + 10) + "," + (Y0 + 4) + " H" + (X0 + S + 40)).attr("stroke", INK).attr("stroke-width", 2);
+      txt(P, X0 + S + 50, Y0 + 12, "healthy, tested positive: 1%", { size: 24 });
+      if (A(anim, k, 1)) fadeIn(P, 0, 500);
+    }
+    if (k >= 2) {
+      var big = Math.sqrt(0.9999 * 0.01) * S, small = Math.sqrt(0.0001 * 0.99) * S;
+      var G = svg.append("g");
+      label(G, 760, 200, "ALL POSITIVE RESULTS, TRUE SCALE");
+      var b1 = G.append("rect").attr("x", 760).attr("y", 240).attr("width", big).attr("height", big).attr("fill", INK);
+      var b2 = G.append("rect").attr("x", 760 + big + 40).attr("y", 240 + big - small).attr("width", small).attr("height", small).attr("fill", RED);
+      txt(G, 760, 240 + big + 34, "healthy", { size: 22 });
+      txt(G, 760 + big + 40 + small / 2, 240 + big + 34, "sick", { size: 22, weight: 700, fill: RED });
+      txt(G, 760, 470, "\u2248 1%", { size: 72, weight: 700, family: MONO, fill: RED });
+      txt(G, 760, 516, "of positives are sick", { size: 26, fill: RED });
+      if (A(anim, k, 2)) {
+        b1.attr("x", X0).attr("y", Y0).attr("width", S).attr("height", S * 0.01).transition().duration(1000).ease(d3.easeCubicInOut).attr("x", 760).attr("y", 240).attr("width", big).attr("height", big);
+        b2.attr("x", X0).attr("y", Y0).attr("width", 1).attr("height", 1).transition().delay(200).duration(1000).ease(d3.easeCubicInOut).attr("x", 760 + big + 40).attr("y", 240 + big - small).attr("width", small).attr("height", small);
+        G.selectAll("text").each(function () { fadeIn(d3.select(this), 1100, 300); });
+      }
+    }
+  }
+
+  /* ---------- 15. scales ---------- */
+  function renderScales(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Prior 0.01% and posterior 0.98%: two decades apart on a log scale, both near zero on a linear scale",
+      "Computed. On a log axis the positive test lifts the probability of disease from 0.01% to 0.98%, about a hundredfold. On a linear 0 to 100% axis both bars are nearly invisible.");
+    var x0 = 300, x1 = 1320, ay = 470, lin = k >= 2;
+    var xl = d3.scaleLog().domain([0.001, 100]).range([x0, x1]), xn = d3.scaleLinear().domain([0, 100]).range([x0, x1]);
+    var wv = function (v, linear) { return linear ? Math.max(2, xn(v) - x0) : xl(v) - x0; };
+    svg.append("line").attr("x1", x0).attr("x2", x1).attr("y1", ay).attr("y2", ay).attr("stroke", BASE);
+    var T = svg.append("g");
+    (lin ? [[0, "0%"], [25, "25%"], [50, "50%"], [75, "75%"], [100, "100%"]] : [[0.001, "0.001%"], [0.01, "0.01%"], [0.1, "0.1%"], [1, "1%"], [10, "10%"], [100, "100%"]]).forEach(function (t) {
+      var x = lin ? xn(t[0]) : xl(t[0]);
+      T.append("line").attr("x1", x).attr("x2", x).attr("y1", 100).attr("y2", ay).attr("stroke", GRID);
+      txt(T, x, ay + 32, t[1], { size: 17, family: MONO, fill: MUTED, anchor: "middle" });
+    });
+    label(svg, x1, ay + 70, lin ? "LINEAR SCALE" : "LOG SCALE", { anchor: "end" });
+    var rows = [{ y: 160, n: "before the test", v: 0.01, c: FAMILIAR, t: "0.01%" }, { y: 320, n: "after a positive", v: 0.98, c: RED, t: "0.98%" }];
+    rows.forEach(function (r, i) {
+      txt(svg, 40, r.y + 46, r.n, { size: 30 });
+      if (i === 1 && k < 1) return;
+      var w = wv(r.v, lin), b = svg.append("rect").attr("x", x0).attr("y", r.y).attr("width", w).attr("height", 70).attr("fill", r.c);
+      var t = txt(svg, x0 + w + 16, r.y + 46, r.t, { size: 32, weight: 700, family: MONO, fill: i ? RED : INK });
+      if (A(anim, k, 1) && i === 1) { b.attr("width", wv(0.01, false)).transition().duration(1100).ease(d3.easeCubicOut).attr("width", w); fadeIn(t, 1000, 300); }
+      if (A(anim, k, 2)) { var w0 = wv(r.v, false); b.attr("width", w0).transition().delay(300).duration(1200).ease(d3.easeCubicInOut).attr("width", w); t.attr("x", x0 + w0 + 16).transition().delay(300).duration(1200).ease(d3.easeCubicInOut).attr("x", x0 + w + 16); }
+    });
+    if (k === 1) {
+      var m = txt(svg, xl(0.1), 300, "\u00d798", { size: 40, weight: 700, family: MONO, fill: RED, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(m, 900, 300);
+    }
+    if (A(anim, k, 2)) fadeIn(T, 300, 900);
+  }
+
+  /* ---------- 17. PPV curve ---------- */
+  function renderPpv(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Positive predictive value of a 99% test against base rate; it crosses 50% at 1 in 100",
+      "Computed for 99% sensitivity and 99% specificity. PPV is about 0.1% at 1 in 100,000, 1% at 1 in 10,000, 9% at 1 in 1,000, 50% at 1 in 100 and 92% at 1 in 10.");
+    var m = { l: 120, r: 60, t: 40, b: 90 }, iw = W - m.l - m.r, ih = 620 - m.t - m.b;
+    var g = svg.append("g").attr("transform", "translate(" + m.l + "," + m.t + ")");
+    var x = d3.scaleLog().domain([1e-5, 1e-1]).range([0, iw]), y = d3.scaleLinear().domain([0, 100]).range([ih, 0]);
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      g.append("line").attr("x1", 0).attr("x2", iw).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", v === 0 ? BASE : v === 50 ? RED : GRID).attr("stroke-dasharray", v === 50 ? "6 6" : null).attr("stroke-width", v === 50 ? 2 : 1);
+      txt(g, -16, y(v), v + "%", { size: 17, family: MONO, fill: v === 50 ? RED : MUTED, anchor: "end", dy: "0.35em" });
+    });
+    [[1e-5, "1 in 100,000"], [1e-4, "1 in 10,000"], [1e-3, "1 in 1,000"], [1e-2, "1 in 100"], [1e-1, "1 in 10"]].forEach(function (t) { txt(g, x(t[0]), ih + 32, t[1], { size: 17, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(g, iw / 2, ih + 72, "base rate, log scale", { size: 19, fill: MUTED, anchor: "middle" });
+    txt(g, 0, -14, "chance a positive is real, %", { size: 19, fill: MUTED });
+    var ppv = function (p) { return 100 * 0.99 * p / (0.99 * p + 0.01 * (1 - p)); };
+    if (k < 1) { txt(g, x(1e-3), y(70), "where does it cross?", { size: 30, fill: MUTED, anchor: "middle" }); return; }
+    var pts = d3.range(-5, -0.999, 0.02).map(function (e) { var p = Math.pow(10, e); return [x(p), y(ppv(p))]; });
+    var path = g.append("path").attr("d", d3.line().curve(d3.curveMonotoneX)(pts)).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 3.5);
+    var mk = g.append("g");
+    mk.append("circle").attr("cx", x(1e-2)).attr("cy", y(50)).attr("r", 10).attr("fill", RED);
+    txt(mk, x(1e-2) - 18, y(50) - 20, "1 in 100", { size: 26, weight: 700, fill: RED, anchor: "end" });
+    var m2 = g.append("g");
+    m2.append("circle").attr("cx", x(1e-4)).attr("cy", y(ppv(1e-4))).attr("r", 8).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 2.5);
+    txt(m2, x(1e-4), y(ppv(1e-4)) - 22, "1%", { size: 24, weight: 700, family: MONO, anchor: "middle" });
+    if (A(anim, k, 1)) { drawIn(path, 0, 1600); fadeIn(m2, 700, 300); fadeIn(mk, 1300, 300); }
+  }
+
+  /* ---------- 18. alert fatigue ---------- */
+  function renderFatigue(el, k, anim) {
+    var svg = svgFor(el, W, 620, "An analyst checks ten false alerts while attention drains, then passes over the real one",
+      "Conceptual illustration. Alerts arrive in a queue. The first ten are false alarms; each check drains the analyst's attention. The eleventh is real and gets passed over.");
+    var N = 11, real = 10;
+    label(svg, 40, 30, "ALERT QUEUE");
+    var rows = d3.range(N).map(function (i) {
+      var y = 50 + i * 50, isReal = i === real;
+      var g = svg.append("g");
+      g.append("rect").attr("x", 40.5).attr("y", y + 0.5).attr("width", 620).attr("height", 40).attr("fill", isReal ? TINT : "#FFFFFF").attr("stroke", isReal ? RED : FAMILIAR).attr("stroke-width", isReal ? 2 : 1.5);
+      g.append("rect").attr("x", 60).attr("y", y + 15).attr("width", 18).attr("height", 10).attr("fill", isReal ? RED : BASE);
+      g.append("rect").attr("x", 96).attr("y", y + 16).attr("width", 200 + (i * 37) % 150).attr("height", 8).attr("fill", FAMILIAR);
+      return { g: g, y: y };
+    });
+    label(svg, 760, 100, "ANALYST ATTENTION");
+    svg.append("rect").attr("x", 760.5).attr("y", 120.5).attr("width", 560).attr("height", 44).attr("fill", "#FFFFFF").attr("stroke", BASE);
+    var att = svg.append("rect").attr("x", 761).attr("y", 121).attr("height", 43).attr("width", k >= 1 ? 559 * 0.12 : 559).attr("fill", INK);
+    if (k >= 1) {
+      rows.slice(0, real).forEach(function (r, i) {
+        var t = txt(svg, 640, r.y + 28, "false", { size: 22, weight: 700, fill: MUTED, anchor: "end" });
+        if (A(anim, k, 1)) fadeIn(t, i * 220, 150);
+      });
+      var tl = txt(svg, 760, 260, "10 of 10 false", { size: 44, weight: 700, family: MONO });
+      if (A(anim, k, 1)) { att.attr("width", 559).transition().duration(real * 220).ease(d3.easeLinear).attr("width", 559 * 0.12); fadeIn(tl, real * 220, 300); }
+    }
+    if (k >= 2) {
+      var r = rows[real];
+      var m = svg.append("g");
+      m.append("path").attr("d", "M680," + (r.y + 20) + " H740").attr("stroke", RED).attr("stroke-width", 2.5);
+      txt(m, 760, r.y + 30, "the real one: passed over", { size: 30, weight: 700, fill: RED });
+      if (A(anim, k, 2)) { r.g.attr("opacity", 0).transition().duration(400).attr("opacity", 1); fadeIn(m, 400, 300); }
+    }
+  }
+
+  /* ---------- 19. sepsis grid, PPV ---------- */
+  function renderSepsisPPV(el) {
+    var svg = svgFor(el, W, 640, "Chapter 1's sepsis grid: alerts on 18% of patients, only 12% of alerts septic",
+      "Documented case, re-plotted at scale. Of 400 dots, 28 developed sepsis and 72 received alerts; only 9 of the 72 alerts were septic, about 12%.");
+    var cols = 25, sp = 34, x0 = 17, y0 = 24;
+    var pos = function (i) { return { x: x0 + (i % cols) * sp, y: y0 + Math.floor(i / cols) * sp }; };
+    d3.range(400).forEach(function (i) { svg.append("circle").attr("cx", pos(i).x).attr("cy", pos(i).y).attr("r", 9).attr("fill", SEP.septic.has(i) ? RED : FAMILIAR); });
+    SEP.alerts.forEach(function (i) { svg.append("circle").attr("cx", pos(i).x).attr("cy", pos(i).y).attr("r", 14).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); });
+    txt(svg, 8, y0 + 16 * sp + 18, "1 dot \u2248 96 hospitalizations", { size: 19, fill: MUTED });
+    var L = svg.append("g");
+    legendRow(L, 960, 110, "dot", "sepsis", "7%", RED);
+    legendRow(L, 960, 250, "ring", "alerts", "18%", INK);
+    label(L, 960, 380, "ALERTS THAT WERE SEPSIS");
+    txt(L, 960, 450, "12%", { size: 72, weight: 700, family: MONO, fill: RED });
+  }
+
+  /* ---------- 21. struts ---------- */
+  function renderStruts(el, k, anim) {
+    var svg = svgFor(el, W, 620, "The score 0.87 rests on three conditions; removing each leaves the number unsupported",
+      "Conceptual illustration. A 0.87 score rests on three supports: input like the training data, a calibrated model, and no shift since training. Each is removed in turn.");
+    var names = ["input like training", "calibrated", "no shift"], X = [380, 700, 1020];
+    var card = svg.append("g");
+    var gone = k >= 3;
+    card.append("rect").attr("x", 300.5).attr("y", 40.5).attr("width", 800).attr("height", 150).attr("fill", "#FFFFFF").attr("stroke", gone ? FAMILIAR : INK).attr("stroke-width", 2).attr("stroke-dasharray", gone ? "8 8" : null);
+    var num = txt(card, 700, 150, "0.87", { size: 96, weight: 700, family: MONO, anchor: "middle", fill: k >= 1 ? (gone ? FAMILIAR : MUTED) : INK });
+    names.forEach(function (n, i) {
+      var removed = i < k;
+      var s = svg.append("g");
+      s.append("rect").attr("x", X[i] - 30).attr("y", 190).attr("width", 60).attr("height", 320).attr("fill", removed ? "#FFFFFF" : INK).attr("stroke", removed ? FAMILIAR : INK).attr("stroke-dasharray", removed ? "6 6" : null);
+      txt(s, X[i], 556, n, { size: 26, anchor: "middle", fill: removed ? MUTED : INK });
+      if (removed) cross(s, X[i], 350, 18, RED);
+      if (A(anim, k, i + 1)) { s.select("rect").attr("fill", INK).transition().duration(500).attr("fill", "#FFFFFF"); s.selectAll("path").each(function () { fadeIn(d3.select(this), 300, 200); }); num.attr("fill", i ? MUTED : INK).transition().delay(300).duration(400).attr("fill", gone ? FAMILIAR : MUTED); }
+    });
+    svg.append("line").attr("x1", 280).attr("x2", 1120).attr("y1", 510).attr("y2", 510).attr("stroke", INK).attr("stroke-width", 3);
+  }
+
+  /* ---------- 22. covid shift ---------- */
+  function renderCovid(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Epic Sepsis Model at 24 hospitals as COVID arrived: census down 35%, share of patients alerting 9% to 21%, total alerts up 43%, accuracy not measured",
+      "Documented case. Three weeks before and after each health system's first COVID-19 case: hospital census fell 35%; the share of patients generating sepsis alerts each day rose from 9% to 21%; total daily alerts rose 43%. The study did not evaluate accuracy.");
+    label(svg, 440, 30, "3 WEEKS BEFORE \u2192 3 WEEKS AFTER FIRST COVID CASE");
+    var rows = [
+      { n: "hospital census", a: 100, b: 65, ta: "100", tb: "\u221235%", max: 150, c: INK },
+      { n: "patients alerting, per day", a: 9, b: 21, ta: "9%", tb: "21%", max: 30, c: RED },
+      { n: "total alerts, per day", a: 100, b: 143, ta: "100", tb: "+43%", max: 150, c: RED }
+    ];
+    rows.forEach(function (r, i) {
+      if (i >= k) return;
+      var y = 70 + i * 140, wmax = 780, g = svg.append("g");
+      txt(g, 0, y + 50, r.n, { size: 28 });
+      var wa = wmax * r.a / r.max, wb = wmax * r.b / r.max;
+      g.append("rect").attr("x", 440).attr("y", y + 10).attr("width", wa).attr("height", 36).attr("fill", FAMILIAR);
+      txt(g, 440 + wa + 12, y + 38, r.ta, { size: 24, family: MONO, fill: MUTED });
+      var bb = g.append("rect").attr("x", 440).attr("y", y + 56).attr("width", wb).attr("height", 36).attr("fill", r.c);
+      var tb = txt(g, 440 + wb + 12, y + 84, r.tb, { size: 28, weight: 700, family: MONO, fill: r.c });
+      if (A(anim, k, i + 1)) { fadeIn(g, 0, 300); bb.attr("width", wa).transition().delay(300).duration(900).ease(d3.easeCubicInOut).attr("width", wb); fadeIn(tb, 1100, 300); }
+    });
+    if (k >= 3) {
+      var y = 490, g = svg.append("g");
+      txt(g, 0, y + 50, "were the alerts right?", { size: 28, weight: 700 });
+      g.append("rect").attr("x", 440.5).attr("y", y + 10.5).attr("width", 780).attr("height", 82).attr("fill", "#FFFFFF").attr("stroke", BASE).attr("stroke-width", 2).attr("stroke-dasharray", "8 8");
+      txt(g, 830, y + 62, "not measured", { size: 30, weight: 700, fill: MUTED, anchor: "middle" });
+      if (A(anim, k, 3)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- 23. what 70% should mean ---------- */
+  var S70 = { a: new Set(shuffle(d3.range(100), rng(70)).slice(0, 70)), b: new Set(shuffle(d3.range(100), rng(40)).slice(0, 40)) };
+  function renderSeventy(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Two models each say 70% on 100 cases: 70 come true for the calibrated one, 40 for the overconfident one",
+      "Illustrative data. Model 1 says 70% on 100 cases and 70 turn out positive. Model 2 says 70% on 100 cases and 40 turn out positive.");
+    [{ x: 40, n: "MODEL 1", set: S70.a, res: "70 of 100", verdict: "calibrated", c: INK, step: 1 }, { x: 740, n: "MODEL 2", set: S70.b, res: "40 of 100", verdict: "overconfident", c: RED, step: 2 }].forEach(function (m) {
+      var g = svg.append("g");
+      label(g, m.x, 30, m.n);
+      txt(g, m.x, 76, "said 70%", { size: 30, weight: 700 });
+      var on = k >= m.step;
+      d3.range(100).forEach(function (i) {
+        var x = m.x + 20 + (i % 10) * 40, y = 120 + Math.floor(i / 10) * 40, pos = on && m.set.has(i);
+        var c = g.append("circle").attr("cx", x).attr("cy", y).attr("r", 13).attr("fill", pos ? INK : "#FFFFFF").attr("stroke", on && !pos ? FAMILIAR : INK).attr("stroke-width", 2);
+        if (A(anim, k, m.step)) { var j = (i * 37) % 100; if (pos) c.attr("fill", "#FFFFFF").transition().delay(j * 14).duration(150).attr("fill", INK); else c.attr("stroke", INK).transition().delay(j * 14).duration(150).attr("stroke", FAMILIAR); }
+      });
+      if (on) {
+        var r = g.append("g");
+        txt(r, m.x + 440, 300, m.res.split(" ")[0], { size: 72, weight: 700, family: MONO, fill: m.c });
+        txt(r, m.x + 440, 340, "of 100 came true", { size: 22, fill: MUTED });
+        txt(r, m.x + 440, 390, m.verdict, { size: 28, weight: 700, fill: m.c });
+        if (A(anim, k, m.step)) fadeIn(r, 1400, 300);
+      }
+    });
+  }
+
+  /* ---------- 24 & 25. reliability ---------- */
+  var sig = function (z) { return 1 / (1 + Math.exp(-z)); }, logit = function (p) { return Math.log(p / (1 - p)); };
+  var RB = d3.range(10).map(function (i) { var p = 0.05 + i * 0.1; return { p: p, acc: sig(logit(p) / 1.4) }; });
+  function relAxes(g, x, y, x0, x1, y0, y1) {
+    g.append("rect").attr("x", x0).attr("y", y1).attr("width", x1 - x0).attr("height", y0 - y1).attr("fill", "none").attr("stroke", BASE);
+    g.append("line").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x(1)).attr("y2", y(1)).attr("stroke", BASE).attr("stroke-width", 2).attr("stroke-dasharray", "6 6");
+    [0, 0.5, 1].forEach(function (v) { txt(g, x(v), y0 + 30, v.toFixed(1), { size: 17, family: MONO, fill: MUTED, anchor: "middle" }); txt(g, x0 - 14, y(v) + 6, v.toFixed(1), { size: 17, family: MONO, fill: MUTED, anchor: "end" }); });
+    txt(g, (x0 + x1) / 2, y0 + 64, "stated probability", { size: 20, fill: MUTED, anchor: "middle" });
+    txt(g, x0, y1 - 16, "actual frequency", { size: 20, fill: MUTED });
+  }
+  function renderReliab(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Reliability diagram: near the diagonal in the middle, overconfident at the extremes",
+      "Illustrative data. Ten confidence bins. In the middle the actual frequency matches the stated probability. At 0.95 stated, only 0.89 come true; at 0.05 stated, 0.11 come true.");
+    var x0 = 300, x1 = 790, y0 = 550, y1 = 60, x = d3.scaleLinear().domain([0, 1]).range([x0, x1]), y = d3.scaleLinear().domain([0, 1]).range([y0, y1]);
+    if (k >= 1) [[0, 0.2], [0.8, 1]].forEach(function (r) { svg.append("rect").attr("x", x(r[0])).attr("y", y1).attr("width", x(r[1]) - x(r[0])).attr("height", y0 - y1).attr("fill", TINT); });
+    relAxes(svg, x, y, x0, x1, y0, y1);
+    txt(svg, x(0.62), y(0.68), "calibrated", { size: 20, fill: MUTED, anchor: "end" });
+    var line = svg.append("path").attr("d", d3.line()(RB.map(function (b) { return [x(b.p), y(b.acc)]; }))).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+    var pts = RB.map(function (b, i) { var hot = k >= 1 && (b.p > 0.8 || b.p < 0.2); return svg.append("circle").attr("cx", x(b.p)).attr("cy", y(b.acc)).attr("r", 10).attr("fill", hot ? RED : INK); });
+    if (A(anim, k, 0)) { drawIn(line, 0, 1500); pts.forEach(function (c, i) { fadeIn(c, i * 150, 150); }); }
+    if (k >= 1) {
+      var L = svg.append("g");
+      txt(L, 900, 150, "says 95%", { size: 30 });
+      txt(L, 900, 196, "right 89%", { size: 30, weight: 700, fill: RED });
+      txt(L, 900, 300, "overconfident", { size: 30, weight: 700, fill: RED });
+      txt(L, 900, 336, "at the extremes", { size: 26, fill: RED });
+      if (A(anim, k, 1)) { svg.selectAll("rect").filter(function () { return d3.select(this).attr("fill") === TINT; }).each(function () { fadeIn(d3.select(this), 0, 400); }); fadeIn(L, 300, 300); }
+    }
+  }
+  function renderTemp(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Temperature scaling moves the points onto the diagonal without changing the ranking; after a shift they peel off again",
+      "Illustrative data, T = 1.4. Dividing logits by T lowers each stated probability so the points land on the diagonal. Five ranked cases change scores but keep their order. After the data shifts, the points fall below the diagonal again.");
+    var x0 = 120, x1 = 610, y0 = 550, y1 = 60, x = d3.scaleLinear().domain([0, 1]).range([x0, x1]), y = d3.scaleLinear().domain([0, 1]).range([y0, y1]);
+    relAxes(svg, x, y, x0, x1, y0, y1);
+    var T = 1.4, after = k >= 1, shifted = k >= 2;
+    var px = function (b) { return after ? sig(logit(b.p) / T) : b.p; }, py = function (b) { return shifted ? sig(logit(b.acc) - 0.9) : b.acc; };
+    var lineFn = function (fx, fy) { return d3.line()(RB.map(function (b) { return [x(fx(b)), y(fy(b))]; })); };
+    var line = svg.append("path").attr("d", lineFn(px, py)).attr("fill", "none").attr("stroke", shifted ? RED : INK).attr("stroke-width", 2.5);
+    var pts = RB.map(function (b) { return svg.append("circle").attr("cx", x(px(b))).attr("cy", y(py(b))).attr("r", 9).attr("fill", shifted ? RED : INK); });
+    var D = svg.append("g");
+    label(D, 760, 80, "TEMPERATURE");
+    var tv = txt(D, 760, 140, "T = " + (after ? "1.4" : "1.0"), { size: 44, weight: 700, family: MONO });
+    label(svg, 1060, 80, "FIVE CASES, RANKED");
+    var cases = [0.99, 0.97, 0.93, 0.88, 0.81];
+    var cv = cases.map(function (p, i) {
+      var y2 = 140 + i * 58;
+      txt(svg, 1060, y2, "#" + (i + 1), { size: 26, family: MONO, fill: MUTED });
+      return txt(svg, 1130, y2, (after ? sig(logit(p) / T) : p).toFixed(2), { size: 34, weight: 700, family: MONO });
+    });
+    if (shifted) { txt(svg, 760, 470, "after the data shifts", { size: 28, weight: 700, fill: RED }); txt(svg, 760, 508, "same T, stale again", { size: 24, fill: RED }); }
+    else if (after) { txt(svg, 760, 470, "on the diagonal", { size: 28, weight: 700 }); txt(svg, 760, 508, "order unchanged", { size: 24, fill: MUTED }); }
+    if (A(anim, k, 1)) {
+      line.attr("d", lineFn(function (b) { return b.p; }, py)).transition().delay(200).duration(1400).ease(d3.easeCubicInOut).attr("d", lineFn(px, py));
+      pts.forEach(function (c, i) { c.attr("cx", x(RB[i].p)).transition().delay(200).duration(1400).ease(d3.easeCubicInOut).attr("cx", x(px(RB[i]))); });
+      tweenNum(tv, 1.0, 1.4, function (v) { return "T = " + v.toFixed(1); }, 200, 1400);
+      cv.forEach(function (t, i) { tweenNum(t, cases[i], sig(logit(cases[i]) / T), function (v) { return v.toFixed(2); }, 200, 1400); });
+    }
+    if (A(anim, k, 2)) {
+      var pyU = function (b) { return b.acc; };
+      line.attr("d", lineFn(px, pyU)).attr("stroke", INK).transition().delay(200).duration(1200).ease(d3.easeCubicInOut).attr("d", lineFn(px, py)).attr("stroke", RED);
+      pts.forEach(function (c, i) { c.attr("cy", y(RB[i].acc)).attr("fill", INK).transition().delay(200).duration(1200).ease(d3.easeCubicInOut).attr("cy", y(py(RB[i]))).attr("fill", RED); });
+    }
+  }
+
+  /* ---------- 26. intervals ---------- */
+  var IV = (function () { var r = rng(90), miss = new Set(shuffle(d3.range(20), r).slice(0, 10)); return d3.range(20).map(function (i) { var c = 0.3 + r() * 0.4, w = 0.08 + r() * 0.1, inside = !miss.has(i); var t = inside ? c + (r() - 0.5) * w * 1.6 : (r() < 0.5 ? c - w - 0.05 - r() * 0.15 : c + w + 0.05 + r() * 0.15); return { lo: c - w, hi: c + w, t: Math.min(0.97, Math.max(0.03, t)), hit: inside }; }); })();
+  function renderIntervals(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Twenty 90% intervals; the true values land inside only 10 of them",
+      "Illustrative data. Twenty forecasting intervals, each meant to contain the truth 90% of the time. When the true values arrive, 10 of 20 fall inside.");
+    var x = d3.scaleLinear().domain([0, 1]).range([80, 1000]);
+    IV.forEach(function (d, i) {
+      var y = 30 + i * 28;
+      svg.append("line").attr("x1", 80).attr("x2", 1000).attr("y1", y).attr("y2", y).attr("stroke", GRID);
+      svg.append("rect").attr("x", x(d.lo)).attr("y", y - 7).attr("width", x(d.hi) - x(d.lo)).attr("height", 14).attr("fill", FAMILIAR);
+      if (k >= 1) {
+        var c = svg.append("circle").attr("cx", x(d.t)).attr("cy", y).attr("r", 8).attr("fill", d.hit ? INK : RED);
+        if (A(anim, k, 1)) c.attr("cy", y - 40).attr("opacity", 0).transition().delay(i * 130).duration(300).ease(d3.easeCubicIn).attr("cy", y).attr("opacity", 1);
+      }
+    });
+    label(svg, 1080, 60, "MEANT TO CONTAIN");
+    txt(svg, 1080, 120, "18 of 20", { size: 44, weight: 700, family: MONO, fill: MUTED });
+    if (k >= 1) {
+      var R = svg.append("g");
+      label(R, 1080, 230, "ACTUALLY CONTAINED");
+      txt(R, 1080, 290, "10 of 20", { size: 44, weight: 700, family: MONO, fill: RED });
+      if (A(anim, k, 1)) fadeIn(R, 20 * 130 + 200, 300);
+    }
+  }
+
+  /* ---------- 28. cauchy ---------- */
+  var CAU = (function () {
+    var N = 2000;
+    function gaussRun(seed) { var r = rng(seed), s = 0; return d3.range(1, N + 1).map(function (n) { var u = Math.max(1e-9, r()), v = r(); s += Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); return s / n; }); }
+    function cauchyRun(seed) { var r = rng(seed), s = 0; return d3.range(1, N + 1).map(function (n) { s += Math.tan(Math.PI * (r() - 0.5)); return s / n; }); }
+    var best = null;
+    for (var seed = 1; seed < 400 && !best; seed++) {
+      var c = cauchyRun(seed), calm = true, jump = 0;
+      for (var n = 200; n < 1100; n++) if (Math.abs(c[n]) > 1.2) { calm = false; break; }
+      if (!calm) continue;
+      for (var m = 1200; m < 1800; m++) jump = Math.max(jump, Math.abs(c[m] - c[m - 1]));
+      if (jump > 1.5 && Math.abs(c[N - 1]) < 4) best = c;
+    }
+    return { g: gaussRun(3), c: best || cauchyRun(1), N: N };
+  })();
+  function renderCauchy(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Running mean of Gaussian samples settles at zero; running mean of Cauchy samples jumps late",
+      "Seeded simulation of 2,000 draws each. The Gaussian running mean converges toward zero. The Cauchy running mean looks settled for over a thousand draws, then a single extreme draw moves it far away.");
+    var m = { l: 100, r: 160, t: 30, b: 80 }, iw = W - m.l - m.r, ih = 620 - m.t - m.b;
+    var g = svg.append("g").attr("transform", "translate(" + m.l + "," + m.t + ")");
+    var x = d3.scaleLinear().domain([1, CAU.N]).range([0, iw]), y = d3.scaleLinear().domain([-4, 4]).range([ih, 0]).clamp(true);
+    [-4, -2, 0, 2, 4].forEach(function (v) { g.append("line").attr("x1", 0).attr("x2", iw).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", v === 0 ? BASE : GRID); txt(g, -14, y(v), String(v), { size: 17, family: MONO, fill: MUTED, anchor: "end", dy: "0.35em" }); });
+    [1, 500, 1000, 1500, 2000].forEach(function (v) { txt(g, x(v), ih + 30, String(v), { size: 17, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(g, iw / 2, ih + 66, "number of draws", { size: 19, fill: MUTED, anchor: "middle" });
+    txt(g, 0, -10, "running average", { size: 19, fill: MUTED });
+    var line = function (arr) { return d3.line().x(function (v, i) { return x(i + 1); }).y(function (v) { return y(v); })(arr); };
+    var gp = g.append("path").attr("d", line(CAU.g)).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+    txt(g, iw + 14, y(CAU.g[CAU.N - 1]) + 6, "Gaussian", { size: 22, weight: 700 });
+    if (A(anim, k, 0)) drawIn(gp, 0, 1600);
+    if (k >= 1) {
+      var cp = g.append("path").attr("d", line(CAU.c)).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2.5);
+      var cl = txt(g, iw + 14, y(CAU.c[CAU.N - 1]) + 6, "Cauchy", { size: 22, weight: 700, fill: RED });
+      if (A(anim, k, 1)) { cp.attr("stroke-dasharray", null); var L = cp.node().getTotalLength(); cp.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L).transition().duration(3200).ease(d3.easeLinear).attr("stroke-dashoffset", 0); fadeIn(cl, 3200, 300); }
+    }
+  }
+
+  /* ---------- 29. tail ---------- */
+  var TL = (function () { var r = rng(77); return d3.range(1000).map(function () { var u = Math.max(1e-9, r()), v = r(); var z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); return { c: Math.exp(Math.log(30) + 0.8 * z), j: r() }; }); })();
+  function renderTail(el, k, anim) {
+    var svg = svgFor(el, W, 600, "A thousand small error costs average about $40; one catastrophic cost moves the average to thousands",
+      "Illustrative data. 1,000 error costs cluster between a few dollars and a few hundred; the average is about forty dollars. One catastrophic error costing five million dollars moves the average above five thousand.");
+    var x = d3.scaleLog().domain([1, 1e7]).range([80, 1320]), base = 440;
+    svg.append("line").attr("x1", 80).attr("x2", 1320).attr("y1", base).attr("y2", base).attr("stroke", BASE);
+    [[1, "$1"], [100, "$100"], [1e4, "$10K"], [1e6, "$1M"], [1e7, "$10M"]].forEach(function (t) { svg.append("line").attr("x1", x(t[0])).attr("x2", x(t[0])).attr("y1", base).attr("y2", base + 8).attr("stroke", BASE); txt(svg, x(t[0]), base + 34, t[1], { size: 17, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(svg, 1320, base + 70, "cost of one wrong output, log scale", { size: 19, fill: MUTED, anchor: "end" });
+    svg.append("path").attr("d", dotPath(TL.map(function (d) { return [x(d.c), base - 40 - d.j * 180]; }), 3.5)).attr("fill", INK).attr("opacity", 0.55);
+    var mean0 = d3.mean(TL, function (d) { return d.c; }), cat = 5e6, mean1 = (mean0 * 1000 + cat) / 1001;
+    var mx = k >= 1 ? mean1 : mean0;
+    var M = svg.append("g");
+    var ml = M.append("line").attr("x1", x(mx)).attr("x2", x(mx)).attr("y1", 120).attr("y2", base).attr("stroke", RED).attr("stroke-width", 3);
+    var mt = txt(M, x(mx), 100, "average $" + d3.format(",")(Math.round(mx)), { size: 28, weight: 700, family: MONO, fill: RED, anchor: "middle" });
+    label(svg, 80, 40, "1,000 WRONG OUTPUTS");
+    if (k >= 1) {
+      var C = svg.append("g");
+      C.append("circle").attr("cx", x(cat)).attr("cy", base - 60).attr("r", 18).attr("fill", RED);
+      txt(C, x(cat), base - 96, "one catastrophic error", { size: 24, weight: 700, fill: RED, anchor: "middle" });
+      if (A(anim, k, 1)) {
+        C.attr("transform", "translate(0,-200)").attr("opacity", 0).transition().duration(500).ease(d3.easeCubicIn).attr("transform", "translate(0,0)").attr("opacity", 1);
+        ml.attr("x1", x(mean0)).attr("x2", x(mean0)).transition().delay(600).duration(900).ease(d3.easeCubicInOut).attr("x1", x(mean1)).attr("x2", x(mean1));
+        mt.attr("x", x(mean0)).transition().delay(600).duration(900).ease(d3.easeCubicInOut).attr("x", x(mean1))
+          .tween("text", function () { var it = d3.interpolate(mean0, mean1), node = this; return function (t) { node.textContent = "average $" + d3.format(",")(Math.round(it(t))); }; });
+      }
+    }
+  }
+
+  /* ---------- 30. four questions ---------- */
+  var FOURQ = [{ m: "BASE RATE", f: "unknown" }, { m: "CALIBRATION", f: "no curve on this data" }, { m: "COST OF ERROR", f: "one miss could be catastrophic" }, { m: "WHAT CHANGED", f: "trained on last year's cases" }];
+  function renderFour(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Four questions probe the score 0.94",
+      "Conceptual illustration. Four probes hit a 0.94 score. Base rate: unknown. Calibration: no curve on this data. Cost of error: one miss could be catastrophic. What changed: trained on last year's cases.");
+    var c = svg.append("g");
+    c.append("rect").attr("x", 0.5).attr("y", 150.5).attr("width", 520).attr("height", 300).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, 24, 196, "MODEL SCORE");
+    txt(c, 24, 330, "0.94", { size: 120, weight: 700, family: MONO });
+    FOURQ.forEach(function (d, i) {
+      if (i >= k) return;
+      var y = 110 + i * 132, ty = Math.min(Math.max(y, 170), 430), g = svg.append("g");
+      var probe = g.append("path").attr("d", "M806," + (y + 20) + " C700," + (y + 20) + " 640," + ty + " 526," + ty).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2);
+      var tip = g.append("circle").attr("cx", 526).attr("cy", ty).attr("r", 5).attr("fill", RED);
+      var sq = g.append("rect").attr("x", 818).attr("y", y + 13).attr("width", 14).attr("height", 14).attr("fill", RED);
+      var ml = label(g, 854, y + 4, (i + 1) + ". " + d.m);
+      var fl = txt(g, 854, y + 40, d.f, { size: 30, weight: 700, fill: RED });
+      if (A(anim, k, i + 1)) { fadeIn(sq, 0, 150); fadeIn(ml, 0, 200); drawIn(probe, 150, 400); fadeIn(tip, 520, 120); fadeIn(fl, 650, 300); }
+    });
+  }
+
+  var BUILDS = {
+    score094: { steps: 2, render: renderScore094 },
+    priors: { steps: 2, render: renderPriors },
+    area: { steps: 2, render: renderArea },
+    interp3: { steps: 3, render: renderInterp3 },
+    condition: { steps: 2, render: renderCondition },
+    chain: { steps: 2, render: renderChain },
+    fleet: { steps: 3, render: renderFleet },
+    prompt: { steps: 0, render: renderPrompt },
+    count10k: { steps: 3, render: renderCount },
+    areaBayes: { steps: 2, render: renderAreaBayes },
+    scales: { steps: 2, render: renderScales },
+    fleetBack: { steps: 1, render: renderFleetBack },
+    ppv: { steps: 1, render: renderPpv },
+    fatigue: { steps: 2, render: renderFatigue },
+    sepsisPPV: { steps: 0, render: renderSepsisPPV },
+    struts: { steps: 3, render: renderStruts },
+    covid: { steps: 3, render: renderCovid },
+    seventy: { steps: 2, render: renderSeventy },
+    reliab: { steps: 1, render: renderReliab },
+    temp: { steps: 2, render: renderTemp },
+    intervals: { steps: 1, render: renderIntervals },
+    cauchy: { steps: 1, render: renderCauchy },
+    tail: { steps: 1, render: renderTail },
+    four: { steps: 4, render: renderFour }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

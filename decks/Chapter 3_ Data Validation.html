@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Validation | Chapter 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Data validation">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="Data validation">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 3</p>
+      <h1 class="t-opening rise g2">Data validation</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">Reconstructing the frame behind a dataset</p>
+      <div class="speaker-notes" hidden><p>What the histograms can see, and the failures that live in everything else. Before the model there is data; before the data there are choices about what to record, what to include, how to join, where to stop. That's the epistemic frame, and it's almost never written down.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Thirty seconds, one clean table">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Opening</p>
+      <h2 class="t-chart">Thirty seconds, one clean table</h2>
+      <div class="diagram build" data-build="aiAssemble" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the version you'll actually meet. Ask an AI to pull the ticketing records, join them to the CRM on customer ID, and hand back one clean table, then run an exploratory pass. Thirty seconds later: 79,400 rows, tidy types, a clean report.</p>
+        <p><strong>Step 1:</strong> the artifact has already made a dozen decisions for you, and the pass you just ran couldn't see most of them. The join dropped rows. The types were inferred, not verified. One "clean" column is somebody else's model output. And 79,400 isn't a fact about the world; it's the residue of a process, and nobody wrote down what N was supposed to be.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The clean dataset">
+      <div class="rule"></div>
+      <span class="evidence">Composite case</span>
+      <p class="eyebrow">A dataset that destroyed a deployment</p>
+      <h2 class="t-chart">The clean dataset</h2>
+      <div class="diagram build" data-build="join" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p>A composite, built from silent-join failures I've watched more than once, not one sourced incident: read it as a mechanism. <strong>Step 1:</strong> three source systems joined on a shared ID. A 4% drop rate, not spread evenly: one subpopulation had its identifier entered differently in one system years ago. Those rows fail the join and vanish.</p>
+        <p><strong>Step 2:</strong> the EDA report is spotless. No missing values. You can't compute the missingness of rows that never existed.</p>
+        <p><strong>Step 3:</strong> deployed against the full population, the model does predictably worse on the group it never saw. The team retrained, tuned, swapped architectures. The failure wasn't in the model.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Why N rows">
+      <div class="rule"></div>
+      <p class="eyebrow rise">The question</p>
+      <h2 class="t-intro rise g2">Why are there exactly N rows?</h2>
+      <div class="speaker-notes" hidden><p>What was N supposed to be? What's the difference between what was supposed to be there and what is? Taken seriously, that one question would have surfaced the join failure in the first hour. Treat every dataset as a recording made by an instrument under conditions, and interview it.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Shadows on the wall">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The classical move: Plato's Cave</p>
+      <h2 class="t-chart">EDA describes the shadows</h2>
+      <div class="diagram build" data-build="cave" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a dataset is shadows on a wall, cast by a particular recording instrument under particular conditions. Procedural EDA describes the shadows with great precision.</p>
+        <p><strong>Step 1:</strong> it tells you nothing about the fire, the objects, or the wall. The interrogation is the work of turning around: what was recorded, what wasn't, why, by whom, under what assumptions about what was worth recording?</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The procedural pass">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">The procedural pass</h2>
+      <p class="sub-section rise g3">Run it first. Then ask the harder questions.</p>
+      <div class="speaker-notes" hidden><p>The procedural pass isn't optional. Skip the histograms and you miss what they'd catch and invent concerns they'd dismiss. Tools rotate every few years; the diagnostic logic doesn't.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Classify before you plot">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Step 0</p>
+      <h2 class="t-chart">Classify before you plot</h2>
+      <div class="diagram build" data-build="types" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> zip_code read as a number. A histogram, a mean. Arithmetic on zip codes is meaningless.</p>
+        <p><strong>Step 1:</strong> classified correctly as categorical nominal: frequencies, sorted. The right plot depends entirely on the column's type, and treating a categorical column as numeric is the most dangerous classification error. Read the schema documentation first.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Missing isn't one thing">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Missingness</p>
+      <h2 class="t-chart">Missing isn't one thing</h2>
+      <div class="diagram build" data-build="mnar" style="flex-basis:640px"></div>
+      <p class="source">Rubin, "Inference and Missing Data," Biometrika, 1976; Little &amp; Rubin, 1987</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, MCAR:</strong> missing completely at random, like a sensor dropping readings. Safe to impute.</p>
+        <p><strong>Step 2, MAR:</strong> missingness depends on something you can see. Younger respondents skip the income question more. Manageable.</p>
+        <p><strong>Step 3, MNAR:</strong> missingness depends on the value itself. High earners don't report income; the sickest patients leave the study. The observed data looks fine and its average is biased in exactly the direction you can't measure. EDA won't detect it; you find it by thinking about who wouldn't report and why.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Stripes mean structure">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Missingness</p>
+      <h2 class="t-chart">Stripes mean structure</h2>
+      <div class="diagram build" data-build="missingno" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> a missingness matrix: rows down, columns across, dark where a value is missing. Scattered gaps look random.</p>
+        <p><strong>Step 1:</strong> gaps that line up across two columns in the same rows. Either both come from one source that sometimes fails, or a subpopulation systematically lacks these values. Either way, it's a question about what you can't see.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Seen together, not apart">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Bivariate</p>
+      <h2 class="t-chart">Seen together, not apart</h2>
+      <div class="diagram build" data-build="scatter" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> age and salary, each on its own. Both histograms look fine.</p>
+        <p><strong>Step 1:</strong> plot them together.</p>
+        <p><strong>Step 2:</strong> 40 records at age zero with salaries. Too few to show as a spike in a 10,000-row histogram, obvious in the scatter. Some problems only exist in the relationship. And remember: a Pearson correlation near zero doesn't mean independence; y = x² has none.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Count by week">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Temporal</p>
+      <h2 class="t-chart">Count by week</h2>
+      <div class="diagram build" data-build="weekly" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> record counts per week, the first temporal diagnostic.</p>
+        <p><strong>Step 1:</strong> a sharp drop is always a finding. Maybe a holiday. Maybe the source system was down, a batch job failed, a collection method changed, or a pandemic hit, and the people who stopped generating data are now missing from your training set.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Outliers are triage">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Outliers</p>
+      <h2 class="t-chart">Outliers are triage, not removal</h2>
+      <div class="diagram build" data-build="outliers" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the IQR rule flags candidates beyond Q1 − 1.5·IQR and Q3 + 1.5·IQR. Prefer it to z-scores when the data may already be contaminated, because the IQR isn't pulled by the extremes.</p>
+        <p><strong>Step 2:</strong> every flag needs a decision. A decimal-point error. A real CEO salary. A sentinel code meaning "unknown." The method flags; domain knowledge makes the call.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What histograms can't see">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The blind spot</p>
+      <h2 class="t-chart">What histograms can't see</h2>
+      <div class="diagram build" data-build="blind" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the procedural pass sees everything written in the dataset.</p>
+        <p><strong>Step 1:</strong> it can't see what was never written: rows dropped in a join, the gap between the label and what it claims to measure, columns that are someone else's model output, people who couldn't generate data at all. Not a tool failure; a property of what EDA is.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Marks and channels">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Marks and channels</h2>
+      <p class="sub-section rise g3">The grammar under every plot</p>
+      <div class="speaker-notes" hidden><p>Why some representations work and others mislead, for reading your own EDA output and other people's.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Every chart is marks and channels">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Marks and channels</p>
+      <h2 class="t-chart">Every chart is marks and channels</h2>
+      <div class="diagram build" data-build="marks" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> marks are geometric primitives: points, lines, areas. Here, one point per row.</p>
+        <p><strong>Step 2:</strong> channels are the visual properties that encode data: horizontal position, vertical position, color hue. Ask which channels are active and whether each fits its data type.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Same numbers, five channels">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Channel effectiveness</p>
+      <h2 class="t-chart">Same numbers, five channels</h2>
+      <div class="diagram build" data-build="channels" style="flex-basis:640px"></div>
+      <p class="source">Cleveland &amp; McGill, "Graphical Perception," JASA, 1984</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the same two values, 40 and 50, encoded five ways. Ask the room which pair is easiest to compare.</p>
+        <p><strong>Step 1:</strong> the ranking from Cleveland and McGill's perceptual studies: position, then length, then angle, area, luminance. We read length almost exactly and systematically underestimate area (Stevens' power law). That's why scatter plots and histograms read well, heatmaps are overview tools, and pie charts lose to sorted bars.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Size implies order">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Expressiveness</p>
+      <h2 class="t-chart">Size implies order</h2>
+      <div class="diagram build" data-build="expressive" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> department encoded with hue: categories, no order implied. Correct.</p>
+        <p><strong>Step 2:</strong> the same department encoded with size. Now one department looks like "more." The data is all there; the encoding lies. Expressiveness: match the channel to the data type. Effectiveness: give the most important variable the strongest channel.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Hidden assumptions">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">Hidden assumptions</h2>
+      <p class="sub-section rise g3">Failures that pass every check</p>
+      <div class="speaker-notes" hidden><p>Six structural failures that almost never show up in procedural EDA and almost always show up in deployment.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Six silent failures">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Structural assumptions</p>
+      <h2 class="t-chart">Six silent failures</h2>
+      <div class="diagram build" data-build="six" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p>One per step. <strong>Sampling:</strong> you train on whoever was easy to reach and deploy against everyone. <strong>Time window:</strong> trained on the past, deployed in a shifted present. <strong>Label:</strong> re-arrest isn't crime; a click isn't interest. <strong>Missing not at random:</strong> the value decides whether it's recorded. <strong>Feature engineering:</strong> customer_lifetime_value is somebody's old model, baked into your inputs. <strong>Access boundary:</strong> the data reaches past its schema.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Datasheets for datasets">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">An instrument that already exists</p>
+      <h2 class="t-chart">Datasheets for datasets</h2>
+      <div class="diagram build" data-build="datasheets" style="flex-basis:560px"></div>
+      <p class="source">Gebru et al., "Datasheets for Datasets," Communications of the ACM, 2021</p>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> if you want a checklist rather than a doctrine: questions grouped into seven sections that follow the dataset's life: motivation, composition, collection process, preprocessing and labeling, uses, distribution, maintenance. The authors recommend reading them before any data is collected. Inheriting a dataset? The answers nobody can give you are themselves findings.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The boundary isn't the schema">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The access assumption</p>
+      <h2 class="t-chart">The boundary isn't the schema</h2>
+      <div class="diagram build" data-build="boundary" style="flex-basis:640px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> an agent is given an email corpus to answer queries. The team drew the boundary at the corpus.</p>
+        <p><strong>Step 1:</strong> the messages contain phone numbers, addresses, card fragments, references to internal documents outside the corpus, and people who never consented to any of this.</p>
+        <p><strong>Step 2:</strong> the agent's real data world is the corpus plus everything its contents touch. No access control was violated. Related documented case: Agents of Chaos, Case Study #3, where forwarding full emails disclosed an SSN and a bank account.</p>
+        <p><strong>Step 3:</strong> bound the claim honestly. It's sharpest for reference-rich data, email, documents, chat logs, and near-absent for a self-contained table of sensor readings. A spectrum, not a universal law.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Interrogation">
+      <p class="eyebrow rise">Part four</p>
+      <h2 class="t-section rise g2">Interrogation</h2>
+      <p class="sub-section rise g3">Reconstructing the epistemic frame</p>
+      <div class="speaker-notes" hidden><p>The procedural EDA doesn't change. The interrogation is what's added.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Six steps">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The procedure</p>
+      <h2 class="t-chart">Six steps</h2>
+      <div class="diagram build" data-build="sixsteps" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> read the metadata and lock your prediction of the frame, before any plot. Then run the procedural EDA.</p>
+        <p><strong>Step 2:</strong> the work EDA doesn't do. Test the metadata against the data. Ask what isn't there. Trace one row end to end.</p>
+        <p><strong>Step 3:</strong> write the frame as you now understand it, and compare it to your locked prediction.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The gap is a finding">
+      <div class="rule"></div>
+      <span class="evidence">Illustrative data</span>
+      <p class="eyebrow">Step 3</p>
+      <h2 class="t-chart">The gap is a finding</h2>
+      <div class="diagram build" data-build="nrows" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the documentation says a full year of records.</p>
+        <p><strong>Step 1:</strong> the row count.</p>
+        <p><strong>Step 2:</strong> it's consistent with about nine months. That gap is a finding. Pursue it.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Trace one row">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Step 5</p>
+      <h2 class="t-chart">Trace one row</h2>
+      <div class="diagram build" data-build="trace" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Pick one row at random and follow its values back to the source systems, one step per hop. A renamed field. A type cast. A value truncated somewhere upstream. Doing this once, on a real dataset, is an education that lasts a career: almost every dataset traced this way turns up at least one surprise. Honest caveat: this needs source-system access. For inherited, third-party, or foundation-model data the sources are unreachable, and the step becomes "document the opacity," which is itself a finding.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The gap is the learning">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Step 6</p>
+      <h2 class="t-chart">The gap is the learning</h2>
+      <div class="diagram build" data-build="gapLearn" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the frame you end up with. Without a prediction it feels obvious in retrospect.</p>
+        <p><strong>Step 1:</strong> lay your locked prediction beside it. The differences are what you learned. Without the lock, the gap doesn't exist.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="What to hand the AI">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Strategic delegation</p>
+      <h2 class="t-chart">What to hand the AI</h2>
+      <div class="diagram build" data-build="delegate" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, delegate freely:</strong> plots, summary statistics, missingness tables, outlier flags. Determinate outputs; errors show.</p>
+        <p><strong>Step 2, verify first:</strong> any claim about what the data means, why a value is missing, what's "normal" here. It knows the math, not your domain.</p>
+        <p><strong>Step 3, don't delegate:</strong> the frame reconstruction, the prediction lock, row tracing, boundary scoping. An AI-written frame starts from the same documentation you did; it sounds thoughtful and contains no information. This is the solve-verify asymmetry made into a tool: the AI solves faster than you ever could; verifying what its artifacts are evidence of stays human. Procedural EDA optimizes for speed and coverage of visible pathologies; the frame reconstruction catches the invisible failures that actually break deployments. You need both.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Ask what the data is evidence of">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Takeaway</p>
+      <h2 class="t-closing rise g2">Clean of what histograms can see.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>A dataset isn't a faithful recording of the world. It's an artifact, shaped by what its recording instrument could and couldn't see. A clean EDA report means the data is clean of the things histograms can see. Validation asks what it's actually evidence of.</p>
+        <p>What would change my mind: an automated pipeline that reliably surfaces these structural failures, including access-boundary leaks, without per-dataset tuning. Next, Chapter 4: a classifier calls a panda a panda, an invisible perturbation makes it say gibbon, and the question moves one layer up: what did the model actually learn?</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function scoreCard(g, x, y, w, h, big) {
+    var c = g.append("g");
+    c.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, x + 24, y + 40, "TRIAGE SCORE");
+    txt(c, x + 24, y + 40 + (big ? 66 : 46), "Low acuity", { size: big ? 44 : 30 });
+    return c;
+  }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  var SEP = (function () {
+    var r = rng(11), idx = shuffle(d3.range(400), r);
+    var septic = idx.slice(0, 28), caught = septic.slice(0, 9), falseA = idx.slice(28, 91);
+    return { septic: new Set(septic), alerts: caught.concat(falseA), missed: septic.slice(9) };
+  })();
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function normals(seed, n, mu, sd) { var r = rng(seed); return d3.range(n).map(function () { var u = Math.max(1e-9, r()), v = r(); return mu + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }); }
+  function hist(g, vals, x0, y0, w, h, dom, bins, color) {
+    var x = d3.scaleLinear().domain(dom).range([x0, x0 + w]);
+    var b = d3.bin().domain(dom).thresholds(bins)(vals), mx = d3.max(b, function (d) { return d.length; });
+    b.forEach(function (d) { var bh = h * d.length / mx; g.append("rect").attr("x", x(d.x0) + 1).attr("y", y0 + h - bh).attr("width", Math.max(0, x(d.x1) - x(d.x0) - 2)).attr("height", bh).attr("fill", color || INK); });
+    g.append("line").attr("x1", x0).attr("x2", x0 + w).attr("y1", y0 + h).attr("y2", y0 + h).attr("stroke", BASE);
+    return x;
+  }
+
+  /* ---------- the clean dataset ---------- */
+  function renderJoin(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Three sources joined on an ID; one subpopulation's rows fail the join and vanish; the EDA is clean; the model fails on that group",
+      "Illustrative case. Three source systems feed a join. Rows from one subpopulation have inconsistently formatted IDs in one source, fail the join, and silently drop out. The merged dataset's EDA shows no missing values. In deployment the model performs worse on the missing subpopulation.");
+    ["SOURCE A", "SOURCE B", "SOURCE C"].forEach(function (n, i) {
+      var y = 40 + i * 140;
+      box(svg, 0, y, 220, 100, { fill: SUBTLE, stroke: FAMILIAR });
+      label(svg, 24, y + 36, n);
+      for (var j = 0; j < 8; j++) svg.append("rect").attr("x", 24 + j * 22).attr("y", y + 56).attr("width", 16).attr("height", 22).attr("fill", i === 2 && j > 5 ? RED : INK).attr("opacity", 0.85);
+      svg.append("path").attr("d", "M220," + (y + 50) + " C300," + (y + 50) + " 300,240 360,240").attr("fill", "none").attr("stroke", FAMILIAR).attr("stroke-width", 2);
+    });
+    svg.append("path").attr("d", "M360,190 L440,240 L360,290 Z").attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 2);
+    txt(svg, 380, 248, "join", { size: 20, weight: 700 });
+    box(svg, 520, 140, 300, 200);
+    label(svg, 544, 176, "MERGED DATASET");
+    for (var j = 0; j < 22; j++) svg.append("rect").attr("x", 544 + (j % 11) * 24).attr("y", 200 + Math.floor(j / 11) * 34).attr("width", 18).attr("height", 26).attr("fill", INK).attr("opacity", 0.85);
+    svg.append("path").attr("d", "M440,240 H504").attr("stroke", INK).attr("stroke-width", 2.5); arrowHead(svg, 520, 240, "right", INK);
+    if (k >= 1) {
+      var d = svg.append("g");
+      [0, 1].forEach(function (q) { d.append("rect").attr("x", 400 + q * 26).attr("y", 470 + q * 20).attr("width", 16).attr("height", 22).attr("fill", RED); });
+      d.append("path").attr("d", "M400,290 C400,360 410,420 420,460").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2).attr("stroke-dasharray", "4 6");
+      txt(d, 470, 492, "4% fail the join, all from one group", { size: 24, weight: 700, fill: RED });
+      txt(d, 470, 526, "IDs formatted differently in source C", { size: 20, fill: RED });
+      if (A(anim, k, 1)) { d.selectAll("rect").attr("transform", "translate(-20,-180)").attr("opacity", 0).transition().duration(900).ease(d3.easeCubicIn).attr("transform", "translate(0,0)").attr("opacity", 1); fadeIn(d.selectAll("path, text"), 600, 400); }
+    }
+    if (k >= 2) {
+      var e = svg.append("g");
+      box(e, 900, 40, 460, 240);
+      label(e, 924, 76, "EDA REPORT");
+      ["distributions", "missing values: 0%", "outliers"].forEach(function (s, i) { check(e, 940, 120 + i * 50, 12, INK); txt(e, 968, 130 + i * 50, s, { size: 26 }); });
+      if (A(anim, k, 2)) fadeIn(e, 0, 500);
+    }
+    if (k >= 3) {
+      var f = svg.append("g");
+      box(f, 900, 340, 460, 220, { fill: TINT, stroke: RED, sw: 2 });
+      label(f, 924, 376, "DEPLOYMENT", { fill: RED });
+      txt(f, 924, 430, "worse on the group", { size: 30, weight: 700, fill: RED });
+      txt(f, 924, 470, "it never saw", { size: 30, weight: 700, fill: RED });
+      txt(f, 924, 524, "the failure wasn't in the model", { size: 22, fill: RED });
+      if (A(anim, k, 3)) fadeIn(f, 0, 500);
+    }
+  }
+
+  /* ---------- classify before you plot ---------- */
+  function renderTypes(el, k, anim) {
+    var svg = svgFor(el, W, 620, "zip_code treated as a number gives a meaningless histogram and mean; classified as categorical it becomes a frequency chart",
+      "Conceptual illustration. Read as numeric, zip_code produces a histogram and a mean of 47,312, which mean nothing. Classified as categorical, it becomes a bar chart of the most frequent zip codes.");
+    var vals = normals(5, 400, 47000, 15000).map(function (v) { return Math.max(1000, Math.min(99000, v)); });
+    var L = svg.append("g");
+    label(L, 40, 40, "READ AS NUMERIC", { fill: k >= 1 ? FAMILIAR : MUTED });
+    var x = hist(L, vals, 40, 80, 560, 380, [0, 100000], 20, k >= 1 ? FAMILIAR : INK);
+    L.append("line").attr("x1", x(47312)).attr("x2", x(47312)).attr("y1", 70).attr("y2", 460).attr("stroke", RED).attr("stroke-width", 3);
+    txt(L, x(47312) + 12, 62, "mean zip code: 47,312", { size: 24, weight: 700, fill: RED });
+    txt(L, 40, 500, "zip_code", { size: 24, family: MONO });
+    if (k >= 1) {
+      var R = svg.append("g");
+      label(R, 760, 40, "CLASSIFIED: CATEGORICAL");
+      [["02115", 0.92], ["02139", 0.71], ["02120", 0.55], ["02134", 0.40], ["02446", 0.31], ["other", 0.22]].forEach(function (z, i) {
+        var y = 80 + i * 64;
+        txt(R, 760, y + 32, z[0], { size: 24, family: MONO });
+        var b = R.append("rect").attr("x", 880).attr("y", y + 8).attr("width", 460 * z[1]).attr("height", 36).attr("fill", INK);
+        if (A(anim, k, 1)) b.attr("width", 0).transition().delay(i * 100).duration(500).attr("width", 460 * z[1]);
+      });
+      txt(R, 760, 500, "frequencies, sorted", { size: 24, fill: MUTED });
+      if (A(anim, k, 1)) fadeIn(R.selectAll("text"), 0, 300);
+    }
+  }
+
+  /* ---------- MCAR / MAR / MNAR ---------- */
+  function renderMnar(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Three missingness mechanisms: random gaps, gaps tied to age, gaps tied to the income value itself",
+      "Conceptual illustration. MCAR: missing incomes scattered at random. MAR: missing incomes concentrated among younger people, a variable we can see. MNAR: missing incomes are the highest values, so the observed average is biased low.");
+    var P = [{ x: 0, n: "MCAR", s: "at random" }, { x: 470, n: "MAR", s: "depends on age (visible)" }, { x: 940, n: "MNAR", s: "depends on income itself" }];
+    var r = rng(17), pts = d3.range(80).map(function () { var age = 20 + r() * 45; return { age: age, inc: 25 + age * 1.1 + (r() - 0.5) * 40 }; });
+    P.forEach(function (p, i) {
+      var on = i < k, g = svg.append("g");
+      box(g, p.x, 30, 440, 540, { fill: "#FFFFFF", stroke: on ? INK : GRID });
+      label(g, p.x + 24, 70, p.n, { fill: on ? INK : FAMILIAR });
+      txt(g, p.x + 24, 104, p.s, { size: 22, fill: on ? MUTED : FAMILIAR });
+      if (!on) return;
+      var x = d3.scaleLinear().domain([20, 65]).range([p.x + 50, p.x + 410]), y = d3.scaleLinear().domain([0, 130]).range([500, 140]);
+      g.append("line").attr("x1", p.x + 50).attr("x2", p.x + 410).attr("y1", 500).attr("y2", 500).attr("stroke", BASE);
+      txt(g, p.x + 410, 532, "age", { size: 18, fill: MUTED, anchor: "end" });
+      txt(g, p.x + 50, 132, "income", { size: 18, fill: MUTED });
+      var rr = rng(30 + i);
+      pts.forEach(function (d, j) {
+        var miss = i === 0 ? rr() < 0.25 : i === 1 ? (d.age < 32 && rr() < 0.8) : d.inc > 85;
+        var c;
+        if (!miss) c = g.append("circle").attr("cx", x(d.age)).attr("cy", y(d.inc)).attr("r", 6).attr("fill", INK);
+        else if (i < 2) c = g.append("circle").attr("cx", x(d.age)).attr("cy", 516).attr("r", 5).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 2);
+        else c = g.append("circle").attr("cx", x(d.age)).attr("cy", y(d.inc)).attr("r", 6).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 1.5).attr("stroke-dasharray", "2 2");
+        if (A(anim, k, i + 1)) fadeIn(c, j * 8, 150);
+      });
+      var note = i === 0 ? "safe to impute" : i === 1 ? "manageable: condition on age" : "observed mean biased low";
+      txt(g, p.x + 24, 600, note, { size: 22, weight: 700, fill: i === 2 ? RED : INK });
+    });
+  }
+
+  /* ---------- missingno ---------- */
+  function renderMissingno(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Missingness matrix: scattered gaps versus gaps aligned across two columns",
+      "Conceptual illustration. A matrix of 60 rows by 8 columns. Scattered missing cells suggest randomness. Missing cells that line up in the same rows of two columns suggest a structural cause.");
+    var cols = ["id", "age", "zip", "income", "visits", "plan", "score", "region"], r = rng(8), r2 = rng(9);
+    cols.forEach(function (c, j) { txt(svg, 120 + j * 120 + 45, 40, c, { size: 20, family: MONO, anchor: "middle" }); });
+    var rowsMiss = new Set(d3.range(60).filter(function () { return r2() < 0.18; }));
+    for (var i = 0; i < 60; i++) for (var j = 0; j < 8; j++) {
+      var rand = j > 0 && r() < 0.04, struct = k >= 1 && (j === 3 || j === 6) && rowsMiss.has(i);
+      var cell = svg.append("rect").attr("x", 120 + j * 120).attr("y", 56 + i * 8.5).attr("width", 90).attr("height", 7.5).attr("fill", struct ? RED : rand ? "#1A1A1A" : SUBTLE);
+      if (struct && A(anim, k, 1)) cell.attr("fill", SUBTLE).transition().delay(i * 15).duration(150).attr("fill", RED);
+    }
+    txt(svg, 1110, 120, k >= 1 ? "" : "scattered: random?", { size: 24, weight: 700 });
+    if (k >= 1) {
+      txt(svg, 1110, 120, "aligned across", { size: 24, weight: 700, fill: RED });
+      txt(svg, 1110, 152, "income and score:", { size: 24, weight: 700, fill: RED });
+      txt(svg, 1110, 184, "a structural cause", { size: 24, weight: 700, fill: RED });
+    }
+  }
+
+  /* ---------- scatter reveals ---------- */
+  var SC = (function () { var r = rng(55), pts = []; for (var i = 0; i < 500; i++) { var age = 22 + r() * 43; pts.push([age, 30 + age * 1.4 + (r() - 0.5) * 50]); } for (var j = 0; j < 40; j++) pts.push([r() * 0.6, 40 + r() * 70]); return pts; })();
+  function renderScatter(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Age and salary histograms look normal; the scatter reveals 40 records at age zero with salaries",
+      "Illustrative data. Separately, the age and salary histograms look reasonable. Plotted together, a cluster of 40 records with age zero and a salary appears: impossible values invisible in either histogram.");
+    var ages = SC.map(function (p) { return p[0]; }), sal = SC.map(function (p) { return p[1]; });
+    var H = svg.append("g").attr("opacity", k >= 1 ? 0.35 : 1);
+    label(H, 40, 40, "AGE"); hist(H, ages, 40, 60, 360, 200, [0, 70], 14, INK);
+    label(H, 40, 340, "SALARY ($K)"); hist(H, sal, 40, 360, 360, 200, [0, 160], 16, INK);
+    if (k >= 1) {
+      var g = svg.append("g"), x = d3.scaleLinear().domain([-2, 70]).range([520, 1340]), y = d3.scaleLinear().domain([0, 160]).range([580, 60]);
+      g.append("line").attr("x1", 520).attr("x2", 1340).attr("y1", 580).attr("y2", 580).attr("stroke", BASE);
+      g.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 60).attr("y2", 580).attr("stroke", GRID);
+      txt(g, 1340, 614, "age", { size: 20, fill: MUTED, anchor: "end" }); txt(g, 520, 48, "salary ($K)", { size: 20, fill: MUTED });
+      var cs = SC.map(function (p, i) { return g.append("circle").attr("cx", x(p[0])).attr("cy", y(p[1])).attr("r", 4).attr("fill", i >= 500 && k >= 2 ? RED : INK).attr("opacity", 0.55); });
+      if (A(anim, k, 1)) { fadeIn(g, 0, 500); }
+      if (k >= 2) {
+        var a = svg.append("g");
+        a.append("rect").attr("x", x(0) - 16).attr("y", y(115)).attr("width", 40).attr("height", y(35) - y(115)).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3);
+        txt(a, x(0) + 40, y(120), "age 0, with a salary: 40 records", { size: 26, weight: 700, fill: RED });
+        txt(a, x(0) + 40, y(120) + 34, "invisible in either histogram", { size: 22, fill: RED });
+        if (A(anim, k, 2)) { cs.slice(500).forEach(function (c) { c.attr("fill", INK).transition().duration(500).attr("fill", RED).attr("opacity", 1); }); fadeIn(a, 300, 400); }
+      }
+    }
+  }
+
+  /* ---------- weekly counts ---------- */
+  function renderWeekly(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Weekly record counts with a sharp drop lasting several weeks",
+      "Illustrative data. Weekly record counts run steadily around 1,000, then drop sharply for about eight weeks before recovering at a different level.");
+    var r = rng(3), wk = d3.range(104).map(function (i) { var base = i < 60 ? 1000 : 1060; var drop = i >= 60 && i < 68 ? 0.32 : 1; return [i, (base + (r() - 0.5) * 140 + 60 * Math.sin(i / 8)) * drop]; });
+    var x = d3.scaleLinear().domain([0, 103]).range([100, 1340]), y = d3.scaleLinear().domain([0, 1400]).range([560, 60]);
+    [0, 500, 1000].forEach(function (v) { svg.append("line").attr("x1", 100).attr("x2", 1340).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", v ? GRID : BASE); txt(svg, 86, y(v) + 6, d3.format(",")(v), { size: 17, family: MONO, fill: MUTED, anchor: "end" }); });
+    svg.append("line").attr("x1", 100).attr("x2", 1340).attr("y1", y(1000)).attr("y2", y(1000)).attr("stroke", BASE).attr("stroke-dasharray", "6 6");
+    txt(svg, 100, 40, "records per week", { size: 20, fill: MUTED });
+    txt(svg, 1340, 596, "week", { size: 20, fill: MUTED, anchor: "end" });
+    var p = svg.append("path").attr("d", d3.line().x(function (d) { return x(d[0]); }).y(function (d) { return y(d[1]); })(wk)).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 3);
+    if (A(anim, k, 0)) drawIn(p, 0, 1600);
+    if (k >= 1) {
+      var g = svg.append("g");
+      g.append("rect").attr("x", x(59.5)).attr("y", 60).attr("width", x(68) - x(59.5)).attr("height", 500).attr("fill", TINT).attr("opacity", 0.8);
+      txt(g, x(68) + 16, 140, "who stopped generating data?", { size: 26, weight: 700, fill: RED });
+      txt(g, x(68) + 16, 174, "they're missing from the training set", { size: 22, fill: RED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+      p.raise();
+    }
+  }
+
+  /* ---------- outliers ---------- */
+  function renderOutliers(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Salary box plot with IQR fences; three flagged values get three different decisions",
+      "Illustrative data. A box plot of salaries with whiskers at 1.5 times the IQR. Three flagged values: 1,200,000 likely a decimal error, 2,400,000 a real executive salary, and 999,999 a sentinel code for unknown.");
+    var x = d3.scaleLog().domain([10000, 3000000]).range([100, 1340]), cy = 200;
+    var q1 = 62000, med = 85000, q3 = 118000, iqr = q3 - q1, lo = 20000, hi = q3 + 1.5 * iqr;
+    svg.append("line").attr("x1", x(lo)).attr("x2", x(hi)).attr("y1", cy).attr("y2", cy).attr("stroke", INK).attr("stroke-width", 2);
+    svg.append("rect").attr("x", x(q1)).attr("y", cy - 40).attr("width", x(q3) - x(q1)).attr("height", 80).attr("fill", SUBTLE).attr("stroke", INK).attr("stroke-width", 2);
+    svg.append("line").attr("x1", x(med)).attr("x2", x(med)).attr("y1", cy - 40).attr("y2", cy + 40).attr("stroke", INK).attr("stroke-width", 3);
+    [[10000, "$10K"], [30000, "$30K"], [100000, "$100K"], [300000, "$300K"], [1000000, "$1M"], [3000000, "$3M"]].forEach(function (v) { txt(svg, x(v[0]), 300, v[1], { size: 17, family: MONO, fill: MUTED, anchor: "middle" }); });
+    txt(svg, 1340, 336, "salary, log scale", { size: 19, fill: MUTED, anchor: "end" });
+    svg.append("line").attr("x1", 100).attr("x2", 1340).attr("y1", 276).attr("y2", 276).attr("stroke", BASE);
+    var F = [{ v: 999999, d: "sentinel for \u201cunknown\u201d", a: "recode as missing" }, { v: 1200000, d: "decimal-point error?", a: "check the source" }, { v: 2400000, d: "a real CEO salary", a: "keep it" }];
+    F.forEach(function (f, i) {
+      var c = svg.append("circle").attr("cx", x(f.v)).attr("cy", cy).attr("r", 10).attr("fill", k >= 1 ? RED : INK);
+      if (A(anim, k, 1)) c.attr("fill", INK).transition().delay(i * 200).duration(300).attr("fill", RED);
+      if (k >= 2) {
+        var g = svg.append("g"), ty = 390 + i * 80;
+        g.append("path").attr("d", "M" + x(f.v) + "," + (cy + 12) + " V" + (ty - 10)).attr("stroke", FAMILIAR).attr("stroke-width", 1.5);
+        txt(g, x(f.v) + (i === 2 ? -12 : 12), ty + 4, f.d, { size: 24, weight: 700, anchor: i === 2 ? "end" : "start" });
+        txt(g, x(f.v) + (i === 2 ? -12 : 12), ty + 34, f.a, { size: 22, fill: MUTED, anchor: i === 2 ? "end" : "start" });
+        if (A(anim, k, 2)) fadeIn(g, i * 300, 300);
+      }
+    });
+    if (k >= 1) { var t = txt(svg, x(hi) + 16, cy - 60, "flagged beyond Q3 + 1.5\u00b7IQR", { size: 22, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 500, 300); }
+  }
+
+  /* ---------- blind spot ---------- */
+  function renderBlind(el, k, anim) {
+    var svg = svgFor(el, W, 620, "EDA sees what is inside the dataset; outside it sit dropped rows, label gaps, inherited model outputs and people who never generated data",
+      "Conceptual illustration. The procedural pass illuminates everything written in the dataset. Outside the dataset are rows dropped in joins, the gap between the label and the construct, columns that are other models' outputs, and people who could not generate data.");
+    box(svg, 470, 170, 460, 280, { sw: 2.5 });
+    svg.append("rect").attr("x", 471).attr("y", 171).attr("width", 459).attr("height", 279).attr("fill", SUBTLE);
+    txt(svg, 700, 300, "the dataset", { size: 32, weight: 700, anchor: "middle" });
+    txt(svg, 700, 344, "what EDA can see", { size: 24, fill: MUTED, anchor: "middle" });
+    if (k >= 1) {
+      var items = [[90, 110, "rows dropped in a join"], [1000, 110, "label \u2260 what it claims"], [90, 520, "columns that are another model"], [960, 520, "people who couldn't generate data"]];
+      items.forEach(function (it, i) {
+        var g = svg.append("g");
+        box(g, it[0], it[1] - 40, 380, 64, { fill: "#FFFFFF", stroke: RED, dash: "6 6" });
+        txt(g, it[0] + 20, it[1], it[2], { size: 24, weight: 700, fill: RED });
+        if (A(anim, k, 1)) fadeIn(g, i * 250, 300);
+      });
+    }
+  }
+
+  /* ---------- marks and channels ---------- */
+  function renderMarks(el, k, anim) {
+    var svg = svgFor(el, W, 620, "A scatter plot annotated: points are the marks; horizontal position, vertical position and hue are the channels",
+      "Conceptual illustration. In a scatter of age against salary colored by department, each point is a mark representing one row. The channels are horizontal position for age, vertical position for salary, and hue for department.");
+    var r = rng(21), x = d3.scaleLinear().domain([20, 65]).range([120, 820]), y = d3.scaleLinear().domain([20, 160]).range([560, 60]);
+    svg.append("line").attr("x1", 120).attr("x2", 820).attr("y1", 560).attr("y2", 560).attr("stroke", BASE);
+    svg.append("line").attr("x1", 120).attr("x2", 120).attr("y1", 60).attr("y2", 560).attr("stroke", BASE);
+    var hues = [INK, RED, BASE];
+    d3.range(70).forEach(function (i) { var a = 22 + r() * 42; svg.append("circle").attr("cx", x(a)).attr("cy", y(30 + a * 1.5 + (r() - 0.5) * 40)).attr("r", 8).attr("fill", hues[i % 3]); });
+    if (k >= 1) {
+      var g = svg.append("g");
+      label(g, 900, 90, "MARK");
+      g.append("circle").attr("cx", 912).attr("cy", 132).attr("r", 10).attr("fill", INK);
+      txt(g, 936, 141, "point = one row", { size: 28 });
+      if (A(anim, k, 1)) fadeIn(g, 0, 400);
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      label(h, 900, 230, "CHANNELS");
+      [["x position", "age"], ["y position", "salary"], ["hue", "department"]].forEach(function (c, i) { txt(h, 900, 280 + i * 54, c[0], { size: 28, weight: 700 }); txt(h, 1120, 280 + i * 54, "\u2192 " + c[1], { size: 28, fill: MUTED }); });
+      txt(h, 470, 600, "age", { size: 22, weight: 700, anchor: "middle" });
+      txt(h, 70, 310, "salary", { size: 22, weight: 700, anchor: "middle" }).attr("transform", "rotate(-90 70 310)");
+      if (A(anim, k, 2)) fadeIn(h, 0, 400);
+    }
+  }
+
+  /* ---------- same numbers, five channels ---------- */
+  function renderChannels(el, k, anim) {
+    var svg = svgFor(el, W, 640, "The values 40 and 50 encoded by position, length, angle, area and luminance, ranked by how accurately people read them",
+      "Conceptual illustration. The same pair of values, 40 and 50, encoded five ways. Position on a common scale and length are read accurately; angle, area and luminance progressively less so.");
+    var rows = ["position", "length", "angle", "area", "luminance"], a = 40, b = 50;
+    rows.forEach(function (n, i) {
+      var y = 60 + i * 116, g = svg.append("g");
+      txt(g, 0, y + 46, n, { size: 30, weight: 700 });
+      var x0 = 340;
+      if (i === 0) { g.append("line").attr("x1", x0).attr("x2", x0 + 500).attr("y1", y + 40).attr("y2", y + 40).attr("stroke", BASE); [a, b].forEach(function (v, j) { g.append("circle").attr("cx", x0 + v * 8).attr("cy", y + 40).attr("r", 12).attr("fill", j ? RED : INK); }); }
+      if (i === 1) [a, b].forEach(function (v, j) { g.append("rect").attr("x", x0).attr("y", y + 10 + j * 34).attr("width", v * 8).attr("height", 26).attr("fill", j ? RED : INK); });
+      if (i === 2) [a, b].forEach(function (v, j) { g.append("path").attr("d", d3.arc().innerRadius(0).outerRadius(46).startAngle(0).endAngle(v / 100 * Math.PI * 2)()).attr("transform", "translate(" + (x0 + 60 + j * 160) + "," + (y + 44) + ")").attr("fill", j ? RED : INK); });
+      if (i === 3) [a, b].forEach(function (v, j) { g.append("circle").attr("cx", x0 + 60 + j * 160).attr("cy", y + 44).attr("r", Math.sqrt(v) * 7).attr("fill", j ? RED : INK); });
+      if (i === 4) [a, b].forEach(function (v, j) { var l = Math.round(235 - v * 2.6); g.append("rect").attr("x", x0 + j * 160).attr("y", y + 10).attr("width", 120).attr("height", 64).attr("fill", "rgb(" + l + "," + l + "," + l + ")"); });
+      txt(g, 900, y + 46, "40 vs 50", { size: 24, family: MONO, fill: MUTED });
+    });
+    if (k >= 1) {
+      var R = svg.append("g");
+      R.append("path").attr("d", "M1110,60 V600").attr("stroke", RED).attr("stroke-width", 3);
+      arrowHead(R, 1110, 616, "down", RED);
+      txt(R, 1130, 100, "read most", { size: 24, weight: 700, fill: RED });
+      txt(R, 1130, 130, "accurately", { size: 24, weight: 700, fill: RED });
+      txt(R, 1130, 570, "least", { size: 24, weight: 700, fill: RED });
+      txt(R, 1130, 600, "accurately", { size: 24, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(R, 0, 500);
+    }
+  }
+
+  /* ---------- size implies order ---------- */
+  function renderExpressive(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Department encoded by hue looks categorical; encoded by size it falsely implies magnitude",
+      "Conceptual illustration. Left: points colored by department, three hues, no order implied. Right: the same points sized by department, which makes one department look like more than another.");
+    var r = rng(33), pts = d3.range(45).map(function (i) { return [r(), r(), i % 3]; });
+    [{ x: 0, n: "HUE: CORRECT", s: false, step: 1 }, { x: 720, n: "SIZE: MISLEADING", s: true, step: 2 }].forEach(function (p) {
+      var on = k >= p.step, g = svg.append("g");
+      box(g, p.x, 30, 680, 520, { fill: "#FFFFFF", stroke: on ? INK : GRID });
+      label(g, p.x + 24, 70, p.n, { fill: on ? (p.s ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      pts.forEach(function (d) {
+        var c = g.append("circle").attr("cx", p.x + 60 + d[0] * 560).attr("cy", 110 + d[1] * 400).attr("r", p.s ? [6, 13, 22][d[2]] : 10).attr("fill", p.s ? INK : [INK, RED, BASE][d[2]]).attr("opacity", p.s ? 0.6 : 1);
+        if (A(anim, k, p.step)) fadeIn(c, 0, 400);
+      });
+      var t = txt(g, p.x + 24, 590, p.s ? "looks like \u201cmore\u201d: an order that isn't there" : "three categories, no order", { size: 24, weight: 700, fill: p.s ? RED : INK });
+      if (A(anim, k, p.step)) fadeIn(t, 400, 300);
+    });
+  }
+
+  /* ---------- six silent failures ---------- */
+  function renderSix(el, k, anim) {
+    var svg = svgFor(el, W, 640, "Six structural failures that procedural EDA misses",
+      "Conceptual illustration. Sampling: trained on the easy-to-reach. Time window: trained on the past. Label: re-arrest is not crime. Missing not at random: the value decides whether it is recorded. Feature engineering: a column that is someone's model. Access boundary: the data reaches beyond its schema.");
+    var C = [{ n: "sampling", s: "trained on who was easy to reach" }, { n: "time window", s: "trained on a past that moved" }, { n: "label", s: "re-arrest \u2260 crime" }, { n: "missing not at random", s: "the value hides itself" }, { n: "feature engineering", s: "a column that is someone's model" }, { n: "access boundary", s: "data reaches past its schema" }];
+    C.forEach(function (c, i) {
+      var x = (i % 3) * 470, y = 20 + Math.floor(i / 3) * 310, on = i < k, g = svg.append("g");
+      box(g, x, y, 440, 290, { fill: "#FFFFFF", stroke: on ? INK : GRID, dash: on ? null : "6 6" });
+      if (!on) return;
+      txt(g, x + 24, y + 48, c.n, { size: 30, weight: 700 });
+      txt(g, x + 24, y + 84, c.s, { size: 22, fill: MUTED });
+      var cx = x + 220, cy = y + 190;
+      if (i === 0) { g.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 80).attr("fill", SUBTLE).attr("stroke", BASE); g.append("circle").attr("cx", cx - 40).attr("cy", cy).attr("r", 30).attr("fill", INK); txt(g, cx + 30, cy + 8, "everyone", { size: 18, fill: MUTED }); }
+      if (i === 1) { g.append("line").attr("x1", x + 40).attr("x2", x + 400).attr("y1", cy).attr("y2", cy).attr("stroke", BASE).attr("stroke-width", 2); g.append("rect").attr("x", x + 50).attr("y", cy - 20).attr("width", 150).attr("height", 40).attr("fill", INK); g.append("rect").attr("x", x + 280).attr("y", cy - 20).attr("width", 110).attr("height", 40).attr("fill", RED); txt(g, x + 125, cy + 50, "trained", { size: 18, anchor: "middle" }); txt(g, x + 335, cy + 50, "deployed", { size: 18, fill: RED, anchor: "middle" }); }
+      if (i === 2) { box(g, x + 50, cy - 40, 140, 70, { fill: INK, stroke: INK }); txt(g, x + 120, cy + 4, "re-arrest", { size: 20, fill: "#FFFFFF", anchor: "middle" }); txt(g, x + 220, cy + 8, "\u2260", { size: 40, weight: 700, anchor: "middle" }); box(g, x + 250, cy - 40, 140, 70, { stroke: RED, dash: "6 5" }); txt(g, x + 320, cy + 4, "crime", { size: 20, fill: RED, anchor: "middle" }); }
+      if (i === 3) { [0.3, 0.45, 0.6, 0.75, 0.9].forEach(function (h, j) { var miss = j > 2; g.append("rect").attr("x", x + 80 + j * 60).attr("y", cy + 60 - 140 * h).attr("width", 40).attr("height", 140 * h).attr("fill", miss ? "none" : INK).attr("stroke", miss ? RED : "none").attr("stroke-dasharray", miss ? "4 4" : null).attr("stroke-width", 2); }); txt(g, x + 340, cy + 84, "high values unreported", { size: 18, fill: RED, anchor: "end" }); }
+      if (i === 4) { box(g, x + 70, cy - 60, 300, 110, { fill: SUBTLE }); txt(g, x + 90, cy - 26, "customer_lifetime_value", { size: 18, family: MONO }); box(g, x + 110, cy - 10, 220, 50, { stroke: RED, dash: "5 4" }); txt(g, x + 220, cy + 22, "someone's old model", { size: 18, fill: RED, anchor: "middle" }); }
+      if (i === 5) { [80, 55, 30].forEach(function (rr, j) { g.append("circle").attr("cx", cx).attr("cy", cy).attr("r", rr).attr("fill", j === 2 ? INK : "none").attr("stroke", j === 0 ? RED : BASE).attr("stroke-width", 2).attr("stroke-dasharray", j === 0 ? "5 4" : null); }); txt(g, cx + 92, cy - 60, "touches", { size: 18, fill: RED }); }
+      if (A(anim, k, i + 1)) fadeIn(g, 0, 450);
+    });
+  }
+
+  /* ---------- the boundary ---------- */
+  function renderBoundary(el, k, anim) {
+    var svg = svgFor(el, W, 640, "The email corpus sits inside a much larger boundary formed by everything its contents reference",
+      "Conceptual illustration. The schema is the email corpus. Its contents reference phone numbers, addresses, card fragments, internal documents outside the corpus, and third parties. The agent's real data boundary is the corpus plus everything it touches.");
+    var cx = 640, cy = 330;
+    if (k >= 2) svg.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 290).attr("fill", TINT).attr("stroke", RED).attr("stroke-width", 3).attr("stroke-dasharray", "10 8");
+    svg.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 120).attr("fill", SUBTLE).attr("stroke", INK).attr("stroke-width", 3);
+    txt(svg, cx, cy - 10, "email corpus", { size: 30, weight: 700, anchor: "middle" });
+    txt(svg, cx, cy + 26, "the schema", { size: 22, fill: MUTED, anchor: "middle" });
+    if (k >= 1) {
+      var items = [["phone numbers", -60], ["home addresses", -20], ["card fragments", 20], ["internal docs, not in corpus", 160], ["people who never consented", 200]];
+      items.forEach(function (it, i) {
+        var a = it[1] * Math.PI / 180, x1 = cx + Math.cos(a) * 125, y1 = cy + Math.sin(a) * 125, x2 = cx + Math.cos(a) * 250, y2 = cy + Math.sin(a) * 250;
+        var g = svg.append("g");
+        g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", RED).attr("stroke-width", 2);
+        g.append("circle").attr("cx", x2).attr("cy", y2).attr("r", 7).attr("fill", RED);
+        var left = Math.cos(a) < 0;
+        txt(g, x2 + (left ? -14 : 14), y2 + 8, it[0], { size: 22, weight: 700, fill: RED, anchor: left ? "end" : "start" });
+        if (A(anim, k, 1)) fadeIn(g, i * 220, 300);
+      });
+    }
+    if (k >= 3) {
+      var Sp = svg.append("g");
+      box(Sp, 980, 10, 410, 196, { fill: "#FFFFFF", stroke: INK });
+      label(Sp, 1000, 42, "HOW FAR PAST THE SCHEMA?");
+      var gr = svg.append("defs").append("linearGradient").attr("id", "spec"); gr.append("stop").attr("offset", "0%").attr("stop-color", RED); gr.append("stop").attr("offset", "100%").attr("stop-color", "#E3E3E3");
+      Sp.append("rect").attr("x", 1000).attr("y", 62).attr("width", 370).attr("height", 24).attr("fill", "url(#spec)");
+      txt(Sp, 1000, 118, "email, docs, chat", { size: 18, weight: 700, fill: RED }); txt(Sp, 1370, 118, "sensor table", { size: 18, weight: 700, anchor: "end" });
+      txt(Sp, 1000, 146, "sharpest", { size: 16, fill: RED }); txt(Sp, 1370, 146, "near-absent", { size: 16, fill: MUTED, anchor: "end" });
+      txt(Sp, 1000, 186, "a spectrum, not a universal law", { size: 18, weight: 700 });
+      if (A(anim, k, 3)) fadeIn(Sp, 0, 400);
+    }
+    if (k >= 2) {
+      var L = svg.append("g");
+      txt(L, 960, 590, "what the agent can actually reach", { size: 26, weight: 700, fill: RED });
+      txt(L, 960, 624, "no access control was violated", { size: 22, fill: RED });
+      if (A(anim, k, 2)) fadeIn(L, 300, 400);
+    }
+  }
+
+  /* ---------- six steps ---------- */
+  function renderSixsteps(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Six-step epistemic-frame reconstruction; steps 3 to 6 are the work EDA does not do",
+      "Conceptual illustration. 1 read metadata and lock a prediction. 2 run procedural EDA. 3 test metadata against data. 4 ask what is not there. 5 trace one row. 6 write the frame and compare to the prediction.");
+    var S = ["read metadata, lock prediction", "procedural EDA", "metadata vs data: why N rows?", "what isn't there?", "trace one row", "write the frame, compare"];
+    S.forEach(function (s, i) {
+      var x = (i % 3) * 460, y = 60 + Math.floor(i / 3) * 260, grp = i < 2 ? 1 : i < 5 ? 2 : 3, on = k >= grp, g = svg.append("g");
+      box(g, x, y, 420, 180, { fill: on && i >= 2 ? TINT : "#FFFFFF", stroke: on ? (i >= 2 ? RED : INK) : GRID, dash: on ? null : "6 6" });
+      if (!on) { txt(g, x + 24, y + 60, String(i + 1), { size: 44, weight: 700, family: MONO, fill: GRID }); return; }
+      txt(g, x + 24, y + 64, String(i + 1), { size: 44, weight: 700, family: MONO, fill: i >= 2 ? RED : INK });
+      txt(g, x + 24, y + 120, s, { size: 26, weight: 700 });
+      if (i === 0) lockGlyph(g, x + 380, y + 46);
+      if (A(anim, k, grp)) fadeIn(g, (i - (grp === 1 ? 0 : grp === 2 ? 2 : 5)) * 250, 350);
+    });
+    if (k >= 2) { var t = txt(svg, 920, 600, "steps 3\u20136: the work EDA doesn't do", { size: 24, weight: 700, fill: RED, anchor: "middle" }); if (A(anim, k, 2)) fadeIn(t, 800, 300); }
+  }
+  function lockGlyph(g, x, y) {
+    g.append("path").attr("d", "M" + (x - 10) + "," + y + " V" + (y - 10) + " A10,10 0 0 1 " + (x + 10) + "," + (y - 10) + " V" + y).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 3);
+    g.append("rect").attr("x", x - 15).attr("y", y).attr("width", 30).attr("height", 24).attr("fill", INK);
+  }
+
+  /* ---------- N rows ---------- */
+  function renderNrows(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Documentation implies a full year of records; the row count is consistent with about nine months",
+      "Illustrative data. The documentation describes twelve months of records, about 96,000 rows at the documented rate. The dataset has 72,000 rows, consistent with nine months. The 24,000-row gap is a finding.");
+    var x = d3.scaleLinear().domain([0, 100000]).range([360, 1300]);
+    txt(svg, 0, 150, "documentation says", { size: 28 });
+    svg.append("rect").attr("x", 360).attr("y", 110).attr("width", x(96000) - 360).attr("height", 64).attr("fill", FAMILIAR);
+    txt(svg, x(96000) + 14, 154, "12 months", { size: 26, weight: 700, family: MONO, fill: MUTED });
+    if (k >= 1) {
+      txt(svg, 0, 310, "rows in the data", { size: 28 });
+      var b = svg.append("rect").attr("x", 360).attr("y", 270).attr("width", x(72000) - 360).attr("height", 64).attr("fill", INK);
+      var t = txt(svg, 380, 314, "72,000", { size: 28, weight: 700, family: MONO, fill: "#FFFFFF" });
+      if (A(anim, k, 1)) { b.attr("width", 0).transition().duration(900).ease(d3.easeCubicOut).attr("width", x(72000) - 360); fadeIn(t, 800, 300); }
+    }
+    if (k >= 2) {
+      var g = svg.append("g");
+      g.append("rect").attr("x", x(72000)).attr("y", 270).attr("width", x(96000) - x(72000)).attr("height", 64).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3).attr("stroke-dasharray", "8 6");
+      txt(g, x(84000), 400, "\u2248 3 months missing", { size: 32, weight: 700, fill: RED, anchor: "middle" });
+      txt(g, x(84000), 440, "that gap is a finding", { size: 24, fill: RED, anchor: "middle" });
+      if (A(anim, k, 2)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- trace one row ---------- */
+  function renderTrace(el, k, anim) {
+    var svg = svgFor(el, W, 620, "One row traced back through three upstream hops, each revealing a transformation, the last a surprise",
+      "Conceptual illustration. A row in the merged table traced back: the pipeline renamed a field, cast a value from text to number, and in the source system the value turns out to have been truncated.");
+    box(svg, 0, 240, 300, 140, { fill: INK, stroke: INK });
+    txt(svg, 24, 290, "one row", { size: 28, weight: 700, fill: "#FFFFFF" });
+    txt(svg, 24, 334, "merged table", { size: 22, fill: "#E3E3E3" });
+    var hops = [{ n: "pipeline", f: "field renamed: acct \u2192 customer_id" }, { n: "staging", f: "text cast to number" }, { n: "source system", f: "value truncated at 8 chars" }];
+    hops.forEach(function (h, i) {
+      if (i >= k) return;
+      var x = 360 + i * 340, g = svg.append("g");
+      g.append("path").attr("d", "M" + (x - 60) + ",310 H" + (x - 16)).attr("stroke", INK).attr("stroke-width", 2.5);
+      arrowHead(g, x, 310, "right", INK);
+      var hot = i === 2;
+      box(g, x, 220, 300, 180, { fill: hot ? TINT : "#FFFFFF", stroke: hot ? RED : INK, sw: hot ? 2.5 : 1.5 });
+      label(g, x + 20, 256, h.n.toUpperCase(), { fill: hot ? RED : MUTED });
+      var words = h.f.split(": ");
+      txt(g, x + 20, 310, words[0], { size: 21, weight: 700, fill: hot ? RED : INK });
+      if (words[1]) txt(g, x + 20, 346, words[1], { size: 20, family: MONO, fill: MUTED });
+      if (hot) txt(g, x + 20, 446, "the surprise", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, i + 1)) fadeIn(g, 0, 450);
+    });
+  }
+
+  /* ---------- the gap is the learning ---------- */
+  function renderGapLearn(el, k, anim) {
+    var svg = svgFor(el, W, 620, "The final frame beside the locked prediction; the differences are what was learned",
+      "Conceptual illustration. The final frame: nine months, excludes customers with reformatted IDs, label is billing status not churn, scope includes linked records. Beside it, the locked prediction: a full year, everyone, label is churn, scope is the table. Four differences.");
+    var rows = [["time covered", "a full year", "nine months"], ["population", "all customers", "excludes reformatted IDs"], ["label", "churn", "billing status"], ["scope", "the table", "table + linked records"]];
+    var xP = 360, xF = 860;
+    label(svg, xF, 40, "WHAT YOU FOUND");
+    if (k >= 1) { label(svg, xP, 40, "WHAT YOU PREDICTED"); lockGlyph(svg, xP + 270, 30); }
+    rows.forEach(function (r, i) {
+      var y = 90 + i * 120;
+      txt(svg, 0, y + 46, r[0], { size: 26, fill: MUTED });
+      box(svg, xF, y, 480, 80, { fill: "#FFFFFF" });
+      txt(svg, xF + 20, y + 50, r[2], { size: 26, weight: 700 });
+      if (k >= 1) {
+        var g = svg.append("g");
+        box(g, xP, y, 440, 80, { fill: SUBTLE, stroke: FAMILIAR });
+        txt(g, xP + 20, y + 50, r[1], { size: 26 });
+        g.append("path").attr("d", "M" + (xP + 448) + "," + (y + 40) + " H" + (xF - 8)).attr("stroke", RED).attr("stroke-width", 3);
+        if (A(anim, k, 1)) fadeIn(g, i * 200, 350);
+      }
+    });
+    if (k >= 1) { var t = txt(svg, 700, 600, "four gaps: that's what you learned", { size: 26, weight: 700, fill: RED, anchor: "middle" }); if (A(anim, k, 1)) fadeIn(t, 900, 300); }
+  }
+
+  /* ---------- delegation ---------- */
+  function renderDelegate(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Validation tasks sorted into delegate freely, verify first, and do not delegate",
+      "Conceptual illustration. Delegate freely: plots, summary statistics, missingness tables, outlier flags. Verify first: why values are missing, what is normal here, suggested imputation. Do not delegate: frame reconstruction, prediction lock, row tracing, boundary scoping.");
+    var B = [{ n: "DELEGATE FREELY", c: INK, items: ["plots", "summary statistics", "missingness tables", "outlier flags"] },
+      { n: "VERIFY FIRST", c: BASE, items: ["why values are missing", "\u201cnormal for this domain\u201d", "imputation strategy"] },
+      { n: "DON'T DELEGATE", c: RED, items: ["frame reconstruction", "prediction lock", "row tracing", "boundary scoping"] }];
+    B.forEach(function (b, i) {
+      var x = i * 470, on = i < k, g = svg.append("g");
+      box(g, x, 30, 440, 560, { fill: on && i === 2 ? TINT : "#FFFFFF", stroke: on ? b.c : GRID, sw: on ? 2.5 : 1.5, dash: on ? null : "6 6" });
+      label(g, x + 24, 72, b.n, { fill: on ? (i === 2 ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      b.items.forEach(function (it, j) {
+        var t = g.append("g");
+        box(t, x + 24, 110 + j * 100, 392, 76, { fill: "#FFFFFF", stroke: FAMILIAR });
+        txt(t, x + 44, 156 + j * 100, it, { size: 26, weight: i === 2 ? 700 : 400, fill: i === 2 ? RED : INK });
+        if (A(anim, k, i + 1)) t.attr("transform", "translate(0,-40)").attr("opacity", 0).transition().delay(j * 150).duration(400).ease(d3.easeCubicOut).attr("transform", "translate(0,0)").attr("opacity", 1);
+      });
+    });
+  }
+
+
+  /* ---------- AI assembles the table ---------- */
+  function renderAiAssemble(el, k, anim) {
+    var svg = svgFor(el, W, 620, "An AI joins ticketing and CRM records into a clean 79,400-row table with a clean report; overlaid, the decisions the pass could not see",
+      "Conceptual illustration. Ticketing and CRM records are joined on customer ID into one table of 79,400 rows; an exploratory report shows distributions reasonable, missingness near zero, no outliers. Overlaid: the join dropped rows, types were inferred not verified, one column is another model's output, and 79,400 is the residue of a process with no stated target N.");
+    box(svg, 0, 60, 260, 90, { fill: SUBTLE, stroke: FAMILIAR }); txt(svg, 24, 114, "ticketing system", { size: 22, weight: 700 });
+    box(svg, 0, 200, 260, 90, { fill: SUBTLE, stroke: FAMILIAR }); txt(svg, 24, 254, "CRM", { size: 22, weight: 700 });
+    svg.append("path").attr("d", "M260,105 C320,105 320,175 380,175 M260,245 C320,245 320,175 380,175").attr("fill", "none").attr("stroke", BASE).attr("stroke-width", 2.5);
+    box(svg, 380, 130, 160, 90, { fill: INK, stroke: INK }); txt(svg, 460, 166, "AI", { size: 26, weight: 700, fill: "#FFFFFF", anchor: "middle" }); txt(svg, 460, 196, "join + clean", { size: 18, fill: "#E3E3E3", anchor: "middle" });
+    svg.append("path").attr("d", "M540,175 H600").attr("stroke", INK).attr("stroke-width", 2.5); arrowHead(svg, 616, 175, "right", INK);
+    box(svg, 620, 40, 360, 270, { fill: "#FFFFFF", stroke: INK });
+    label(svg, 644, 76, "ONE CLEAN TABLE");
+    txt(svg, 644, 150, "79,400", { size: 64, weight: 700, family: MONO }); txt(svg, 644, 190, "rows", { size: 24, fill: MUTED });
+    for (var r = 0; r < 4; r++) svg.append("rect").attr("x", 644).attr("y", 220 + r * 18).attr("width", 300).attr("height", 10).attr("fill", GRID);
+    box(svg, 1010, 40, 380, 270, { fill: "#FFFFFF", stroke: INK });
+    label(svg, 1034, 76, "EDA REPORT");
+    ["distributions reasonable", "missingness \u2248 0", "no wild outliers"].forEach(function (t, i) { check(svg, 1050, 128 + i * 56, 12, INK); txt(svg, 1078, 138 + i * 56, t, { size: 24 }); });
+    if (k >= 1) {
+      var g = svg.append("g");
+      [["the join dropped rows", 380, 360], ["types inferred, not verified", 380, 420], ["one column is another model's output", 380, 480], ["N is a residue; nobody wrote down what it should be", 380, 540]].forEach(function (d, i) {
+        box(g, 0, d[2] - 40, 1400, 52, { fill: TINT, stroke: RED, sw: 1.5 });
+        txt(g, 24, d[2] - 6, d[0], { size: 24, weight: 700, fill: RED });
+      });
+      if (A(anim, k, 1)) g.selectAll("rect, text").each(function (d, i) { fadeIn(d3.select(this), Math.floor(i / 2) * 220, 300); });
+    }
+  }
+
+  /* ---------- Plato's cave ---------- */
+  function renderCave(el, k, anim) {
+    var svg = svgFor(el, W, 580, "The world and a recording instrument cast shadows on a wall; EDA lights up the wall; the interrogation turns around",
+      "Conceptual illustration. On the left, the world: objects lit by a fire. A recording instrument projects their shadows onto a wall on the right, labeled the dataset. Procedural EDA describes the wall in detail. The interrogation turns around to ask about the fire, the objects and the instrument.");
+    svg.append("rect").attr("x", 900).attr("y", 40).attr("width", 460).attr("height", 460).attr("fill", SUBTLE).attr("stroke", BASE);
+    txt(svg, 1130, 530, "the wall: the dataset", { size: 24, weight: 700, anchor: "middle" });
+    var fire = svg.append("path").attr("d", "M120,420 C90,360 150,330 130,280 C180,320 200,360 170,420 Z").attr("fill", RED).attr("opacity", 0.85);
+    txt(svg, 140, 470, "the world", { size: 24, weight: 700, anchor: "middle" });
+    [[320, 330, 40], [400, 300, 55], [480, 340, 35]].forEach(function (o) { svg.append("rect").attr("x", o[0]).attr("y", o[1]).attr("width", o[2]).attr("height", 420 - o[1]).attr("fill", INK); });
+    box(svg, 600, 300, 140, 90, { fill: "#FFFFFF", stroke: INK }); txt(svg, 670, 340, "recording", { size: 18, weight: 700, anchor: "middle" }); txt(svg, 670, 364, "instrument", { size: 18, weight: 700, anchor: "middle" });
+    [[960, 230, 60], [1080, 180, 90], [1220, 250, 50]].forEach(function (o) { svg.append("rect").attr("x", o[0]).attr("y", o[1]).attr("width", o[2]).attr("height", 460 - o[1]).attr("fill", BASE).attr("opacity", 0.55); });
+    svg.append("path").attr("d", "M740,345 L900,200 M740,345 L900,480").attr("stroke", FAMILIAR).attr("stroke-width", 2).attr("stroke-dasharray", "6 6");
+    var spot = svg.append("g");
+    spot.append("ellipse").attr("cx", 1130).attr("cy", 280).attr("rx", 210).attr("ry", 200).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5);
+    txt(spot, 1130, 76, "procedural EDA: precise about the shadows", { size: 20, weight: 700, anchor: "middle" });
+    if (k >= 1) {
+      var t = svg.append("g");
+      t.append("path").attr("d", "M1000,560 C700,600 400,560 220,470").attr("fill", "none").attr("stroke", RED).attr("stroke-width", 4);
+      arrowHead(t, 220, 470, "left", RED);
+      txt(t, 560, 560, "the interrogation: turn around", { size: 28, weight: 700, fill: RED, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(t, 0, 500);
+    }
+  }
+
+  /* ---------- datasheets ---------- */
+  function renderDatasheets(el, k, anim) {
+    var svg = svgFor(el, W, 560, "Datasheets for Datasets: seven sections of questions following the dataset's life cycle",
+      "Documented case. Gebru et al. group their datasheet questions into seven sections: motivation, composition, collection process, preprocessing and labeling, uses, distribution, maintenance.");
+    var S = ["motivation", "composition", "collection process", "preprocessing, labeling", "uses", "distribution", "maintenance"];
+    S.forEach(function (n, i) {
+      var x = 20 + i * 196, g = svg.append("g"), hot = k >= 1 && (i === 1 || i === 2);
+      box(g, x, 120, 176, 200, { fill: hot ? TINT : "#FFFFFF", stroke: hot ? RED : INK, sw: hot ? 2.5 : 1.5 });
+      txt(g, x + 20, 170, String(i + 1), { size: 36, weight: 700, family: MONO, fill: hot ? RED : INK });
+      var words = n.split(" "), y = 230;
+      words.forEach(function (w) { txt(g, x + 20, y, w, { size: 20, weight: 700, fill: hot ? RED : INK }); y += 26; });
+      if (i < 6) arrowHead(g, x + 186, 220, "right", BASE);
+      if (A(anim, k, 0)) fadeIn(g, i * 100, 300);
+    });
+    txt(svg, 20, 80, "questions grouped by the dataset's life cycle", { size: 26 });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 20, 400, "read them before collecting; inheriting a dataset, the unanswerable ones are findings", { size: 24, weight: 700 }); txt(t, 20, 440, "composition and collection are where the silent failures usually start", { size: 22, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 0, 400); }
+  }
+
+  var BUILDS = {
+    aiAssemble: { steps: 1, render: renderAiAssemble },
+    cave: { steps: 1, render: renderCave },
+    datasheets: { steps: 1, render: renderDatasheets },
+    join: { steps: 3, render: renderJoin },
+    types: { steps: 1, render: renderTypes },
+    mnar: { steps: 3, render: renderMnar },
+    missingno: { steps: 1, render: renderMissingno },
+    scatter: { steps: 2, render: renderScatter },
+    weekly: { steps: 1, render: renderWeekly },
+    outliers: { steps: 2, render: renderOutliers },
+    blind: { steps: 1, render: renderBlind },
+    marks: { steps: 2, render: renderMarks },
+    channels: { steps: 1, render: renderChannels },
+    expressive: { steps: 2, render: renderExpressive },
+    six: { steps: 6, render: renderSix },
+    boundary: { steps: 3, render: renderBoundary },
+    sixsteps: { steps: 3, render: renderSixsteps },
+    nrows: { steps: 2, render: renderNrows },
+    trace: { steps: 3, render: renderTrace },
+    gapLearn: { steps: 1, render: renderGapLearn },
+    delegate: { steps: 3, render: renderDelegate }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

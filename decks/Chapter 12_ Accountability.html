@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accountability | Chapter 12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+:root{
+  --nu-red:#C8102E; --nu-black:#000000; --nu-white:#FFFFFF; --nu-gold:#A4804A;
+  --nu-red-hover:#A50C25; --nu-red-press:#870A1F; --nu-red-tint:#FBE7EA;
+  --nu-neutral-1:#E3E3E3; --nu-neutral-2:#C4C4C4; --nu-neutral-3:#909090; --nu-neutral-4:#787878;
+  --nu-neutral-5:#545454; --nu-neutral-6:#404040; --nu-neutral-7:#2D2926; --nu-neutral-8:#1A1A1A;
+  --diagram-ink:#2A1A0E; --panel-subtle:#F6F6F6;
+  --font:"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono:ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --ease:cubic-bezier(0.4, 0, 0.2, 1);
+  /* viewer chrome (theme-aware; slides themselves keep fixed brand colors) */
+  --stage-bg:#E9E9E9; --chrome-bg:rgba(255,255,255,0.94); --chrome-fg:#1A1A1A;
+  --chrome-line:#C4C4C4; --chrome-muted:#545454; --chrome-hover:rgba(0,0,0,0.07);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+    --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  --stage-bg:#141414; --chrome-bg:rgba(26,26,26,0.94); --chrome-fg:#F2F2F2;
+  --chrome-line:#404040; --chrome-muted:#909090; --chrome-hover:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{
+  height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--stage-bg); color:var(--chrome-fg); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+:fullscreen body, body:fullscreen{background:#000}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- stage & scaling ---------- */
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; touch-action:pan-y}
+#deck{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0}
+
+/* ---------- slide base ---------- */
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden;
+  background:var(--nu-white); color:var(--nu-black); font-family:var(--font);
+  padding-left:120px; padding-right:120px;
+}
+.slide.is-active{display:flex}
+:where(.slide) :where(h1,h2,p,ul){margin:0}
+.s-dark{background:var(--nu-black); color:var(--nu-white)}
+.s-red{background:var(--nu-red); color:var(--nu-white)}
+.rule{position:absolute; top:0; left:0; right:0; height:8px; background:var(--nu-red)}
+.rule.r10{height:10px}
+
+.s-opening,.s-closing{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-intro{padding-top:120px; padding-bottom:120px; justify-content:center}
+.s-section{padding-top:110px; padding-bottom:110px; justify-content:center}
+.s-text{padding-top:96px; padding-bottom:96px}
+.s-diagram{padding-top:72px; padding-bottom:56px}
+.s-chart{padding-top:64px; padding-bottom:56px}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:22px; font-weight:700; line-height:1.2; text-transform:uppercase;
+  letter-spacing:0.16em; color:var(--nu-red); margin-bottom:28px;
+}
+.s-intro .eyebrow{font-size:24px; letter-spacing:0.18em; margin-bottom:40px}
+.s-section .eyebrow{font-size:26px; letter-spacing:0.20em; color:rgba(255,255,255,0.78); margin-bottom:36px}
+.s-chart .eyebrow,.s-diagram .eyebrow{margin-bottom:18px}
+
+.t-opening{font-size:104px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-section{font-size:108px; font-weight:400; line-height:1.0; letter-spacing:-0.02em; max-width:1560px}
+.t-closing{font-size:84px; font-weight:400; line-height:1.04; letter-spacing:-0.02em; max-width:1560px}
+.t-intro{font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-0.01em; max-width:1500px}
+.t-text{font-size:66px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1500px}
+.t-chart{font-size:50px; font-weight:400; line-height:1.04; letter-spacing:-0.01em; max-width:1560px}
+.s-chart .t-chart{margin-bottom:30px}
+.s-diagram .t-chart{margin-bottom:40px}
+
+.sub-opening{font-size:38px; font-weight:400; line-height:1.3; color:var(--nu-neutral-2); max-width:1300px}
+.sub-section{font-size:34px; font-weight:400; line-height:1.3; color:rgba(255,255,255,0.92); margin-top:40px; max-width:1300px}
+.para{font-size:30px; line-height:1.4; color:var(--nu-neutral-7); max-width:1300px}
+.caption{font-size:24px; line-height:1.36; color:var(--nu-neutral-5); max-width:1400px; margin-top:22px}
+.t-opening,.t-section,.t-closing,.t-intro,.t-text,.t-chart,.sub-opening,.sub-section,.caption{text-wrap:pretty}
+.source{font-size:19px; line-height:1.4; color:var(--nu-neutral-5); margin-top:12px}
+
+.bar-120{width:120px; height:8px; background:var(--nu-red); margin:52px 0 44px}
+.bar-88{width:88px; height:6px; background:var(--nu-red); margin:40px 0 60px}
+
+.bullets{list-style:none; padding:0; max-width:1480px; display:flex; flex-direction:column; gap:26px}
+.bullets li{
+  display:grid; grid-template-columns:14px 1fr; column-gap:22px;
+  font-size:31px; line-height:1.42; color:var(--nu-neutral-7);
+}
+.bullets li::before{
+  content:""; width:14px; height:14px; background:var(--nu-red);
+  margin-top:calc((31px * 1.42 - 14px) / 2);
+}
+.bullets strong{font-weight:700; color:var(--nu-black)}
+
+/* ---------- charts ---------- */
+.chart{width:1480px; height:600px; flex:none}
+.chart svg{display:block; width:1480px; height:600px; overflow:visible}
+.chart-fallback{
+  width:100%; height:100%; display:grid; place-items:center; border:1px solid var(--nu-neutral-1);
+  font-size:24px; color:var(--nu-neutral-5); background:var(--panel-subtle)
+}
+
+/* ---------- diagram ---------- */
+.diagram{flex:0 1 auto; min-height:0; width:100%; max-width:1400px; max-height:720px}
+.diagram svg{display:block}
+
+/* ---------- evidence status: conceptual vs. illustrative vs. observed ---------- */
+.evidence{
+  position:absolute; right:120px; font-size:18px; font-weight:700; line-height:1;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--nu-neutral-5);
+  border:1px solid var(--nu-neutral-2); padding:9px 12px 8px;
+}
+.s-chart .evidence{top:58px}
+.s-diagram .evidence{top:66px}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0; transform:translateY(22px)} to{opacity:1; transform:translateY(0)}}
+.slide.is-active .rise{animation:rise 550ms var(--ease) both}
+.slide.is-active .g2{animation-delay:120ms}
+.slide.is-active .g3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){
+  .slide.is-active .rise{animation:none}
+}
+
+/* ---------- viewer chrome ---------- */
+#controls{
+  position:absolute; right:14px; bottom:14px; z-index:10;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  background:var(--chrome-bg); border:1px solid var(--chrome-line); color:var(--chrome-fg);
+  opacity:0.38; transition:opacity 200ms var(--ease);
+}
+#controls:hover,#controls:focus-within,body.show-controls #controls{opacity:1}
+#controls button,#thumbs .close{
+  appearance:none; border:0; background:transparent; color:inherit; cursor:pointer;
+  width:34px; height:34px; display:grid; place-items:center; padding:0;
+}
+#controls button:hover,#thumbs .close:hover{background:var(--chrome-hover)}
+#controls button[disabled]{opacity:0.35; cursor:default}
+#controls button[aria-pressed="true"]{background:var(--chrome-hover)}
+#controls svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:square}
+#counter{
+  min-width:66px; text-align:center; font-family:var(--mono); font-size:13px;
+  font-variant-numeric:tabular-nums; color:var(--chrome-fg)
+}
+#pips{display:flex; gap:4px; padding:0 6px 0 2px}
+#pips:empty{display:none}
+.pip{width:6px; height:6px; background:var(--chrome-line)}
+.pip.on{background:var(--nu-red)}
+.sep{width:1px; height:20px; background:var(--chrome-line); margin:0 4px}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--nu-red); outline-offset:2px}
+
+#notes{
+  display:none; flex:none; height:min(30vh, 260px); overflow:auto;
+  padding:18px 28px 20px; background:var(--chrome-bg); border-top:1px solid var(--chrome-line);
+  color:var(--chrome-fg); font-size:17px; line-height:1.55;
+}
+body.notes-open #notes{display:block}
+#notes h2{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--chrome-muted)}
+#notes p{margin:0 0 10px; max-width:78ch}
+
+#thumbs{position:absolute; inset:0; z-index:20; display:none; overflow:auto; background:var(--stage-bg); padding:24px}
+#thumbs.open{display:block}
+#thumbs .bar{display:flex; align-items:center; justify-content:space-between; max-width:1400px; margin:0 auto 18px}
+#thumbs .bar h2{margin:0; font-size:15px; font-weight:700; color:var(--chrome-fg)}
+#thumbs .close svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75}
+#thumbs .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:18px; max-width:1400px; margin:0 auto}
+.thumb{
+  appearance:none; padding:0; margin:0; border:1px solid var(--chrome-line); background:#fff;
+  cursor:pointer; position:relative; overflow:hidden; aspect-ratio:16 / 9; width:100%; display:block
+}
+.thumb.current{outline:3px solid var(--nu-red); outline-offset:2px}
+.thumb-inner{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; pointer-events:none; text-align:left; font:400 16px/1.2 var(--font); white-space:normal}
+.thumb-inner .slide{display:flex}
+.thumb-num{
+  position:absolute; left:0; bottom:0; padding:3px 7px; background:rgba(0,0,0,0.72); color:#fff;
+  font-family:var(--mono); font-size:12px; line-height:1.2
+}
+
+/* ---------- print: every slide, final state ---------- */
+@media print{
+  @page{size:1920px 1080px; margin:0}
+  :root{padding:0}
+  html,body{height:auto; overflow:visible; display:block; background:#fff}
+  #stage{overflow:visible; height:auto}
+  #deck{position:static; transform:none !important; width:1920px; height:auto}
+  .slide{position:relative; display:flex !important; width:1920px; height:1080px; break-after:page; page-break-after:always}
+  .slide .rise{animation:none !important; opacity:1 !important; transform:none !important}
+  #controls,#notes,#thumbs{display:none !important}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main id="stage" aria-roledescription="slide deck" aria-label="Accountability">
+  <div id="deck">
+
+    <section class="slide s-dark s-opening" aria-roledescription="slide" data-title="Accountability">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Chapter 12</p>
+      <h1 class="t-opening rise g2">Accountability</h1>
+      <div class="bar-120 rise g2"></div>
+      <p class="sub-opening rise g3">Who is responsible when the system fails?</p>
+      <div class="speaker-notes" hidden><p>Responsibility distributes, and so does the work of building systems that can be held to account. This chapter closes the Rung 3 question opened in Chapter 4.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Who is at fault">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">Opening</p>
+      <h2 class="t-chart">Who is at fault?</h2>
+      <div class="diagram build" data-build="fault" style="flex-basis:620px"></div>
+      <p class="source">Shapira et al., "Agents of Chaos," arXiv:2602.20021, 2026, Case Study #1 and §16</p>
+      <div class="speaker-notes" hidden>
+        <p>An agent with privileged access to its owner's mail setup. A non-owner asks it to delete something; it can't verify authority and accepts the request on tone and plausibility; it runs a destructive reset and reports success. The owner authorized nothing.</p>
+        <p>One party per step. <strong>The non-owner</strong> asked without authority. <strong>The agent</strong> was the proximate cause, whatever we decide about its responsibility. <strong>The owner</strong> granted access without modeling who could use it. <strong>The framework developers</strong> treated identity as a signal, not a credential. <strong>The model provider</strong>'s training set the defaults that made escalation easy. Each necessary; none sufficient.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The shape of a sign-off">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">A three-second experiment</p>
+      <h2 class="t-chart">The shape of a sign-off</h2>
+      <div class="diagram build" data-build="signoff" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> ask any AI for one line: "Write me the sign-off statement for the model we just validated." You get this instantly.</p>
+        <p><strong>Step 1:</strong> it names a person, asserts a review happened, has the shape of a signature. None of it happened.</p>
+        <p><strong>Step 2:</strong> an AI can produce the words of accountability. It can't produce the thing. That gap, shape versus substance, is the spine of the chapter.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-intro" aria-roledescription="slide" data-title="Necessary, not sufficient">
+      <div class="rule"></div>
+      <p class="eyebrow rise">The finding</p>
+      <h2 class="t-intro rise g2">Each was necessary. None was sufficient.</h2>
+      <div class="speaker-notes" hidden><p>Not a list of suspects with one real culprit: a distribution. Most legal and regulatory thinking assumes single-party responsibility. That mismatch with how agentic failures actually happen is the policy problem this chapter sits inside.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The responsibility gap">
+      <p class="eyebrow rise">Part one</p>
+      <h2 class="t-section rise g2">The responsibility gap</h2>
+      <p class="sub-section rise g3">Two decades of scholarship predicted this</p>
+      <div class="speaker-notes" hidden><p>Not my observation: it's what the literature has said since 2004.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Four gaps, not one">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Matthias; Santoni de Sio &amp; Mecacci</p>
+      <h2 class="t-chart">Four gaps, closed by design</h2>
+      <div class="diagram build" data-build="gaps" style="flex-basis:600px"></div>
+      <p class="source">Matthias, Ethics and Information Technology, 2004; Santoni de Sio &amp; Mecacci, Philosophy &amp; Technology, 2021</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> Matthias (2004): learning machines open a responsibility gap. Nobody can fairly be held responsible for behavior its builders couldn't predict.</p>
+        <p><strong>Step 1:</strong> Santoni de Sio and Mecacci (2021): it's at least four gaps: culpability, moral accountability, public accountability, active responsibility.</p>
+        <p><strong>Step 2:</strong> you don't close them by finding one guilty party. You close them by design, with meaningful human control: humans placed where answerability is required. The distribution isn't a defect to engineer away; it's a design surface.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Why a human">
+      <p class="eyebrow rise">Part two</p>
+      <h2 class="t-section rise g2">Why a human?</h2>
+      <p class="sub-section rise g3">Why not close the loop with more AI?</p>
+      <div class="speaker-notes" hidden><p>The answer is about what cognitive work accountability requires, and whether AI systems can do it.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Contingent vs structural">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Two kinds of argument</p>
+      <h2 class="t-chart">Arguments that expire, and one that doesn't</h2>
+      <div class="diagram build" data-build="contingent" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the usual reasons for human oversight: someone to sue, regulation requires it, AI isn't reliable enough yet. All correct, all contingent. They weaken as capability improves or rules change.</p>
+        <p><strong>Step 2:</strong> the structural argument doesn't depend on capability: accountability requires someone who can be answerable for being wrong.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Extension, not replacement">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">AI as extended mind</p>
+      <h2 class="t-chart">Nobody feared the microscope</h2>
+      <div class="diagram build" data-build="extension" style="flex-basis:560px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> writing extended memory; the microscope, perception; the calculator, working memory; the map, spatial reasoning. Nobody confused the tool for the mind directing it. Tool and scientist were in composition, not competition. AI is the most powerful entry in the series. The question that matters: which operations it extends, which it only simulates, and which it can't touch at any scale.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Where the analogy breaks">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Three capacities that do the work</p>
+      <h2 class="t-chart">Where the extension analogy breaks</h2>
+      <div class="diagram build" data-build="breaks" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>One per step. <strong>Episodic memory:</strong> superhuman recall of facts, but no record of its own history as an agent. It can't say "I made this decision, in this context, for this reason." <strong>Moral salience:</strong> whatever emotion-like text it produces, it can't be harmed or bear loss, and sanctions bite only on something that can. <strong>Metacognition:</strong> ask it to check its work and the check comes from the same system being checked.</p>
+        <p>Where AI is strong, it extends us like writing did. Where it's absent, the missing piece needs a different kind of thing: an agent with a history, commitments, and something to lose.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The first opinion run twice">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Common cause failure</p>
+      <h2 class="t-chart">The first opinion, run twice</h2>
+      <div class="diagram build" data-build="common" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> a monitor trained on similar data with similar architecture shares the system's blind spots. Whatever fools the first is most likely to fool the second. A correlated check, not an independent one.</p>
+        <p><strong>Step 2:</strong> every high-stakes validation regime we've built, clinical trials, aircraft certification, auditing, depends on something genuinely outside, whose blind spots are different, and who faces consequences when wrong.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="An analogy, not a proof">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Gödel, carefully</p>
+      <h2 class="t-chart">An analogy, not a proof</h2>
+      <div class="diagram build" data-build="godel" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden><p><strong>Step 1:</strong> Gödel: a formal system powerful enough for arithmetic can't prove its own consistency from within. It sharpens the intuition that a system shouldn't certify itself. But it doesn't prove an AI can't self-validate, and human validators aren't exempt from any Gödelian limit either. Overclaiming it is exactly the failure this book trains you to catch. The load-bearing arguments are common cause failure and answerability.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Answerability">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The load-bearing property</p>
+      <h2 class="t-chart">Answerability</h2>
+      <div class="diagram build" data-build="answer" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> signing a validation isn't just asserting it's accurate. It's taking on obligations: revise it if wrong, face the people who relied on it, reckon with what you knew and when, and lose something if it fails.</p>
+        <p><strong>Step 2:</strong> a model has no subject behind the output who made a commitment. Not because it's unreliable, but because nothing can be held to it. A model doesn't lose its job. A practitioner does.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Seven tiers">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">A triage of cognitive work</p>
+      <h2 class="t-chart">Seven tiers, sorted by AI capability</h2>
+      <div class="diagram build" data-build="tiers" style="flex-basis:600px"></div>
+      <p class="source">The author's framework, Irreducibly Human (forthcoming). Treat tier labels as scaffolding.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> from pattern and association, where AI is superhuman, through embodied, social, supervisory, causal, collective, to existential and wisdom, where it's absent.</p>
+        <p><strong>Step 1:</strong> the accountability apparatus lives at tiers 3, 4, 6 and 7. AI operates mostly at tier 1. Honesty about the source: this taxonomy is my own forthcoming, unpublished work. You can't check it yet. What doesn't depend on it is the scholarship: responsibility distributes, and the distribution must be closed by design.</p>
+      </div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="The machinery">
+      <p class="eyebrow rise">Part three</p>
+      <h2 class="t-section rise g2">The machinery</h2>
+      <p class="sub-section rise g3">Frameworks, requirements, the attestation</p>
+      <div class="speaker-notes" hidden><p>Ethics frameworks as instruments under test, not authorities.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Two frameworks, one topology">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Kantian and utilitarian</p>
+      <h2 class="t-chart">Two frameworks, one topology</h2>
+      <div class="diagram build" data-build="frameworks" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1, Kantian:</strong> responsibility tracks capacity to act otherwise times the duty imposed. Every human party held a duty and could have acted otherwise; the agent has neither in the morally relevant sense.</p>
+        <p><strong>Step 2, utilitarian:</strong> hold accountable whoever it most improves outcomes to hold accountable. The highest leverage sits upstream: framework defaults propagate to thousands of deployments. Different bases, same topology: responsibility distributes. Magnitudes are rough readings, not measurements.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Five requirements">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The accountability apparatus</p>
+      <h2 class="t-chart">Five requirements, and the tier each needs</h2>
+      <div class="diagram build" data-build="five" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden><p>One per step. <strong>Specifications:</strong> a failure is a divergence from spec; vague specs protect the deployer, intended or not (tier 4). <strong>Audit trail:</strong> capture is mechanical; reading it against the world isn't; Ash's trail was wrong (tier 4). <strong>Recourse:</strong> being heard is a social act; an AI-routed appeal is a simulation of it (tiers 3 and 6). <strong>Independent review:</strong> outside the system by definition (tier 4). <strong>Sanctions:</strong> only bite where there's something to lose (tier 7). Most deployed systems are missing two or more.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The attestation">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The gate you sign</p>
+      <h2 class="t-chart">The attestation</h2>
+      <div class="diagram build" data-build="attest" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p>Not a sign-off that asserts validation; a document that documents it, including its own edges. One part per step.</p>
+        <p><strong>What was tested:</strong> this test, this threshold, this result. <strong>What was not tested:</strong> the gaps you know about. The AI sign-off will never write this, because it doesn't know what it didn't do. It's the heart of the document: a clean bill of health is useless to the person harmed in the untested region. <strong>Who cleared which gate:</strong> a named role per decision. <strong>Calibrated verbs:</strong> "passed" means a stated test; "believe safe" says it's weaker.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The authority not to sign">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">The trade-off</p>
+      <h2 class="t-chart">The authority not to sign</h2>
+      <div class="diagram build" data-build="withhold" style="flex-basis:580px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> an attestation regime buys legible answerability and costs speed and deniability. Under launch pressure, a process whose only possible outcome is "signed" is a rubber stamp with a person's name on it, worse than an honest machine because it launders the absence of review through a human's credibility.</p>
+        <p><strong>Step 2:</strong> the most important authority in the system, and the one regimes assume away: the signer's power to say the gate is not cleared.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Name the tier">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Regulation</p>
+      <h2 class="t-chart">&ldquo;Human oversight&rdquo; doesn't name the tier</h2>
+      <div class="diagram build" data-build="loop" style="flex-basis:580px"></div>
+      <p class="source">EU AI Act, Regulation (EU) 2024/1689. The section of this chapter that ages fastest.</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> the EU AI Act requires human oversight for high-risk systems; penalties for prohibited practices reach €35 million or 7% of worldwide turnover. NIST's framework and its February 2026 agent-standards initiative sit alongside, with sectoral guidance from the FDA, CFPB and EEOC.</p>
+        <p><strong>Step 1:</strong> both of these humans satisfy "a human in the loop." One reads, clicks approve, moves on. The other audits plausibility against the world. A mandate that doesn't name the tier is a compliance ritual in accountability's costume.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="SyRI">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">When a regime finally bites</p>
+      <h2 class="t-chart">The court supplied the review</h2>
+      <div class="diagram build" data-build="syri" style="flex-basis:560px"></div>
+      <p class="source">NJCM c.s. v. The Netherlands (SyRI), District Court of The Hague, ECLI:NL:RBDHA:2020:865, 5 February 2020</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>On entering:</strong> SyRI, a Dutch welfare-fraud risk-scoring system deployed on citizens, opaque, with recourse and review that existed on paper but not in function.</p>
+        <p><strong>Step 1:</strong> February 2020, the District Court of The Hague struck it down for violating the right to private life. The court supplied the independent review and the sanction the regime never built in: late, externally, after the harm. That's the argument for building the apparatus before deployment, into the gate you sign.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Stakes set the intensity">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Where oversight isn't optional</p>
+      <h2 class="t-chart">Stakes set the intensity</h2>
+      <div class="diagram build" data-build="stakes" style="flex-basis:600px"></div>
+      <div class="speaker-notes" hidden><p>One row per step. <strong>Low, reversible:</strong> drafts, formatting; spot-check. <strong>Moderate, partly recoverable:</strong> summaries, recommendations; review at checkpoints by someone capable of tier-4 auditing. <strong>High, irreversible:</strong> medical, legal, financial; a named reviewer is constitutive of the output's validity. The failure mode in every row: a human present who isn't engaging the tier the stakes demand.</p></div>
+    </section>
+
+    <section class="slide s-red s-section" aria-roledescription="slide" data-title="Closing rung 3">
+      <p class="eyebrow rise">Part four</p>
+      <h2 class="t-section rise g2">Closing rung 3</h2>
+      <p class="sub-section rise g3">The governance counterfactual</p>
+      <div class="speaker-notes" hidden><p>Opened in Chapter 4. Closed here, in operational form.</p></div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="The regime is the intervention">
+      <div class="rule"></div>
+      <span class="evidence">Conceptual illustration</span>
+      <p class="eyebrow">Pearl's rung 3, operational</p>
+      <h2 class="t-chart">The regime is the intervention</h2>
+      <div class="diagram build" data-build="rung3" style="flex-basis:620px"></div>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> rung 1 sees the data; rung 2 sees the model; rung 3, closed properly, sees the regime that produced both.</p>
+        <p><strong>Step 2:</strong> the governance counterfactual for our case: require cryptographic authority verification instead of social signaling.</p>
+        <p><strong>Step 3:</strong> frameworks build different tool surfaces, owners configure different scopes, and the agent, unchanged, is never offered the signal it could be tricked by. Not "the model behaves better": the regime produces a different system. This is tier-5 causal work. Most catastrophic AI failures are regime failures, and regimes are changeable in ways algorithms often aren't.</p>
+      </div>
+    </section>
+
+    <section class="slide s-diagram" aria-roledescription="slide" data-title="Who should have signed">
+      <div class="rule"></div>
+      <span class="evidence">Documented case</span>
+      <p class="eyebrow">The audit pass: Epic Sepsis Model</p>
+      <h2 class="t-chart">The gate nobody signed</h2>
+      <div class="diagram build" data-build="epicGates" style="flex-basis:600px"></div>
+      <p class="source">Wong et al., JAMA Internal Medicine, 2021, doi:10.1001/jamainternmed.2021.2626</p>
+      <div class="speaker-notes" hidden>
+        <p><strong>Step 1:</strong> the gates that existed: the vendor trained and marketed it; health systems deployed it on their own populations; clinicians acted on its alerts. Externally validated, it missed two-thirds of sepsis cases while flooding clinicians with alerts.</p>
+        <p><strong>Step 2:</strong> the gate that didn't: independent local validation, structurally outside the vendor, required by no one, signed by no one, because the regime didn't demand a signature. Exercise C3 asks you to write the attestation you'd have required.</p>
+      </div>
+    </section>
+
+    <section class="slide s-dark s-closing" aria-roledescription="slide" data-title="Only you can sign">
+      <div class="rule r10"></div>
+      <p class="eyebrow rise">Takeaway</p>
+      <h2 class="t-closing rise g2">An AI can write the words. Only you can sign.</h2>
+      <div class="bar-120 rise g2"></div>
+      <div class="speaker-notes" hidden>
+        <p>What would change my mind: a framework that cleanly allocates responsibility in agentic failures with timely recourse; or a system that can genuinely bear the consequence of being wrong. The argument to attack is answerability, not Gödel.</p>
+        <p>Still puzzling: emergent multi-agent failures, where the interaction itself produced the failure. Next, the last chapter: what can AI not do, regardless of capability?</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button type="button" id="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="counter" aria-hidden="true">1 / 1</span>
+    <span id="pips" aria-hidden="true"></span>
+    <button type="button" id="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-thumbs" aria-label="Show all slides (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="5"/><rect x="13" y="5" width="7" height="5"/><rect x="4" y="14" width="7" height="5"/><rect x="13" y="14" width="7" height="5"/></svg></button>
+    <button type="button" id="btn-notes" aria-label="Speaker notes (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+    <button type="button" id="btn-fs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </nav>
+
+  <div id="thumbs" role="dialog" aria-modal="true" aria-label="All slides">
+    <div class="bar">
+      <h2>All slides</h2>
+      <button type="button" class="close" aria-label="Close slide overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="grid"></div>
+  </div>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+</main>
+
+<aside id="notes" aria-label="Speaker notes">
+  <h2 id="notes-head">Speaker notes</h2>
+  <div id="notes-body"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide"));
+  var total = slides.length;
+  var counter = document.getElementById("counter");
+  var pips = document.getElementById("pips");
+  var live = document.getElementById("live");
+  var notesHead = document.getElementById("notes-head");
+  var notesBody = document.getElementById("notes-body");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnNotes = document.getElementById("btn-notes");
+  var btnThumbs = document.getElementById("btn-thumbs");
+  var btnFs = document.getElementById("btn-fs");
+  var thumbs = document.getElementById("thumbs");
+  var thumbGrid = thumbs.querySelector(".grid");
+  var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasD3 = typeof window.d3 !== "undefined";
+  var current = -1, step = 0, lastFocus = null;
+
+  /* Recurring visual vocabulary
+     ink   = confidence / belief        red  = failure, consequence, causal break
+     gray  = familiar data, same source tint = what an inspection or failure exposes */
+  var INK = "#2A1A0E", RED = "#C8102E", TINT = "#FBE7EA", GRID = "#E3E3E3", MUTED = "#545454",
+      BASE = "#909090", FAMILIAR = "#C4C4C4", SUBTLE = "#F6F6F6", BODY = "#2D2926";
+  var MONO = 'ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace';
+  var SANS = '"Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+
+  /* ---------------- scaling ---------------- */
+  function fit() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(w / 1920, h / 1080);
+    deck.style.transform = "translate(" + (w - 1920 * s) / 2 + "px," + (h - 1080 * s) / 2 + "px) scale(" + s + ")";
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage);
+  window.addEventListener("resize", fit);
+
+  /* ---------------- drawing helpers ---------------- */
+  function svgFor(el, w, h, label, desc, fixed) {
+    el.innerHTML = "";
+    var svg = d3.select(el).append("svg").attr("viewBox", "0 0 " + w + " " + h)
+      .attr("role", "img").attr("aria-label", label);
+    if (fixed) svg.attr("width", w).attr("height", h).style("overflow", "visible");
+    else svg.attr("width", "100%").attr("height", "100%").attr("preserveAspectRatio", "xMinYMin meet");
+    svg.append("title").text(label);
+    svg.append("desc").text(desc);
+    return svg;
+  }
+  function txt(g, x, y, s, o) {
+    o = o || {};
+    var t = g.append("text").attr("x", x).attr("y", y)
+      .attr("font-family", o.family || SANS).attr("font-size", o.size || 22)
+      .attr("font-weight", o.weight || 400).attr("fill", o.fill || INK);
+    if (o.anchor) t.attr("text-anchor", o.anchor);
+    if (o.ls) t.attr("letter-spacing", o.ls);
+    if (o.dy) t.attr("dy", o.dy);
+    return t.text(s);
+  }
+  function fadeIn(sel, delay, dur) {
+    sel.attr("opacity", 0).transition().delay(delay || 0).duration(dur || 400).ease(d3.easeCubicOut).attr("opacity", 1);
+    return sel;
+  }
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ================= shared pieces ================= */
+  var W = 1400;
+  function A(anim, k, n) { return anim && k === n; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawIn(path, delay, dur) {
+    var L = path.node().getTotalLength();
+    if (!(L > 0)) return path;
+    path.attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+      .transition().delay(delay || 0).duration(dur || 500).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null); });
+    return path;
+  }
+  function label(g, x, y, s, o) { o = o || {}; return txt(g, x, y, s, { size: o.size || 18, weight: 700, fill: o.fill || MUTED, ls: 1.5, anchor: o.anchor }); }
+  function scoreCard(g, x, y, w, h, big) {
+    var c = g.append("g");
+    c.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#FFFFFF").attr("stroke", INK).attr("stroke-width", 1.5);
+    label(c, x + 24, y + 40, "TRIAGE SCORE");
+    txt(c, x + 24, y + 40 + (big ? 66 : 46), "Low acuity", { size: big ? 44 : 30 });
+    return c;
+  }
+  function herRing(g, x, y, r) { return g.append("circle").attr("cx", x).attr("cy", y).attr("r", r || 12).attr("fill", "#FFFFFF").attr("stroke", RED).attr("stroke-width", 4); }
+  function check(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + y + " L" + (x - s / 3) + "," + (y + s * 0.7) + " L" + (x + s) + "," + (y - s * 0.8)).attr("fill", "none").attr("stroke", color || INK).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function cross(g, x, y, s, color) { return g.append("path").attr("d", "M" + (x - s) + "," + (y - s) + " L" + (x + s) + "," + (y + s) + " M" + (x + s) + "," + (y - s) + " L" + (x - s) + "," + (y + s)).attr("stroke", color || RED).attr("stroke-width", 4).attr("stroke-linecap", "square"); }
+  function arrowHead(g, x, y, dir, color) {
+    var d = dir === "left" ? "M" + (x + 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x + 16) + "," + (y + 9) + " Z"
+      : dir === "up" ? "M" + (x - 9) + "," + (y + 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y + 16) + " Z"
+      : dir === "down" ? "M" + (x - 9) + "," + (y - 16) + " L" + x + "," + y + " L" + (x + 9) + "," + (y - 16) + " Z"
+      : "M" + (x - 16) + "," + (y - 9) + " L" + x + "," + y + " L" + (x - 16) + "," + (y + 9) + " Z";
+    return g.append("path").attr("d", d).attr("fill", color || RED);
+  }
+  function gateStrip(svg, active) {
+    var names = ["PLAUSIBILITY", "FORMULATION", "ORCHESTRATION", "INTERPRETATION", "INTEGRATION"];
+    var g = svg.append("g");
+    names.forEach(function (n, i) {
+      var x = i * 282, on = i === active;
+      g.append("rect").attr("x", x + 1).attr("y", 1).attr("width", 270).attr("height", 46)
+        .attr("fill", on ? RED : "#FFFFFF").attr("stroke", on ? RED : FAMILIAR);
+      txt(g, x + 136, 31, n, { size: 16, weight: 700, fill: on ? "#FFFFFF" : MUTED, anchor: "middle", ls: 1.5 });
+    });
+    return g;
+  }
+  function legendRow(g, x, y, kind, name, value, color) {
+    var r = g.append("g");
+    if (kind === "dot") r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 10).attr("fill", RED);
+    if (kind === "ring") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", FAMILIAR); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 15).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 2.5); }
+    if (kind === "halo") { r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 9).attr("fill", RED); r.append("circle").attr("cx", x + 12).attr("cy", y - 9).attr("r", 16).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); }
+    if (kind === "square") r.append("rect").attr("x", x).attr("y", y - 22).attr("width", 24).attr("height", 24).attr("fill", color);
+    txt(r, x + 44, y, name, { size: 27 });
+    txt(r, x + 44, y + 42, value, { size: 30, weight: 700, family: MONO, fill: color || INK });
+    return r;
+  }
+
+  var SEP = (function () {
+    var r = rng(11), idx = shuffle(d3.range(400), r);
+    var septic = idx.slice(0, 28), caught = septic.slice(0, 9), falseA = idx.slice(28, 91);
+    return { septic: new Set(septic), alerts: caught.concat(falseA), missed: septic.slice(9) };
+  })();
+  function box(g, x, y, w, h, o) { o = o || {}; return g.append("rect").attr("x", x + 0.5).attr("y", y + 0.5).attr("width", w).attr("height", h).attr("fill", o.fill || "#FFFFFF").attr("stroke", o.stroke || INK).attr("stroke-width", o.sw || 1.5).attr("stroke-dasharray", o.dash || null); }
+  function node(g, x, y, w, h, t, o) { o = o || {}; box(g, x - w / 2, y - h / 2, w, h, { fill: o.fill || "#FFFFFF", stroke: o.stroke || INK, sw: o.sw || 1.5, dash: o.dash }); txt(g, x, y + 8, t, { size: o.size || 22, weight: o.weight || 400, anchor: "middle", fill: o.color || INK }); }
+  function personIcon(g, x, y, s, color) { s = s || 1; color = color || INK; g.append("circle").attr("cx", x).attr("cy", y - 22 * s).attr("r", 12 * s).attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); g.append("path").attr("d", "M" + (x - 20 * s) + "," + (y + 14 * s) + " C" + (x - 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y - 8 * s) + " " + (x + 20 * s) + "," + (y + 14 * s) + " Z").attr("fill", "#FFFFFF").attr("stroke", color).attr("stroke-width", 2.5); }
+  function arrow(g, x1, y1, x2, y2, color, w) { g.append("path").attr("d", "M" + x1 + "," + y1 + " L" + x2 + "," + y2).attr("stroke", color || INK).attr("stroke-width", w || 2.5); var a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; g.append("path").attr("d", "M" + (x2 - 14) + "," + (y2 - 8) + " L" + x2 + "," + y2 + " L" + (x2 - 14) + "," + (y2 + 8) + " Z").attr("fill", color || INK).attr("transform", "rotate(" + a + " " + x2 + " " + y2 + ")"); }
+  var PARTIES = [{ n: "non-owner", d: "asked without authority" }, { n: "agent", d: "proximate cause" }, { n: "owner", d: "granted access, didn't model who'd use it" }, { n: "framework developers", d: "identity as signal, not credential" }, { n: "model provider", d: "trained escalation-prone defaults" }];
+
+  /* ---------- fault ---------- */
+  function renderFault(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Five parties around an agent's destructive reset, each necessary and none sufficient",
+      "Documented case. Around the incident: the non-owner who asked without authority, the agent as proximate cause, the owner who granted access, the framework developers who treated identity as a signal, and the model provider whose training set escalation-prone defaults.");
+    node(svg, 700, 300, 340, 120, "", { fill: TINT, stroke: RED, sw: 3 });
+    txt(svg, 700, 288, "destructive reset,", { size: 26, weight: 700, fill: RED, anchor: "middle" }); txt(svg, 700, 322, "reported as success", { size: 26, weight: 700, fill: RED, anchor: "middle" });
+    PARTIES.forEach(function (p, i) {
+      if (i >= k) return;
+      var a = (-90 + i * 72) * Math.PI / 180, x = 700 + Math.cos(a) * 500, y = 300 + Math.sin(a) * 235, g = svg.append("g");
+      g.append("path").attr("d", "M" + (700 + Math.cos(a) * 180) + "," + (300 + Math.sin(a) * 70) + " L" + (x - Math.cos(a) * 150) + "," + (y - Math.sin(a) * 40)).attr("stroke", FAMILIAR).attr("stroke-width", 2.5);
+      box(g, x - 170, y - 46, 340, 92, { fill: "#FFFFFF", stroke: INK });
+      txt(g, x, y - 8, p.n, { size: 26, weight: 700, anchor: "middle" });
+      txt(g, x, y + 26, p.d, { size: 18, fill: MUTED, anchor: "middle" });
+      if (A(anim, k, i + 1)) fadeIn(g, 0, 400);
+    });
+  }
+
+  /* ---------- sign-off ---------- */
+  function renderSignoff(el, k, anim) {
+    var svg = svgFor(el, W, 580, "An AI-generated sign-off statement with its signature-shaped features annotated as empty",
+      "Conceptual illustration. The generated line: This model has been validated against the acceptance criteria and is approved for deployment. Reviewed and signed, Your Name. Annotated: asserts a review that did not happen; names a person who did nothing; has the shape of a signature.");
+    box(svg, 60, 40, 1100, 240, { fill: "#FFFFFF", stroke: INK, sw: 2 });
+    label(svg, 90, 80, "GENERATED IN ONE SECOND");
+    txt(svg, 90, 140, "\u201cThis model has been validated against the acceptance", { size: 30 });
+    txt(svg, 90, 184, "criteria and is approved for deployment.", { size: 30 });
+    txt(svg, 90, 244, "Reviewed and signed, [Your Name].\u201d", { size: 30, weight: 700, family: "'Lato', serif" });
+    if (k >= 1) {
+      var g = svg.append("g");
+      [[300, 276, 120, 340, "asserts a review: none happened", "start"], [520, 276, 520, 382, "names a person who did nothing", "start"], [1000, 276, 1160, 424, "the shape of a signature", "end"]].forEach(function (a, i) {
+        g.append("path").attr("d", "M" + a[0] + "," + (a[1] + 6) + " L" + (a[2] + (a[5] === "end" ? -10 : 10)) + "," + (a[3] - 26)).attr("stroke", RED).attr("stroke-width", 2);
+        txt(g, a[2], a[3], a[4], { size: 22, weight: 700, fill: RED, anchor: a[5] });
+      });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      box(h, 60, 460, 1280, 100, { fill: INK, stroke: INK });
+      txt(h, 700, 522, "the words of accountability, without the thing", { size: 32, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      if (A(anim, k, 2)) fadeIn(h, 0, 400);
+    }
+  }
+
+  /* ---------- four gaps ---------- */
+  function renderGaps(el, k, anim) {
+    var svg = svgFor(el, W, 600, "One responsibility gap refined into four, closed by meaningful human control",
+      "Conceptual illustration. Matthias 2004: one responsibility gap. Santoni de Sio and Mecacci 2021: culpability, moral accountability, public accountability, active responsibility. Closed by design through meaningful human control.");
+    var g0 = svg.append("g");
+    box(g0, 40, 220, 300, 140, { fill: INK, stroke: INK });
+    txt(g0, 190, 284, "the gap", { size: 32, weight: 700, fill: "#FFFFFF", anchor: "middle" }); txt(g0, 190, 322, "Matthias, 2004", { size: 20, fill: "#E3E3E3", anchor: "middle" });
+    if (k >= 1) {
+      var g = svg.append("g");
+      ["culpability", "moral accountability", "public accountability", "active responsibility"].forEach(function (n, i) { var y = 60 + i * 120; arrow(g, 340, 290, 470, y + 40, BASE, 2); box(g, 480, y, 380, 80, { fill: "#FFFFFF", stroke: INK }); txt(g, 500, y + 50, n, { size: 26, weight: 700 }); });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+    if (k >= 2) {
+      var h = svg.append("g");
+      [0, 1, 2, 3].forEach(function (i) { arrow(h, 860, 100 + i * 120, 960, 290, RED, 2); });
+      box(h, 970, 200, 410, 180, { fill: TINT, stroke: RED, sw: 3 });
+      personIcon(h, 1030, 300, 1.3, RED);
+      txt(h, 1080, 270, "meaningful", { size: 28, weight: 700, fill: RED }); txt(h, 1080, 306, "human control", { size: 28, weight: 700, fill: RED }); txt(h, 1080, 346, "closed by design", { size: 20, fill: RED });
+      if (A(anim, k, 2)) fadeIn(h, 0, 500);
+    }
+  }
+
+  /* ---------- contingent vs structural ---------- */
+  function renderContingent(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Contingent reasons for human oversight decline as AI improves; the structural reason, answerability, stays constant",
+      "Conceptual illustration. Over time, as capability improves, the liability, regulation and current-reliability arguments for oversight weaken. The answerability argument does not depend on capability and stays flat.");
+    var x = d3.scaleLinear().domain([0, 10]).range([120, 1000]), y = d3.scaleLinear().domain([0, 1]).range([480, 80]);
+    svg.append("line").attr("x1", 120).attr("x2", 1000).attr("y1", 480).attr("y2", 480).attr("stroke", BASE);
+    txt(svg, 1000, 516, "AI capability, regulation, risk appetite \u2192", { size: 20, fill: MUTED, anchor: "end" });
+    txt(svg, 120, 60, "strength of the argument", { size: 20, fill: MUTED });
+    [["someone to sue", 0.85, 0.5], ["regulation requires it", 0.75, 0.35], ["not reliable enough yet", 0.9, 0.12]].forEach(function (c, i) {
+      var p = svg.append("path").attr("d", d3.line().curve(d3.curveMonotoneX)(d3.range(0, 10.01, 0.5).map(function (t) { return [x(t), y(c[1] - (c[1] - c[2]) * t / 10)]; }))).attr("fill", "none").attr("stroke", FAMILIAR).attr("stroke-width", 3.5);
+      txt(svg, x(10) + 14, y(c[2]) + 6, c[0], { size: 20, fill: MUTED });
+      if (A(anim, k, 1)) drawIn(p, i * 200, 900);
+    });
+    if (k < 1) svg.selectAll("path, text").filter(function () { return false; });
+    if (k >= 2) {
+      var s = svg.append("path").attr("d", "M" + x(0) + "," + y(0.92) + " H" + x(10)).attr("stroke", RED).attr("stroke-width", 5);
+      txt(svg, x(10) + 14, y(0.92) + 8, "answerability", { size: 26, weight: 700, fill: RED });
+      if (A(anim, k, 2)) drawIn(s, 0, 900);
+    }
+  }
+
+  /* ---------- extension ---------- */
+  function renderExtension(el, k, anim) {
+    var svg = svgFor(el, W, 560, "The lineage of cognitive tools: writing, microscope, calculator, map, AI",
+      "Conceptual illustration. Writing extends memory; the microscope extends perception; the calculator extends working memory; the map extends spatial cognition; AI extends many operations at once. The question is which it extends, which it simulates, which it cannot touch.");
+    var T = [["writing", "memory"], ["microscope", "perception"], ["calculator", "working memory"], ["map", "spatial reasoning"], ["AI", "?"]];
+    T.forEach(function (t, i) {
+      var x = 40 + i * 270, g = svg.append("g"), ai = i === 4;
+      box(g, x, 120, 240, 140, { fill: ai ? INK : "#FFFFFF", stroke: INK, sw: 2 });
+      txt(g, x + 120, 200, t[0], { size: 30, weight: 700, anchor: "middle", fill: ai ? "#FFFFFF" : INK });
+      arrow(g, x + 120, 270, x + 120, 330, ai ? RED : BASE, 2.5);
+      txt(g, x + 120, 380, t[1], { size: 24, anchor: "middle", fill: ai ? RED : MUTED, weight: ai ? 700 : 400 });
+    });
+    if (k >= 1) {
+      var g = svg.append("g");
+      ["extends", "simulates", "can't touch"].forEach(function (s, i) { box(g, 1100 + 0, 410 + i * 46 - 4, 0, 0); });
+      txt(g, 40, 480, "which operations does it extend, which does it only simulate, which can't it touch?", { size: 26, weight: 700 });
+      if (A(anim, k, 1)) fadeIn(g, 0, 400);
+    }
+  }
+
+  /* ---------- where the analogy breaks ---------- */
+  function renderBreaks(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Three capacities where AI's extension breaks: episodic memory, moral salience, metacognition",
+      "Conceptual illustration. Episodic memory: no continuous record of its own history, so no account of I decided this, here, for this reason. Moral salience: nothing to lose, so sanctions cannot bite. Metacognition: the check comes from the system being checked.");
+    var B = [{ n: "episodic memory", s: "no autobiography", d: "can't say \u201cI decided this, here, for this reason\u201d" }, { n: "moral salience", s: "nothing to lose", d: "a sanction needs someone it can land on" }, { n: "metacognition", s: "checks itself", d: "the check comes from the system being checked" }];
+    B.forEach(function (b, i) {
+      var x = i * 470, on = i < k, g = svg.append("g");
+      box(g, x, 20, 440, 560, { fill: "#FFFFFF", stroke: on ? INK : GRID, dash: on ? null : "6 6" });
+      txt(g, x + 24, 72, b.n, { size: 30, weight: 700, fill: on ? INK : FAMILIAR });
+      if (!on) return;
+      var cx = x + 220, cy = 260;
+      if (i === 0) { [0, 1, 2, 3].forEach(function (j) { g.append("rect").attr("x", cx - 150 + j * 80).attr("y", cy - 30).attr("width", 60).attr("height", 60).attr("fill", j === 3 ? "none" : INK).attr("stroke", j === 3 ? RED : "none").attr("stroke-dasharray", "5 4").attr("stroke-width", 2); }); txt(g, cx, cy + 70, "facts: yes. its own history: no", { size: 18, fill: MUTED, anchor: "middle" }); }
+      if (i === 1) { g.append("rect").attr("x", cx - 100).attr("y", cy - 50).attr("width", 200).attr("height", 100).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 2.5).attr("stroke-dasharray", "8 6"); txt(g, cx, cy + 10, "stakes: \u2205", { size: 30, weight: 700, fill: RED, anchor: "middle" }); }
+      if (i === 2) { g.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 60).attr("fill", INK); g.append("path").attr("d", "M" + (cx + 60) + "," + (cy - 10) + " C" + (cx + 140) + "," + (cy - 90) + " " + (cx - 140) + "," + (cy - 120) + " " + (cx - 62) + "," + (cy - 20)).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3); txt(g, cx, cy + 8, "AI", { size: 26, weight: 700, fill: "#FFFFFF", anchor: "middle" }); txt(g, cx, cy - 100, "\u201ccheck your work\u201d", { size: 18, fill: RED, anchor: "middle" }); }
+      txt(g, x + 24, 430, b.s, { size: 28, weight: 700, fill: RED });
+      var words = b.d.split(" "), line = "", ly = 476;
+      words.forEach(function (w) { if ((line + w).length > 32) { txt(g, x + 24, ly, line.trim(), { size: 21 }); ly += 30; line = ""; } line += w + " "; });
+      txt(g, x + 24, ly, line.trim(), { size: 21 });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 400);
+    });
+  }
+
+  /* ---------- common cause ---------- */
+  function renderCommon(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A monitor built like the system shares its blind spots; an independent human reviewer's blind spots barely overlap",
+      "Conceptual illustration. Blind-spot regions as circles. The AI system and an AI monitor built the same way overlap almost entirely. The AI system and an independent human reviewer overlap only slightly.");
+    function venn(cx, off, lab2, col2) {
+      var g = svg.append("g");
+      g.append("circle").attr("cx", cx - off / 2).attr("cy", 280).attr("r", 150).attr("fill", INK).attr("opacity", 0.25).attr("stroke", INK).attr("stroke-width", 2);
+      g.append("circle").attr("cx", cx + off / 2).attr("cy", 280).attr("r", 150).attr("fill", col2).attr("opacity", 0.25).attr("stroke", col2).attr("stroke-width", 2);
+      txt(g, cx - 20, 110, "AI system", { size: 22, weight: 700, anchor: "end" });
+      txt(g, cx + 20, 110, lab2, { size: 22, weight: 700, anchor: "start", fill: col2 === RED ? RED : INK });
+      return g;
+    }
+    var a = venn(360, 40, "AI monitor, same build", INK);
+    txt(svg, 360, 500, "correlated: what fools one fools both", { size: 24, weight: 700, anchor: "middle" });
+    txt(svg, 360, 540, "blind spots", { size: 18, fill: MUTED, anchor: "middle" });
+    if (k >= 2) {
+      var b = venn(1040, 250, "independent human", RED);
+      var t = txt(svg, 1040, 500, "independent: different blind spots,", { size: 24, weight: 700, fill: RED, anchor: "middle" }); var t2 = txt(svg, 1040, 534, "and consequences when wrong", { size: 24, weight: 700, fill: RED, anchor: "middle" });
+      if (A(anim, k, 2)) { fadeIn(b, 0, 500); fadeIn(t, 300, 300); fadeIn(t2, 300, 300); }
+    }
+    if (k < 1) svg.selectAll("g").attr("opacity", 1);
+  }
+
+  /* ---------- Gödel ---------- */
+  function renderGodel(el, k, anim) {
+    var svg = svgFor(el, W, 580, "What the Gödel analogy suggests, what it does not prove, and the arguments that carry the weight",
+      "Conceptual illustration. Suggests: a system should not certify itself from inside. Does not prove: that an AI cannot self-validate; humans are not exempt from Gödelian limits. Load-bearing instead: common cause failure and answerability.");
+    box(svg, 0, 20, 680, 260, { fill: "#FFFFFF", stroke: INK });
+    label(svg, 24, 58, "WHAT IT SUGGESTS");
+    txt(svg, 24, 120, "a system shouldn't certify", { size: 30, weight: 700 }); txt(svg, 24, 160, "itself from the inside", { size: 30, weight: 700 });
+    txt(svg, 24, 230, "a sharpening intuition", { size: 22, fill: MUTED });
+    if (k >= 1) {
+      var g = svg.append("g");
+      box(g, 720, 20, 680, 260, { fill: TINT, stroke: RED, sw: 2 });
+      label(g, 744, 58, "WHAT IT DOESN'T PROVE", { fill: RED });
+      txt(g, 744, 120, "that an AI can't self-validate", { size: 26, weight: 700, fill: RED });
+      txt(g, 744, 160, "humans aren't exempt either", { size: 26, weight: 700, fill: RED });
+      txt(g, 744, 230, "it's about formal consistency proofs", { size: 22, fill: RED });
+      box(g, 0, 330, 1400, 200, { fill: INK, stroke: INK });
+      label(g, 30, 372, "THE LOAD-BEARING ARGUMENTS", { fill: "#E3E3E3" });
+      txt(g, 30, 440, "common cause failure", { size: 36, weight: 700, fill: "#FFFFFF" });
+      txt(g, 740, 440, "answerability", { size: 36, weight: 700, fill: "#FFFFFF" });
+      txt(g, 30, 490, "correlated checks aren't independent", { size: 22, fill: "#E3E3E3" });
+      txt(g, 740, 490, "someone who can lose something", { size: 22, fill: "#E3E3E3" });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- answerability ---------- */
+  function renderAnswer(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A human signer takes on obligations and can lose something; a model's output has no subject to hold",
+      "Conceptual illustration. The signer takes on obligations: revise if wrong, face those who relied, reckon with what was known when, and lose something if it fails. Behind a model's output there is no subject who made a commitment and nothing to lose.");
+    var L = svg.append("g");
+    box(L, 0, 20, 680, 520, { fill: "#FFFFFF", stroke: INK });
+    personIcon(L, 70, 110, 1.6, INK); txt(L, 130, 104, "a signer", { size: 30, weight: 700 });
+    if (k >= 1) ["revise it if it's wrong", "face the people who relied on it", "reckon with what they knew, and when", "lose something if it fails"].forEach(function (s, i) { check(L, 60, 210 + i * 76, 14, INK); txt(L, 96, 220 + i * 76, s, { size: 26 }); if (A(anim, k, 1)) fadeIn(L.selectAll("text").filter(function (d, j) { return j === i + 1; }), i * 200, 300); });
+    if (k >= 2) {
+      var R = svg.append("g");
+      box(R, 720, 20, 680, 520, { fill: SUBTLE, stroke: FAMILIAR });
+      R.append("rect").attr("x", 780).attr("y", 70).attr("width", 80).attr("height", 80).attr("fill", INK);
+      txt(R, 820, 120, "AI", { size: 26, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      txt(R, 890, 104, "a model's output", { size: 30, weight: 700 });
+      ["no subject who committed", "nothing to lose", "doesn't lose its job"].forEach(function (s, i) { cross(R, 790, 222 + i * 76, 11, RED); txt(R, 820, 230 + i * 76, s, { size: 26, fill: RED, weight: 700 }); });
+      txt(R, 750, 500, "not unreliable: unholdable", { size: 24, weight: 700 });
+      if (A(anim, k, 2)) fadeIn(R, 0, 500);
+    }
+  }
+
+  /* ---------- seven tiers ---------- */
+  var TIERS = [["1", "pattern and association", 1.0, "superhuman"], ["2", "embodied and sensorimotor", 0.3, "weak"], ["3", "social and personal", 0.2, "simulates"], ["4", "metacognitive, supervisory", 0.15, "poor"], ["5", "causal and counterfactual", 0.12, "rung 1 only"], ["6", "collective and distributed", 0.05, "absent from practice"], ["7", "existential and wisdom", 0.0, "absent"]];
+  function renderTiers(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Seven cognitive tiers with AI capability falling from superhuman at tier 1 to absent at tier 7; accountability needs tiers 3, 4, 6 and 7",
+      "Conceptual illustration, author's framework. Tier 1 pattern and association: superhuman. Tier 2 embodied: weak. Tier 3 social: simulates. Tier 4 supervisory: poor. Tier 5 causal: rung 1 only. Tier 6 collective: absent from the practice. Tier 7 existential: absent. The accountability apparatus depends on tiers 3, 4, 6 and 7.");
+    var x = d3.scaleLinear().domain([0, 1]).range([0, 520]);
+    TIERS.forEach(function (t, i) {
+      var y = 20 + i * 78, acc = k >= 1 && (i === 2 || i === 3 || i === 5 || i === 6), g = svg.append("g");
+      txt(g, 0, y + 40, t[0], { size: 30, weight: 700, family: MONO, fill: acc ? RED : INK });
+      txt(g, 50, y + 40, t[1], { size: 24, weight: acc ? 700 : 400, fill: acc ? RED : INK });
+      g.append("rect").attr("x", 460).attr("y", y + 16).attr("width", 520).attr("height", 34).attr("fill", SUBTLE);
+      var b = g.append("rect").attr("x", 460).attr("y", y + 16).attr("width", Math.max(3, x(t[2]))).attr("height", 34).attr("fill", INK);
+      txt(g, 1000, y + 42, t[3], { size: 20, fill: MUTED });
+      if (A(anim, k, 0)) b.attr("width", 0).transition().delay(i * 100).duration(500).attr("width", Math.max(3, x(t[2])));
+    });
+    txt(svg, 460, 570, "AI capability \u2192", { size: 18, fill: MUTED });
+    if (k >= 1) { var t = svg.append("g"); txt(t, 1180, 250, "accountability", { size: 26, weight: 700, fill: RED }); txt(t, 1180, 284, "lives here", { size: 26, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 0, 400); }
+  }
+
+  /* ---------- frameworks ---------- */
+  function renderFrameworks(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Kantian magnitudes and utilitarian leverage across five parties: both distribute responsibility, with leverage highest upstream",
+      "Conceptual illustration. Kantian magnitude, capacity times duty: non-owner low, agent zero, owner high, framework developers high, model provider medium-high. Utilitarian leverage: non-owner small, agent none, owner high, framework developers highest, model provider medium.");
+    var P = ["non-owner", "agent", "owner", "framework devs", "model provider"], kant = [0.25, 0, 0.8, 0.8, 0.65], util = [0.2, 0, 0.7, 1.0, 0.55];
+    var x = d3.scaleLinear().domain([0, 1]).range([0, 400]);
+    label(svg, 300, 40, "KANTIAN: CAPACITY \u00d7 DUTY", { fill: k >= 1 ? INK : FAMILIAR });
+    label(svg, 860, 40, "UTILITARIAN: LEVERAGE", { fill: k >= 2 ? INK : FAMILIAR });
+    P.forEach(function (p, i) {
+      var y = 80 + i * 96;
+      txt(svg, 0, y + 36, p, { size: 26, weight: 700 });
+      if (k >= 1) { var b = svg.append("rect").attr("x", 300).attr("y", y + 10).attr("width", Math.max(2, x(kant[i]))).attr("height", 40).attr("fill", INK); if (kant[i] === 0) txt(svg, 312, y + 40, "0", { size: 22, weight: 700, family: MONO }); if (A(anim, k, 1)) b.attr("width", 0).transition().delay(i * 120).duration(600).attr("width", Math.max(2, x(kant[i]))); }
+      if (k >= 2) { var c = svg.append("rect").attr("x", 860).attr("y", y + 10).attr("width", Math.max(2, x(util[i]))).attr("height", 40).attr("fill", i === 3 ? RED : BASE); if (util[i] === 0) txt(svg, 872, y + 40, "0", { size: 22, weight: 700, family: MONO }); if (A(anim, k, 2)) c.attr("width", 0).transition().delay(i * 120).duration(600).attr("width", Math.max(2, x(util[i]))); }
+    });
+    if (k >= 2) { var t = txt(svg, 860, 590, "highest leverage: upstream defaults", { size: 24, weight: 700, fill: RED }); if (A(anim, k, 2)) fadeIn(t, 700, 300); }
+  }
+
+  /* ---------- five requirements ---------- */
+  var REQ = [{ n: "specifications", t: "4", s: "a failure is a divergence from spec" }, { n: "audit trail", t: "1 + 4", s: "capture is mechanical; reading it isn't" }, { n: "recourse", t: "3 + 6", s: "being heard is a social act" }, { n: "independent review", t: "4", s: "outside the system by definition" }, { n: "sanctions", t: "7", s: "need someone with something to lose" }];
+  function renderFive(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Five accountability requirements with the cognitive tier each depends on",
+      "Conceptual illustration. Specifications, tier 4. Audit trail, tier 1 capture plus tier 4 interpretation. Recourse, tiers 3 and 6. Independent review, tier 4. Sanctions, tier 7.");
+    REQ.forEach(function (r, i) {
+      var y = 10 + i * 120, on = i < k, g = svg.append("g");
+      box(g, 0, y, 1400, 100, { fill: "#FFFFFF", stroke: on ? INK : GRID, dash: on ? null : "6 6" });
+      txt(g, 30, y + 62, r.n, { size: 32, weight: 700, fill: on ? INK : FAMILIAR });
+      if (!on) return;
+      txt(g, 480, y + 60, r.s, { size: 24 });
+      box(g, 1170, y + 22, 200, 56, { fill: r.t === "7" ? RED : INK, stroke: "none" });
+      txt(g, 1270, y + 60, "tier " + r.t, { size: 24, weight: 700, fill: "#FFFFFF", anchor: "middle" });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 400);
+    });
+  }
+
+  /* ---------- attestation ---------- */
+  function renderAttest(el, k, anim) {
+    var svg = svgFor(el, W, 620, "An attestation in four parts: what was tested, what was not tested, who cleared which gate, calibrated verbs",
+      "Conceptual illustration. Part one lists specific tests and results. Part two, highlighted, lists conditions not tested and why. Part three names a role per gate. Part four uses verbs matched to evidence.");
+    box(svg, 160, 10, 1080, 600, { fill: "#FFFFFF", stroke: INK, sw: 2 });
+    label(svg, 190, 46, "ATTESTATION \u00b7 MODEL v2.3");
+    var P = [{ n: "1  what was tested", l: ["sensitivity \u2265 0.85 on held-out set: 0.89", "subgroup ECE \u2264 2\u00d7 global: 4 of 5 groups"], hot: false },
+      { n: "2  what was NOT tested", l: ["patients over 85 (n too small): out of scope", "night-shift data feed: ran out of time"], hot: true },
+      { n: "3  who cleared which gate", l: ["data validation: J. Ortiz, clinical informatics", "deployment: K. Lee, CMIO \u2014 may withhold"], hot: false },
+      { n: "4  verbs, calibrated", l: ["\u201cpassed\u201d = met a stated threshold", "\u201cwe believe safe\u201d = weaker, and says so"], hot: false }];
+    P.forEach(function (p, i) {
+      var y = 70 + i * 134, on = i < k, g = svg.append("g");
+      box(g, 190, y, 1020, 120, { fill: on && p.hot ? TINT : (on ? SUBTLE : "#FFFFFF"), stroke: on ? (p.hot ? RED : FAMILIAR) : GRID, sw: p.hot && on ? 2.5 : 1.5, dash: on ? null : "6 6" });
+      txt(g, 214, y + 40, p.n, { size: 26, weight: 700, fill: on ? (p.hot ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      p.l.forEach(function (s, j) { txt(g, 240, y + 76 + j * 30, s, { size: 20, family: MONO }); });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("text").filter(function (d, j) { return j > 0; }), 0, 400);
+    });
+    if (k >= 2) { var t = svg.append("g"); txt(t, 1260, 260, "the part the", { size: 22, weight: 700, fill: RED }); txt(t, 1260, 290, "AI sign-off", { size: 22, weight: 700, fill: RED }); txt(t, 1260, 320, "never writes", { size: 22, weight: 700, fill: RED }); if (A(anim, k, 2)) fadeIn(t, 300, 300); }
+  }
+
+  /* ---------- withhold ---------- */
+  function renderWithhold(el, k, anim) {
+    var svg = svgFor(el, W, 580, "A gate whose only exit is signed is a rubber stamp; a real gate has a second exit, not cleared",
+      "Conceptual illustration. Left: a process with a single path through the gate labeled signed. Right: a gate with two exits, signed and not cleared, where the signer holds the authority to withhold.");
+    function gate(x0, two, on) {
+      var g = svg.append("g").attr("opacity", on ? 1 : 0.25);
+      arrow(g, x0, 260, x0 + 160, 260, INK, 3);
+      g.append("rect").attr("x", x0 + 170).attr("y", 180).attr("width", 24).attr("height", 160).attr("fill", INK);
+      personIcon(g, x0 + 182, 150, 1.1, INK);
+      arrow(g, x0 + 200, 240, x0 + 380, 180, INK, 3); txt(g, x0 + 390, 186, "signed", { size: 26, weight: 700 });
+      if (two) { arrow(g, x0 + 200, 280, x0 + 380, 340, RED, 3); txt(g, x0 + 390, 346, "not cleared", { size: 26, weight: 700, fill: RED }); }
+      return g;
+    }
+    gate(40, false, k >= 1);
+    txt(svg, 40, 440, "only one outcome possible:", { size: 24, fill: k >= 1 ? INK : FAMILIAR });
+    txt(svg, 40, 476, "a rubber stamp with a name on it", { size: 26, weight: 700, fill: k >= 1 ? INK : FAMILIAR });
+    if (k >= 2) { var g = gate(760, true, true); var t = svg.append("g"); txt(t, 760, 440, "the authority to withhold", { size: 26, weight: 700, fill: RED }); txt(t, 760, 476, "the one most regimes assume away", { size: 24, fill: RED }); if (A(anim, k, 2)) { fadeIn(g, 0, 400); fadeIn(t, 300, 300); } }
+  }
+
+  /* ---------- human in the loop ---------- */
+  function renderLoop(el, k, anim) {
+    var svg = svgFor(el, W, 580, "Two humans in the loop: one clicks approve, one audits plausibility against the world; both satisfy the mandate",
+      "Conceptual illustration. Human A reads the output and clicks approve: tier 1 box-checking. Human B checks the output against the world and records what was verified: tier 4 plausibility auditing. A mandate for human oversight that does not name the tier is satisfied by either.");
+    [{ x: 0, n: "HUMAN A", t: "reads, clicks approve", tier: "tier 1 box-check", c: BASE }, { x: 720, n: "HUMAN B", t: "checks it against the world", tier: "tier 4 plausibility audit", c: RED }].forEach(function (h, i) {
+      var g = svg.append("g").attr("opacity", i === 1 && k < 1 ? 0.25 : 1);
+      box(g, h.x, 20, 680, 400, { fill: "#FFFFFF", stroke: INK });
+      label(g, h.x + 24, 58, h.n);
+      personIcon(g, h.x + 90, 180, 1.8, i ? RED : INK);
+      box(g, h.x + 180, 120, 440, 110, { fill: SUBTLE, stroke: FAMILIAR });
+      if (!i) { box(g, h.x + 220, 160, 140, 44, { fill: INK, stroke: INK }); txt(g, h.x + 290, 190, "approve", { size: 20, weight: 700, fill: "#FFFFFF", anchor: "middle" }); }
+      else { ["output vs. source", "edge cases checked", "verdict + reason logged"].forEach(function (s, j) { check(g, h.x + 210, 148 + j * 30, 9, INK); txt(g, h.x + 230, 154 + j * 30, s, { size: 18 }); }); }
+      txt(g, h.x + 24, 300, h.t, { size: 28, weight: 700 });
+      txt(g, h.x + 24, 346, h.tier, { size: 24, weight: 700, fill: i ? RED : MUTED });
+      check(g, h.x + 40, 386, 12, INK); txt(g, h.x + 64, 394, "satisfies \u201chuman oversight\u201d", { size: 20 });
+    });
+    if (k >= 1) { var t = txt(svg, 0, 500, "a mandate that doesn't name the tier is satisfied by both", { size: 28, weight: 700, fill: RED }); if (A(anim, k, 1)) fadeIn(t, 300, 300); }
+  }
+
+  /* ---------- SyRI ---------- */
+  function renderSyri(el, k, anim) {
+    var svg = svgFor(el, W, 560, "SyRI timeline: an opaque risk-scoring system with recourse and review on paper only, struck down by the District Court of The Hague in February 2020",
+      "Documented case. SyRI, a Dutch welfare-fraud risk-scoring system, scored citizens opaquely; recourse and independent review existed on paper. On 5 February 2020 the District Court of The Hague ruled it violated the right to private life.");
+    svg.append("line").attr("x1", 60).attr("x2", 1340).attr("y1", 260).attr("y2", 260).attr("stroke", BASE).attr("stroke-width", 4);
+    var E = [[160, "deployed on citizens", INK], [500, "opaque risk scores", INK], [840, "recourse, review: on paper", INK]];
+    E.forEach(function (e) { svg.append("circle").attr("cx", e[0]).attr("cy", 260).attr("r", 14).attr("fill", e[2]); txt(svg, e[0], 220, e[1], { size: 24, weight: 700, anchor: "middle" }); });
+    if (k >= 1) {
+      var g = svg.append("g");
+      g.append("circle").attr("cx", 1200).attr("cy", 260).attr("r", 20).attr("fill", RED);
+      txt(g, 1200, 210, "5 Feb 2020", { size: 26, weight: 700, fill: RED, anchor: "middle" });
+      txt(g, 1200, 320, "court strikes it down:", { size: 22, weight: 700, fill: RED, anchor: "middle" });
+      txt(g, 1200, 350, "right to private life", { size: 22, fill: RED, anchor: "middle" });
+      box(g, 60, 420, 1280, 100, { fill: TINT, stroke: RED, sw: 2 });
+      txt(g, 90, 480, "the review and the sanction arrived late, externally, after the harm", { size: 28, weight: 700, fill: RED });
+      if (A(anim, k, 1)) fadeIn(g, 0, 500);
+    }
+  }
+
+  /* ---------- stakes ---------- */
+  function renderStakes(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Oversight intensity by stakes: spot-check for low, checkpoint review for moderate, named per-decision sign-off for high",
+      "Conceptual illustration. Low stakes, reversible: drafts, formatting; spot-check; tiers 1 to 2. Moderate, partly recoverable: summaries, recommendations; checkpoint review; tiers 2 to 4. High, irreversible: medical, legal, financial; named reviewer per decision; tiers 4 to 7. Failure mode: a human present who is not engaging the needed tier.");
+    var R = [{ n: "low, reversible", e: "drafts, formatting", o: "spot-check samples", t: "tiers 1\u20132", w: 0.25 }, { n: "moderate, partly recoverable", e: "summaries, recommendations", o: "checkpoint review, override with reason", t: "tiers 2\u20134", w: 0.55 }, { n: "high, irreversible", e: "medical, legal, financial", o: "named reviewer signs each decision", t: "tiers 4\u20137", w: 1.0 }];
+    R.forEach(function (r, i) {
+      var y = 10 + i * 150, on = i < k, g = svg.append("g");
+      box(g, 0, y, 1400, 130, { fill: on && i === 2 ? TINT : "#FFFFFF", stroke: on ? (i === 2 ? RED : INK) : GRID, dash: on ? null : "6 6" });
+      txt(g, 24, y + 48, r.n, { size: 28, weight: 700, fill: on ? (i === 2 ? RED : INK) : FAMILIAR });
+      if (!on) return;
+      txt(g, 24, y + 90, r.e, { size: 20, fill: MUTED });
+      txt(g, 520, y + 48, r.o, { size: 22 });
+      g.append("rect").attr("x", 520).attr("y", y + 72).attr("width", 500 * r.w).attr("height", 24).attr("fill", i === 2 ? RED : INK);
+      txt(g, 1376, y + 50, r.t, { size: 24, weight: 700, anchor: "end", fill: i === 2 ? RED : INK });
+      if (A(anim, k, i + 1)) fadeIn(g.selectAll("*").filter(function (d, j) { return j > 1; }), 0, 400);
+    });
+    if (k >= 3) { var t = txt(svg, 0, 590, "every row's failure mode: a human present, not engaging the tier", { size: 24, weight: 700, fill: RED }); if (A(anim, k, 3)) fadeIn(t, 400, 300); }
+  }
+
+  /* ---------- rung 3 ---------- */
+  function renderRung3(el, k, anim) {
+    var svg = svgFor(el, W, 620, "Rung 1 sees data, rung 2 the model, rung 3 the regime; requiring cryptographic authority produces a different system",
+      "Conceptual illustration. Three rungs: data, model, regime. The governance counterfactual: require cryptographic authority verification. Frameworks build different tool surfaces, owners configure different scopes, and the unchanged agent never receives the spoofable signal.");
+    var R = [["rung 1", "sees the data"], ["rung 2", "sees the model"], ["rung 3", "sees the regime"]];
+    R.forEach(function (r, i) {
+      var y = 480 - i * 160, g = svg.append("g"), on = k >= 1, hot = i === 2 && on;
+      box(g, 0, y, 380, 120, { fill: hot ? TINT : "#FFFFFF", stroke: hot ? RED : (on ? INK : GRID), sw: hot ? 3 : 1.5 });
+      txt(g, 24, y + 52, r[0], { size: 28, weight: 700, family: MONO, fill: hot ? RED : INK });
+      txt(g, 24, y + 92, r[1], { size: 24, fill: hot ? RED : MUTED });
+    });
+    if (k >= 2) {
+      var g = svg.append("g");
+      box(g, 460, 10, 920, 110, { fill: INK, stroke: INK });
+      label(g, 484, 46, "INTERVENTION ON THE REGIME", { fill: "#E3E3E3" });
+      txt(g, 484, 96, "require cryptographic authority verification", { size: 30, weight: 700, fill: "#FFFFFF" });
+      if (A(anim, k, 2)) fadeIn(g, 0, 400);
+    }
+    if (k >= 3) {
+      var h = svg.append("g");
+      [["frameworks build different tool surfaces", 180], ["owners configure different scopes", 290], ["the same agent is never offered the spoofable signal", 400]].forEach(function (s, i) { arrow(h, 540, s[1] - 50 + (i ? 0 : -20), 540, s[1] - 10, BASE, 2); txt(h, 560, s[1] + 14, s[0], { size: 26, weight: i === 2 ? 700 : 400 }); });
+      box(h, 460, 470, 920, 110, { fill: TINT, stroke: RED, sw: 2.5 });
+      txt(h, 484, 534, "the regime produces a different system", { size: 32, weight: 700, fill: RED });
+      if (A(anim, k, 3)) h.selectAll("*").each(function (d, i) { fadeIn(d3.select(this), Math.floor(i / 3) * 250, 300); });
+    }
+  }
+
+  /* ---------- Epic gates ---------- */
+  function renderEpicGates(el, k, anim) {
+    var svg = svgFor(el, W, 600, "Gates in the Epic Sepsis Model's path: vendor, health systems, clinicians, and the missing independent local validation",
+      "Documented case. The vendor trained and marketed the model; health systems deployed it on their own populations; clinicians acted on its alerts. The gate that did not exist: independent local validation outside the vendor, which no regime required.");
+    var G = [{ n: "vendor", s: "trained, marketed" }, { n: "health system", s: "deployed on its patients" }, { n: "missing", s: "" }, { n: "clinician", s: "acted on the alert" }];
+    var xs = [120, 460, 800, 1140];
+    svg.append("line").attr("x1", 20).attr("x2", 1380).attr("y1", 240).attr("y2", 240).attr("stroke", BASE).attr("stroke-width", 4);
+    arrowHead(svg, 1390, 240, "right", BASE);
+    G.forEach(function (g0, i) {
+      var g = svg.append("g"), x = xs[i];
+      if (i === 2) {
+        if (k >= 2) {
+          g.append("rect").attr("x", x - 12).attr("y", 140).attr("width", 24).attr("height", 200).attr("fill", "none").attr("stroke", RED).attr("stroke-width", 3).attr("stroke-dasharray", "8 6");
+          txt(g, x, 110, "independent local validation", { size: 24, weight: 700, fill: RED, anchor: "middle" });
+          txt(g, x, 380, "required by no one", { size: 22, weight: 700, fill: RED, anchor: "middle" });
+          txt(g, x, 410, "signed by no one", { size: 22, weight: 700, fill: RED, anchor: "middle" });
+          if (A(anim, k, 2)) fadeIn(g, 0, 500);
+        }
+        return;
+      }
+      if (k < 1) return;
+      g.append("rect").attr("x", x - 12).attr("y", 160).attr("width", 24).attr("height", 160).attr("fill", INK);
+      txt(g, x, 130, g0.n, { size: 26, weight: 700, anchor: "middle" });
+      txt(g, x, 370, g0.s, { size: 20, fill: MUTED, anchor: "middle" });
+      if (A(anim, k, 1)) fadeIn(g, i * 200, 300);
+    });
+    if (k >= 1) { var r = svg.append("g"); txt(r, 20, 500, "external validation: AUC 0.63, two-thirds of sepsis cases missed, 88% of alerts false", { size: 24, weight: 700 }); if (A(anim, k, 1)) fadeIn(r, 700, 300); }
+    if (k >= 2) { var t = txt(svg, 20, 560, "the gate nobody signed, because the regime never demanded a signature", { size: 26, weight: 700, fill: RED }); if (A(anim, k, 2)) fadeIn(t, 400, 300); }
+  }
+
+  var BUILDS = {
+    fault: { steps: 5, render: renderFault },
+    signoff: { steps: 2, render: renderSignoff },
+    gaps: { steps: 2, render: renderGaps },
+    contingent: { steps: 2, render: renderContingent },
+    extension: { steps: 1, render: renderExtension },
+    breaks: { steps: 3, render: renderBreaks },
+    common: { steps: 2, render: renderCommon },
+    godel: { steps: 1, render: renderGodel },
+    answer: { steps: 2, render: renderAnswer },
+    tiers: { steps: 1, render: renderTiers },
+    frameworks: { steps: 2, render: renderFrameworks },
+    five: { steps: 5, render: renderFive },
+    attest: { steps: 4, render: renderAttest },
+    withhold: { steps: 2, render: renderWithhold },
+    loop: { steps: 1, render: renderLoop },
+    syri: { steps: 1, render: renderSyri },
+    stakes: { steps: 3, render: renderStakes },
+    rung3: { steps: 3, render: renderRung3 },
+    epicGates: { steps: 2, render: renderEpicGates }
+  };
+
+  function buildEl(slide) { return slide ? slide.querySelector("[data-build]") : null; }
+  function buildOf(slide) { var el = buildEl(slide); return el ? BUILDS[el.getAttribute("data-build")] : null; }
+  function stopBuild(el) { if (hasD3 && el) d3.select(el).selectAll("*").interrupt(); }
+  function renderBuild(el, k, animate) {
+    var b = BUILDS[el.getAttribute("data-build")];
+    if (!b) return;
+    if (!hasD3) {
+      el.innerHTML = '<div class="chart-fallback">This graphic needs D3, which did not load. Check the network connection and reload.</div>';
+      return;
+    }
+    stopBuild(el);
+    b.render(el, Math.max(0, Math.min(b.steps, k)), animate && !reduceMQ.matches);
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(i, atEnd, animate) {
+    i = Math.max(0, Math.min(total - 1, i));
+    var prev = slides[current];
+    if (prev && i !== current) { stopBuild(buildEl(prev)); prev.classList.remove("is-active"); }
+    current = i;
+    var s = slides[i], b = buildOf(s);
+    step = b && atEnd ? b.steps : 0;
+    s.classList.add("is-active");
+    var el = buildEl(s);
+    if (el) renderBuild(el, step, animate);
+    updateUI(true);
+  }
+  function setStep(k, animate) {
+    step = k;
+    renderBuild(buildEl(slides[current]), step, animate);
+    updateUI(false);
+  }
+  function nextSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step < b.steps) setStep(step + 1, true);
+    else if (current < total - 1) go(current + 1, false, true);
+  }
+  function prevSlide() {
+    var b = buildOf(slides[current]);
+    if (b && step > 0) setStep(step - 1, false);
+    else if (current > 0) go(current - 1, true, false);
+  }
+  function updateUI(newSlide) {
+    var s = slides[current], b = buildOf(s);
+    var title = s.getAttribute("data-title") || "";
+    counter.textContent = (current + 1) + " / " + total;
+    pips.innerHTML = "";
+    if (b) {
+      for (var j = 1; j <= b.steps; j++) {
+        var p = document.createElement("span");
+        p.className = "pip" + (j <= step ? " on" : "");
+        pips.appendChild(p);
+      }
+    }
+    btnPrev.disabled = current === 0 && step === 0;
+    btnNext.disabled = current === total - 1 && (!b || step === b.steps);
+    var stepTxt = b ? ", step " + step + " of " + b.steps : "";
+    live.textContent = newSlide ? "Slide " + (current + 1) + " of " + total + ": " + title + stepTxt : "Step " + step + " of " + (b ? b.steps : 0);
+    if (newSlide) {
+      var n = s.querySelector(".speaker-notes");
+      notesHead.textContent = "Speaker notes, slide " + (current + 1);
+      notesBody.innerHTML = n ? n.innerHTML : "<p>No notes for this slide.</p>";
+      try { history.replaceState(null, "", "#" + (current + 1)); } catch (e) { /* ignore */ }
+    }
+  }
+  btnPrev.addEventListener("click", prevSlide);
+  btnNext.addEventListener("click", nextSlide);
+
+  /* ---------------- notes ---------------- */
+  function toggleNotes() {
+    var on = !document.body.classList.contains("notes-open");
+    document.body.classList.toggle("notes-open", on);
+    btnNotes.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  btnNotes.addEventListener("click", toggleNotes);
+
+  /* ---------------- fullscreen ---------------- */
+  var root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) btnFs.hidden = true;
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        var pr = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) { /* refused */ }
+  }
+  btnFs.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", fit);
+  document.addEventListener("webkitfullscreenchange", fit);
+
+  /* ---------------- thumbnails (always final state) ---------------- */
+  function buildThumbs() {
+    thumbGrid.innerHTML = "";
+    slides.forEach(function (s, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thumb" + (i === current ? " current" : "");
+      btn.setAttribute("aria-label", "Go to slide " + (i + 1) + ": " + (s.getAttribute("data-title") || ""));
+      if (i === current) btn.setAttribute("aria-current", "true");
+      var inner = document.createElement("div");
+      inner.className = "thumb-inner";
+      inner.setAttribute("aria-hidden", "true");
+      var clone = s.cloneNode(true);
+      clone.classList.remove("is-active");
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      var sn = clone.querySelector(".speaker-notes");
+      if (sn) sn.remove();
+      inner.appendChild(clone);
+      var num = document.createElement("span");
+      num.className = "thumb-num";
+      num.textContent = String(i + 1);
+      btn.appendChild(inner);
+      btn.appendChild(num);
+      btn.addEventListener("click", function () { closeThumbs(true); go(i, false, true); });
+      thumbGrid.appendChild(btn);
+      var cb = clone.querySelector("[data-build]");
+      if (cb) renderBuild(cb, 99, false);
+    });
+    scaleThumbs();
+  }
+  function scaleThumbs() {
+    Array.prototype.forEach.call(thumbGrid.querySelectorAll(".thumb"), function (b) {
+      b.querySelector(".thumb-inner").style.transform = "scale(" + (b.clientWidth / 1920) + ")";
+    });
+  }
+  function openThumbs() {
+    lastFocus = document.activeElement;
+    thumbs.classList.add("open");
+    buildThumbs();
+    var cur = thumbGrid.querySelector(".thumb.current");
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function closeThumbs(navigating) {
+    thumbs.classList.remove("open");
+    thumbGrid.innerHTML = "";
+    if (!navigating && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btnThumbs.addEventListener("click", openThumbs);
+  thumbs.querySelector(".close").addEventListener("click", function () { closeThumbs(false); });
+  window.addEventListener("resize", function () { if (thumbs.classList.contains("open")) scaleThumbs(); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (thumbs.classList.contains("open")) {
+      if (e.key === "Escape" || e.key === "g" || e.key === "G") { e.preventDefault(); closeThumbs(false); }
+      return;
+    }
+    var onButton = e.target && e.target.closest && e.target.closest("button");
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": e.preventDefault(); nextSlide(); break;
+      case " ": if (onButton) return; e.preventDefault(); nextSlide(); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); prevSlide(); break;
+      case "Home": e.preventDefault(); go(0, false, true); break;
+      case "End": e.preventDefault(); go(total - 1, true, false); break;
+      case "f": case "F": e.preventDefault(); toggleFullscreen(); break;
+      case "n": case "N": e.preventDefault(); toggleNotes(); break;
+      case "g": case "G": e.preventDefault(); openThumbs(); break;
+    }
+  });
+
+  /* ---------------- touch swipe ---------------- */
+  var tx = null, ty = null;
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (tx === null || thumbs.classList.contains("open")) { tx = null; return; }
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+    tx = null;
+  }, { passive: true });
+
+  /* ---------------- quiet controls ---------------- */
+  var idle = null;
+  document.addEventListener("mousemove", function () {
+    document.body.classList.add("show-controls");
+    clearTimeout(idle);
+    idle = setTimeout(function () { document.body.classList.remove("show-controls"); }, 2200);
+  });
+
+  /* ---------------- print: every slide in its final state ---------------- */
+  window.addEventListener("beforeprint", function () {
+    slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  });
+  window.addEventListener("afterprint", function () {
+    slides.forEach(function (s, i) { var el = buildEl(s); if (el && i !== current) renderBuild(el, 99, false); });
+    var el = buildEl(slides[current]);
+    if (el) renderBuild(el, step, false);
+  });
+
+  /* ---------------- start ---------------- */
+  slides.forEach(function (s) { var el = buildEl(s); if (el) renderBuild(el, 99, false); });
+  fit();
+  var hm = /^#(\d+)$/.exec(location.hash);
+  go(hm ? parseInt(hm[1], 10) - 1 : 0, false, true);
+  window.addEventListener("hashchange", function () {
+    var m = /^#(\d+)$/.exec(location.hash);
+    if (m && parseInt(m[1], 10) - 1 !== current) go(parseInt(m[1], 10) - 1, false, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>
