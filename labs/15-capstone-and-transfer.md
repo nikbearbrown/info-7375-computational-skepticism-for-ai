@@ -28,7 +28,9 @@ Your build-and-break packet from week 14.
 
 `python3 ../the-reallocation-engine/.claude/skills/greenhouse-watch/scripts/greenhouse_watch.py --board airbnb --resume fixtures/job-search-agent/aarav-patel.resume.json --state learning-artifacts/15-capstone-and-transfer/fresh-a/run/state.json --out learning-artifacts/15-capstone-and-transfer/fresh-a/run/out --fixture fixtures/job-search-agent/airbnb-board-2026-09-16.json`
 
-**Tools and access:** Claude Code; the Reallocation Engine at 522711d; the case data; Python 3 standard library (`hashlib`). No key, no network.
+Run it a second time with `fresh-b` in place of `fresh-a`.
+
+**Tools and access:** Claude Code; the Reallocation Engine cloned beside this repository at commit 522711d (once, before class, from the course root: `git clone https://github.com/nikbearbrown/the-reallocation-engine ../the-reallocation-engine`, then `git -C ../the-reallocation-engine checkout 522711d`); the case data; Python 3 standard library (`hashlib`). No key, no network.
 
 **Host and fallback:** Run it in Claude Code through Northeastern (claude.northeastern.edu). Enrolled students receive Claude Code through Northeastern; public readers need their own Claude Code account. Students never need an API key; direct API calls are optional and labelled. If the host is unavailable: work the lab from the saved case files by hand: every figure in a lab can be recomputed from the fixture JSON with the Python standard library, and the engine's script runs offline with --fixture, and mark the step that uses The Reallocation Engine **not run**. Prepared data never counts as a live result.
 
@@ -52,9 +54,9 @@ Write only inside learning-artifacts/15-capstone-and-transfer/. Do not fetch any
 
 ## 5. Evaluation, written before the run
 
-- **Pass:** The raw responses and state hash the same; the run records differ only in fields that name paths or times, each explained; the reproduction record names a real reviewer or says there was none.
+- **Pass:** The raw responses hash the same and the state files hold the same seen ids; the run records and state files differ only in fields that name paths or times, each explained; the reproduction record names a real reviewer or says there was none.
 - **Fail or revise:** Different hashes are read as a failed reproduction without the field diff; a reviewer is named who did not reproduce it.
-- **Worked outcome to compare against:** Both fresh baselines print `BASELINE airbnb: seen=3 new=0 relevant=0 skipped=0`. The saved raw responses hash the same (yes) and the two state files hold the same seen ids (yes). The run records differ in raw_response_path, run_at, state_path, which name each directory's own files; time stamps in the file names differ whenever the runs fall in different seconds. Reproduced by Claude offline; a classmate's reproduction is the students' to record.
+- **Worked outcome to compare against:** Both fresh baselines print `BASELINE airbnb: seen=3 new=0 relevant=0 skipped=0`. The saved raw responses hash the same (yes) and the two state files hold the same seen ids (yes), though their hashes differ, because last_run_at records each run's time. The run records differ in raw_response_path, run_at, state_path, which name each directory's own files; time stamps in the file names differ whenever the runs fall in different seconds. Reproduced by Claude offline; a classmate's reproduction is the students' to record.
 
 ## 6. Your turn
 

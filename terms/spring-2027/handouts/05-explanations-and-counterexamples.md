@@ -30,7 +30,7 @@ The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 p
 | 7818982 | Senior Staff Software Engineer, Trust | Remote - US | 6.0 | kept |
 | 6448191 | Staff Software Engineer, Community Support Engineering | China | 4.5 | kept |
 
-The rule (`scheme.default.json`): title +3.0 (credited once), partial title +1.5, each skill +1.0 (at most 8), +0.5 once if any skill appears, degree +0.5, remote or Boston +1.0, otherwise −1.0; kept when the score reaches 3.0 and at least one skill appears.
+The rule (`scheme.default.json`): title +3.0 (credited once), partial title +1.5, each skill +1.0, or +0.25 if listed as familiar, not shipped (at most 8), +0.5 once if any skill appears, degree +0.5, remote or Boston +1.0, otherwise −1.0; kept when the score reaches 3.0 and at least one skill appears.
 
 ## Steps
 

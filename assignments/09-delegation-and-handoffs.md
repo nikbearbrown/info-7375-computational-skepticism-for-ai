@@ -25,7 +25,7 @@ Gather these before you begin:
 
 **Scope:** Lesson 9 on your agent or data pipeline, or the job-search watch.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

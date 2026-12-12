@@ -22,6 +22,8 @@ The declared inputs: `fixtures/job-search-agent/aarav-patel.resume.json` and `ai
 
 `python3 ../the-reallocation-engine/.claude/skills/greenhouse-watch/scripts/greenhouse_watch.py --board airbnb --resume fixtures/job-search-agent/aarav-patel.resume.json --state learning-artifacts/15-capstone-and-transfer/fresh-a/run/state.json --out learning-artifacts/15-capstone-and-transfer/fresh-a/run/out --fixture fixtures/job-search-agent/airbnb-board-2026-09-16.json`
 
+Run it a second time with `fresh-b` in place of `fresh-a`.
+
 ## Steps
 
 1. Write the predictions, dated.
@@ -44,5 +46,5 @@ Predictions; both runs' hashes; the field-by-field diff with reasons; Claude's R
 
 ## How we will know
 
-- **Pass:** The raw responses and state hash the same; the run records differ only in fields that name paths or times, each explained; the reproduction record names a real reviewer or says there was none.
+- **Pass:** The raw responses hash the same and the state files hold the same seen ids; the run records and state files differ only in fields that name paths or times, each explained; the reproduction record names a real reviewer or says there was none.
 - **Fail or revise:** Different hashes are read as a failed reproduction without the field diff; a reviewer is named who did not reproduce it.

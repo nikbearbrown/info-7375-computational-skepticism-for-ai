@@ -26,7 +26,7 @@ Gather these before you begin:
 
 **Scope:** Lessons 1 and 2 as one coherent version: the ledger, the Brier and reliability-bin code, and a calibration report on the job-search case or your approved system. Standard-library Python; Claude Code for critique, recorded.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

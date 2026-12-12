@@ -26,7 +26,7 @@ Gather these before you begin:
 
 **Scope:** Lessons 13 and 14 as one version: the replication runner, and a bounded artifact with two instruments from lessons 2 to 12.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

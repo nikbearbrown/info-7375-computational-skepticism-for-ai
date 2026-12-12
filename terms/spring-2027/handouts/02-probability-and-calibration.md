@@ -30,7 +30,7 @@ The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 p
 | 7818982 | Senior Staff Software Engineer, Trust | Remote - US | 6.0 | kept |
 | 6448191 | Staff Software Engineer, Community Support Engineering | China | 4.5 | kept |
 
-Scores of the 18 skipped postings: fifteen at −1.0, one each at 1.0 and 2.0, and two at 4.0 (jobs 7525479 and 7463421, skipped because no résumé skill appears).
+Scores of the 18 skipped postings: fourteen at −1.0, one each at 1.0 and 2.0, and two at 4.0 (jobs 7525479 and 7463421, skipped because no résumé skill appears).
 
 ## Steps
 

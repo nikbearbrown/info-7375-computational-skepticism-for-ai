@@ -36,7 +36,7 @@ Week 4 probed the rule on postings. Here the explanation is the object: the reco
 | 7818982 | Senior Staff Software Engineer, Trust | Remote - US | 6.0 | kept |
 | 6448191 | Staff Software Engineer, Community Support Engineering | China | 4.5 | kept |
 
-The rule (`scheme.default.json`): title +3.0 (credited once), partial title +1.5, each skill +1.0 (at most 8), +0.5 once if any skill appears, degree +0.5, remote or Boston +1.0, otherwise −1.0; kept when the score reaches 3.0 and at least one skill appears.
+The rule (`scheme.default.json`): title +3.0 (credited once), partial title +1.5, each skill +1.0, or +0.25 if listed as familiar, not shipped (at most 8), +0.5 once if any skill appears, degree +0.5, remote or Boston +1.0, otherwise −1.0; kept when the score reaches 3.0 and at least one skill appears.
 
 **Tools and access:** Claude Code; the case data; Python 3 standard library. No key, no network.
 
@@ -65,7 +65,7 @@ Write only inside learning-artifacts/05-explanations-and-counterexamples/. Do no
 
 - **Pass:** The table shows the lines do not add up and says why; the re-scorer reproduces all seven scores; the counterfactuals name the postings whose verdict hangs on one line; the write-up calls them sensitivities of the rule, not causes in the world.
 - **Fail or revise:** The printed lines are trusted as the full explanation; Claude's narrative is accepted without the arithmetic; a counterfactual is read as "Aarav would get the job if…".
-- **Worked outcome to compare against:** Summing the printed lines reproduces the recorded score for 0 of 7 kept postings: the lines leave out the +0.5 for "at least one skill", and for jobs 7818982 and 6448191 they list the title credit twice (sums 8.5 and 7.0 against recorded 6.0 and 4.5). Re-scoring by the written rule reproduces all 7 of 7. Counterfactuals: jobs 7708224, 7662244 and 7107054 drop to 2.5 and out if any one skill line is removed; job 7818982 has one skill (Java), and without it the score is 4.5 but the posting is out, because a job with no skill hit is never kept; flipping 7592146 from remote to a location miss drops it to 2.5; flipping 6448191 (China) to remote raises it to 6.5. Computed offline; Claude's explanation was not run.
+- **Worked outcome to compare against:** Summing the printed lines reproduces the recorded score for 0 of 7 kept postings: the lines leave out the +0.5 for "at least one skill", and for jobs 7818982 and 6448191 they list the title credit twice (sums 8.5 and 7.0 against recorded 6.0 and 4.5). Re-scoring by the written rule reproduces all 7 of 7. Counterfactuals: jobs 7708224, 7662244 and 7107054 drop to 2.5 and out if any one skill line is removed; job 7818982 has one skill (Java), and without it the score is 4.5 but the posting is out, because a job with no skill hit is never kept; flipping 7662244, 7107054 or 7592146 from remote to a location miss drops it out (1.5, 1.5 and 2.5); flipping 6448191 (China) to remote raises it to 6.5. Computed offline; Claude's explanation was not run.
 
 ## 6. Your turn
 

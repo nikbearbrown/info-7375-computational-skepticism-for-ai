@@ -18,7 +18,7 @@ My prediction and how sure I am:
 
 ## Starting data
 
-**Aarav Patel, a fictional persona** (`aarav-patel.resume.json`): MS Information Systems, Boston, open to remote, F-1 STEM OPT; experience titles “Software Engineer (Co-op)” and “Software Engineer”; skills TypeScript, Python, Java, SQL, Node.js, Kafka, Redis, PostgreSQL, AWS, Kubernetes, Docker, Helm; Rust and Terraform listed as familiar, not shipped.
+**Aarav Patel, a fictional persona** (`aarav-patel.resume.json`): MS Information Systems, Boston, open to remote, F-1 STEM OPT; experience titles “Software Engineer (Co-op)” and “Software Engineer”; skills TypeScript, Python, Java, SQL, Node.js, Kafka, Redis, MSSQL, PostgreSQL, AWS, Kubernetes, Docker, Helm, Fluent Bit, Jenkins; Rust and Terraform listed as familiar, not shipped.
 
 The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 postings seen, 25 new, 7 kept by the rule, 18 skipped, rule `default-0.1`, threshold 3.0. The seven it kept:
 

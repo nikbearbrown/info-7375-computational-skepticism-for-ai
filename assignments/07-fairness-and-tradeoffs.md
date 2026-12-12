@@ -26,7 +26,7 @@ Gather these before you begin:
 
 **Scope:** Lessons 6 and 7 as one version: synthetic groups A and B, or the case's location groups, with a deliberately biased rule removed and a threshold sweep.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

@@ -28,7 +28,7 @@ Weeks 4 to 7 judged the rule's verdicts. This week checks the agent's run itself
 
 `python3 ../the-reallocation-engine/.claude/skills/greenhouse-watch/scripts/greenhouse_watch.py --board airbnb --resume fixtures/job-search-agent/aarav-patel.resume.json --state learning-artifacts/08-agent-outcomes-and-traces/run/state.json --out learning-artifacts/08-agent-outcomes-and-traces/run/out --fixture <response file>`
 
-**Tools and access:** Claude Code; the Reallocation Engine cloned beside this repository at commit 522711d; the case data; Python 3 standard library. No key, no network.
+**Tools and access:** Claude Code; the Reallocation Engine cloned beside this repository at commit 522711d (once, before class, from the course root: `git clone https://github.com/nikbearbrown/the-reallocation-engine ../the-reallocation-engine`, then `git -C ../the-reallocation-engine checkout 522711d`); the case data; Python 3 standard library. No key, no network.
 
 **Host and fallback:** Run it in Claude Code through Northeastern (claude.northeastern.edu). Enrolled students receive Claude Code through Northeastern; public readers need their own Claude Code account. Students never need an API key; direct API calls are optional and labelled. If the host is unavailable: work the lab from the saved case files by hand: every figure in a lab can be recomputed from the fixture JSON with the Python standard library, and the engine's script runs offline with --fixture, and mark the step that uses The Reallocation Engine **not run**. Prepared data never counts as a live result.
 

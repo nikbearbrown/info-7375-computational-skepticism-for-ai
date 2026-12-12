@@ -25,7 +25,7 @@ Gather these before you begin:
 
 **Scope:** Lesson 15: the studio artifact integrated into one Python project, with one transfer case outside your development examples. A rigorous bounded audit counts; a deployed product is not required.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

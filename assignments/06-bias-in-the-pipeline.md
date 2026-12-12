@@ -24,7 +24,7 @@ Gather these before you begin:
 
 **Scope:** One pipeline audit on synthetic groups A and B, or the case's location groups, kept in `learning-artifacts/06-bias-in-the-pipeline/`. Not graded. It builds toward Assignment 4 — Bias and fairness (week 7), which takes this work as one of its parts.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

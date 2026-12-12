@@ -26,7 +26,7 @@ Gather these before you begin:
 
 **Scope:** Lessons 10 and 11 as one version, on a small CSV from the system you audit.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

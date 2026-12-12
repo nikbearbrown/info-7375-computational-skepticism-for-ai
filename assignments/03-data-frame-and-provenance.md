@@ -25,7 +25,7 @@ Gather these before you begin:
 
 **Scope:** Lesson 3 on the job-search case or your approved system: two source CSVs, the audit, the datasheet and a row trace.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

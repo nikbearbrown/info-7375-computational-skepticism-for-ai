@@ -26,7 +26,7 @@ Gather these before you begin:
 
 **Scope:** Lessons 4 and 5 as one version, on the job-search case or your approved system: a probe runner with at least three frozen probes, a scoring rule or the audited rule, and a counterfactual table.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

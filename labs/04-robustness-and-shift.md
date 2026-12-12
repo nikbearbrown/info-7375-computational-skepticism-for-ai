@@ -24,11 +24,11 @@ Weeks 1 to 3 read the run record. This week runs the rule itself: `judge()` in t
 
 ## 4. Methods
 
-**Starting data, supplied here:** **Aarav Patel, a fictional persona** (`aarav-patel.resume.json`): MS Information Systems, Boston, open to remote, F-1 STEM OPT; experience titles “Software Engineer (Co-op)” and “Software Engineer”; skills TypeScript, Python, Java, SQL, Node.js, Kafka, Redis, PostgreSQL, AWS, Kubernetes, Docker, Helm; Rust and Terraform listed as familiar, not shipped.
+**Starting data, supplied here:** **Aarav Patel, a fictional persona** (`aarav-patel.resume.json`): MS Information Systems, Boston, open to remote, F-1 STEM OPT; experience titles “Software Engineer (Co-op)” and “Software Engineer”; skills TypeScript, Python, Java, SQL, Node.js, Kafka, Redis, MSSQL, PostgreSQL, AWS, Kubernetes, Docker, Helm, Fluent Bit, Jenkins; Rust and Terraform listed as familiar, not shipped.
 
 The board file's three postings: 8189374 Mobile Software Engineer, Quality Platform (Brazil), 8192330 Internal Communications Lead (United States), 8184174 Account Manager (London, United Kingdom). The rule: `scheme.default.json`.
 
-**Tools and access:** Claude Code; the Reallocation Engine cloned beside this repository at commit 522711d; the case data; Python 3 standard library. No key, no network.
+**Tools and access:** Claude Code; the Reallocation Engine cloned beside this repository at commit 522711d (once, before class, from the course root: `git clone https://github.com/nikbearbrown/the-reallocation-engine ../the-reallocation-engine`, then `git -C ../the-reallocation-engine checkout 522711d`); the case data; Python 3 standard library. No key, no network.
 
 **Host and fallback:** Run it in Claude Code through Northeastern (claude.northeastern.edu). Enrolled students receive Claude Code through Northeastern; public readers need their own Claude Code account. Students never need an API key; direct API calls are optional and labelled. If the host is unavailable: work the lab from the saved case files by hand: every figure in a lab can be recomputed from the fixture JSON with the Python standard library, and the engine's script runs offline with --fixture, and mark the step that uses The Reallocation Engine **not run**. Prepared data never counts as a live result.
 

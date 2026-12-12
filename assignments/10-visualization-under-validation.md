@@ -24,7 +24,7 @@ Gather these before you begin:
 
 **Scope:** Two SVG charts and a final honest chart from one small CSV, kept in `learning-artifacts/10-visualization-under-validation/`. Not graded. It builds toward Assignment 7 — Visualization and uncertainty (week 11), which takes this work as one of its parts.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

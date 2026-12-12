@@ -24,7 +24,7 @@ Week 9's delegation map, whose decide step needed an owner. This week gives that
 
 ## 4. Methods
 
-**Starting data, supplied here:** The proposal: action "add to shortlist", board airbnb, run_at 2026-09-16T22:13:53+00:00, the 7 kept ids sorted. The approval: owner Aarav Patel (fictional), expiry 2026-09-23T00:00:00+00:00. The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 postings seen, 25 new, 7 kept by the rule, 18 skipped, rule `default-0.1`, threshold 3.0. The seven it kept:
+**Starting data, supplied here:** The proposal, a JSON object with four keys: `action` "add to shortlist", `board` "airbnb", `run_at` "2026-09-16T22:13:53+00:00", and `ids`, the 7 kept ids as numbers, sorted. The approval: owner Aarav Patel (fictional), expiry 2026-09-23T00:00:00+00:00. The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 postings seen, 25 new, 7 kept by the rule, 18 skipped, rule `default-0.1`, threshold 3.0. The seven it kept:
 
 | Job id | Title | Location | Score | Verdict |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ Write only inside learning-artifacts/12-accountability-and-gates/. Do not fetch 
 
 - **Pass:** The changed target and the expired approval fail; reordering is either refused or canonicalized by sorting, and the choice is written down; the write-up says the hash proves sameness, not who signed.
 - **Fail or revise:** The approval is checked by owner name only; reordered ids silently fail or pass with no stated rule; a role-played approval is recorded as real.
-- **Worked outcome to compare against:** Fingerprint of the proposal: eccf2bf4015199c2. Adding job 7525479 gives 3440be368ed8d1d8, so the approval no longer matches. The same seven ids in reverse order give a different fingerprint too (sorted keys do not sort list items), so the gate must sort the ids before hashing or refuse unsorted proposals. Checked on 2026-09-24 against an expiry of 2026-09-23, the approval is expired. Computed offline; Claude's gap list was not run.
+- **Worked outcome to compare against:** Fingerprint of the proposal (first 16 hex digits): eccf2bf4015199c2. Adding job 7525479 to the sorted ids gives 3440be368ed8d1d8, so the approval no longer matches. The same seven ids in reverse order give a different fingerprint too (sorted keys do not sort list items), so the gate must sort the ids before hashing or refuse unsorted proposals. Checked on 2026-09-24 against an expiry of 2026-09-23, the approval is expired. Computed offline; Claude's gap list was not run.
 
 ## 6. Your turn
 

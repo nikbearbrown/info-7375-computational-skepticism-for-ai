@@ -65,7 +65,7 @@ Write only inside learning-artifacts/07-fairness-and-tradeoffs/. Do not fetch an
 
 - **Pass:** The sweep is complete with denominators; TPR and FPR are null with a reason until hand labels exist; the hand labels are dated and called the student's; the chosen criterion names who pays; predictive parity and calibration are not conflated.
 - **Fail or revise:** TPR is computed by treating the rule's verdict as the truth; a criterion is chosen after seeing which one makes the numbers look best.
-- **Worked outcome to compare against:** Selection rate, US or remote against outside on site: threshold 2.0 6/13 and 1/12; 3.0 6/13 and 1/12; 4.0 3/13 and 1/12; 5.0 2/13 and 0/12. No threshold makes them equal: lowering it adds nothing, because every skipped posting fails the skill gate, not the threshold. TPR, FPR and precision are null: the record has no outcome labels, so their denominators are undefined. Hand-labelled figures depend on each student's labels and were not computed here; Claude's arguments were not run.
+- **Worked outcome to compare against:** Selection rate, US or remote against outside on site: threshold 2.0 6/13 and 1/12; 3.0 6/13 and 1/12; 4.0 3/13 and 1/12; 5.0 2/13 and 0/12. Only a threshold above 6.0 makes them equal, at 0 of 13 and 0 of 12, by keeping nothing; lowering it adds nothing, because every skipped posting fails the skill gate, not the threshold. TPR, FPR and precision are null: the record has no outcome labels, so their denominators are undefined. Hand-labelled figures depend on each student's labels and were not computed here; Claude's arguments were not run.
 
 ## 6. Your turn
 

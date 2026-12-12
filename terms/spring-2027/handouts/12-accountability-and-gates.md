@@ -18,7 +18,7 @@ My prediction and how sure I am:
 
 ## Starting data
 
-The proposal: action "add to shortlist", board airbnb, run_at 2026-09-16T22:13:53+00:00, the 7 kept ids sorted. The approval: owner Aarav Patel (fictional), expiry 2026-09-23T00:00:00+00:00. The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 postings seen, 25 new, 7 kept by the rule, 18 skipped, rule `default-0.1`, threshold 3.0. The seven it kept:
+The proposal, a JSON object with four keys: `action` "add to shortlist", `board` "airbnb", `run_at` "2026-09-16T22:13:53+00:00", and `ids`, the 7 kept ids as numbers, sorted. The approval: owner Aarav Patel (fictional), expiry 2026-09-23T00:00:00+00:00. The seeded second run on 2026-09-16 (`airbnb-second-run-2026-09-16.json`): 163 postings seen, 25 new, 7 kept by the rule, 18 skipped, rule `default-0.1`, threshold 3.0. The seven it kept:
 
 | Job id | Title | Location | Score | Verdict |
 |---|---|---|---|---|

@@ -25,7 +25,7 @@ Gather these before you begin:
 
 **Scope:** Lesson 8: a state-machine simulator of your own, or the engine's watch on saved responses, with no external accounts or consequential tools.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

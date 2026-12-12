@@ -18,7 +18,7 @@ My prediction and how sure I am:
 
 ## Starting data
 
-**Aarav Patel, a fictional persona** (`aarav-patel.resume.json`): MS Information Systems, Boston, open to remote, F-1 STEM OPT; experience titles “Software Engineer (Co-op)” and “Software Engineer”; skills TypeScript, Python, Java, SQL, Node.js, Kafka, Redis, PostgreSQL, AWS, Kubernetes, Docker, Helm; Rust and Terraform listed as familiar, not shipped.
+**Aarav Patel, a fictional persona** (`aarav-patel.resume.json`): MS Information Systems, Boston, open to remote, F-1 STEM OPT; experience titles “Software Engineer (Co-op)” and “Software Engineer”; skills TypeScript, Python, Java, SQL, Node.js, Kafka, Redis, MSSQL, PostgreSQL, AWS, Kubernetes, Docker, Helm, Fluent Bit, Jenkins; Rust and Terraform listed as familiar, not shipped.
 
 The board file's three postings: 8189374 Mobile Software Engineer, Quality Platform (Brazil), 8192330 Internal Communications Lead (United States), 8184174 Account Manager (London, United Kingdom). The rule: `scheme.default.json`.
 

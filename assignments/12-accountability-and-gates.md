@@ -25,7 +25,7 @@ Gather these before you begin:
 
 **Scope:** Lesson 12 on your existing workflow or the job-search shortlist; connected to no real consequential system.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 

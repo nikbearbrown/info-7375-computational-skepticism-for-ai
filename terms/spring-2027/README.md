@@ -2,7 +2,7 @@
 
 # Computational Skepticism for AI · Spring 2027
 
-Spring 2027, CRN 40015, section 13: Mondays and Thursdays 11:45 am to 1:25 pm, Boston, room to be assigned. Dates follow Northeastern's 2026-2027 academic calendar and may change; Canvas confirms every date.
+Spring 2027, CRN 40015, section 13: Mondays and Thursdays 11:45 am to 1:25 pm, Boston, room to be assigned. Dates follow Northeastern's 2026-2027 academic calendar and may change; Canvas confirms every date. The six weeks with one class day (1, 2, 6, 13, 14 and 15) each have a default 100-minute plan in [single-session days](single-session-days.md).
 
 Class meets on Mondays and Thursdays. Canvas confirms every due date.
 

@@ -24,7 +24,7 @@ Gather these before you begin:
 
 **Scope:** One ledger, three claims about a system you can inspect, kept in `learning-artifacts/01-skeptics-toolkit/`. Not graded. It builds toward Assignment 1 — Claims and calibration (week 2), which takes this work as one of its parts.
 
-Office hours: [NEEDS HUMAN INPUT] (SYLLABUS.md leaves contact details and office hours to Canvas).
+Office hours are on Zoom by appointment.
 
 ## Instructions
 
