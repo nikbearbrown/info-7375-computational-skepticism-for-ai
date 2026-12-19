@@ -265,13 +265,8 @@ The medium of provisional analysis is provisional itself. A finished-looking art
 
 The course's research project uses the living deck format throughout. The final presentation includes the changelog as the second-to-last slide. The changelog is evidence of the work — the visible track of how the analysis evolved. Removing it before final submission would erase the supervisory log.
 
-<<<<<<< HEAD:chapters/10-visualization-under-validation-honest-misleading-and-the-choices-between.md
 ![The changelog slide is the second-to-last slide in every living deck. It is evidence of the supervisory process, not a confession of uncertainty. A deck without it is pretending to be finished.](../images/10-visualization-under-validation-honest-misleading-and-the-choices-between-fig-01.png)
 *Figure 10.1 — A mock living-deck changelog slide*
-=======
-![The changelog slide is the second-to-last slide in every living deck. It is evidence of the supervisory process, not a confession of uncertainty. A deck without it is pretending to be finished.](../images/11-visualization-under-validation-honest-misleading-and-the-choices-between-fig-01.png)
-*Figure 11.1 — A mock living-deck changelog slide*
->>>>>>> d78899b (Update chapters 1-14):chapters/11-visualization-under-validation-honest-misleading-and-the-choices-between.md
 
 ---
 
@@ -293,13 +288,8 @@ Pulling the frameworks together into a single operational pass:
 
 **7. Test the chart against a hostile read.** Give it to someone who did not produce it. Ask them what they think it says. If their interpretation does not match the data, the visualization is not yet doing its job. This step is almost always skipped because it is uncomfortable. It is the most useful thing on this list.
 
-<<<<<<< HEAD:chapters/10-visualization-under-validation-honest-misleading-and-the-choices-between.md
 ![This is the sequence, not a checklist. The decision forks at steps 3 and 7 are where most published charts quietly fail.](../images/10-visualization-under-validation-honest-misleading-and-the-choices-between-fig-02.png)
 *Figure 10.2 — The seven-step working sequence as a vertical flowchart*
-=======
-![This is the sequence, not a checklist. The decision forks at steps 3 and 7 are where most published charts quietly fail.](../images/11-visualization-under-validation-honest-misleading-and-the-choices-between-fig-02.png)
-*Figure 11.2 — The seven-step working sequence as a vertical flowchart*
->>>>>>> d78899b (Update chapters 1-14):chapters/11-visualization-under-validation-honest-misleading-and-the-choices-between.md
 
 ---
 
@@ -321,13 +311,8 @@ The deliverable is both versions, the prediction, the design-choice documentatio
 
 Building a misleading dashboard with intent is the most efficient way to learn what your default dashboards have been doing without intent. After you've done this once, you do not see dashboards the same way. You see the choices. You see the arguments the structures are making. You catch yourself about to truncate an axis for entirely defensible reasons, and you stop and ask whether the truncation is doing rhetorical work you did not intend.
 
-<<<<<<< HEAD:chapters/10-visualization-under-validation-honest-misleading-and-the-choices-between.md
 ![Same data. Same CSV. The difference is five design choices, each taking about thirty seconds to make in either direction. The Glimmer asks you to make those choices deliberately, then name them.](../images/10-visualization-under-validation-honest-misleading-and-the-choices-between-fig-03.png)
 *Figure 10.3 — Thumbnail of the two-dashboard opening example*
-=======
-![Same data. Same CSV. The difference is five design choices, each taking about thirty seconds to make in either direction. The Glimmer asks you to make those choices deliberately, then name them.](../images/11-visualization-under-validation-honest-misleading-and-the-choices-between-fig-03.png)
-*Figure 11.3 — Thumbnail of the two-dashboard opening example*
->>>>>>> d78899b (Update chapters 1-14):chapters/11-visualization-under-validation-honest-misleading-and-the-choices-between.md
 
 ---
 
@@ -493,10 +478,7 @@ Finally — the LIVING DECK move — add a provisionality note to Dashboard A. S
 
 **Connection to previous chapters:** The Chapter 8 failure statistics are the data; the Chapter 7 fairness defense is one of the cells; the Chapter 4 robustness probe results are visible too. The dashboard is the casebook's findings made legible.
 
-<<<<<<< HEAD:chapters/10-visualization-under-validation-honest-misleading-and-the-choices-between.md
 **Preview of next chapter:** Chapter 11 audits the casebook's WRITING — every claim against the verb taxonomy, every confidence number against actual calibration metrics computed on your prediction-locks. This is where the casebook's internal honesty is checked before it goes to peer critique.
-=======
-**Preview of next chapter:** Chapter 12 audits the casebook's WRITING — every claim against the verb taxonomy, every confidence number against actual calibration metrics computed on your prediction-locks. This is where the casebook's internal honesty is checked before it goes to peer critique.
 
 ---
 
@@ -542,5 +524,4 @@ naming conventions, color system, and typography the figures use.
 
 Create a standalone D3 v7 HTML figure for "This is the sequence, not a checklist". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/11-visualization-under-validation-honest-misleading-and-the-choices-between-fig-02.html`
->>>>>>> d78899b (Update chapters 1-14):chapters/11-visualization-under-validation-honest-misleading-and-the-choices-between.md
+> Reference implementation: `d3/10-visualization-under-validation-honest-misleading-and-the-choices-between-fig-02.html`

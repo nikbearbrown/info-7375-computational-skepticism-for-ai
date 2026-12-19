@@ -20,15 +20,10 @@ That is the **fluency trap** in its purest form: well-formed output read as evid
 
 We have to talk about how this happens. We have to talk about it in particular cases, because the general case is too easy to nod at and too hard to use.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 [^shortcuts]: Robert Geirhos et al., "Shortcut Learning in Deep Neural Networks," *Nature Machine Intelligence* 2:665–673, 2020, DOI:10.1038/s42256-020-00257-z; and Alex J. DeGrave, Joseph D. Janizek, Su-In Lee, "AI for radiographic COVID-19 detection selects shortcuts over signal," *Nature Machine Intelligence* 3:610–619, 2021, DOI:10.1038/s42256-021-00338-7.
 
 ![Two-path decision flow](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-01.png)
 *Figure 5.1 — Two-path decision flow*
-=======
-![Two-path decision flow](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-01.png)
-*Figure 6.1 — Two-path decision flow*
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ---
 
@@ -87,13 +82,8 @@ Two boundary conditions follow immediately:
 
 The total we are distributing is $v(F) - v(\emptyset) = \hat{f}(\mathbf{x}) - \mathbb{E}[\hat{f}]$.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 ![v(S) is the expected prediction when we know only the features in S. The total payout is v(F) − v(∅).](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-02.png)
 *Figure 5.2 — The value function as a lookup table *
-=======
-![v(S) is the expected prediction when we know only the features in S. The total payout is v(F) − v(∅).](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-02.png)
-*Figure 6.2 — The value function as a lookup table *
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ### The marginal contribution
 
@@ -115,13 +105,8 @@ Equivalently — and this is the intuition I prefer — think of the features en
 
 For a model with $|F| = 4$ features, there are $4! = 24$ orderings, and the Shapley value of each feature averages over all 24. With more features, the sum over coalitions grows as $2^{|F|}$, which is why exact computation is expensive for large feature sets — and why SHAP uses efficient approximation algorithms.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 ![The Shapley value is the average marginal contribution across all random orderings — the average of what each feature adds to whoever was there before it.](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-03.png)
 *Figure 5.3 — "Features entering a room" visualization *
-=======
-![The Shapley value is the average marginal contribution across all random orderings — the average of what each feature adds to whoever was there before it.](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-03.png)
-*Figure 6.3 — "Features entering a room" visualization *
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ### The four axioms
 
@@ -183,13 +168,8 @@ Suppose the same calculation produces $\phi_{x_2} = 0.062$ for debt-to-income an
 
 And here is the sentence the whole chapter turns on — I want it to arrive *before* you bank the precision, not fifteen pages after. The attribution to zip code — $\phi_{x_3} = 0.035$ — is a real number describing the model's behavior, and it tells you *nothing* about the world. It says the zip code feature moved the prediction 3.5 percentage points above the global mean across all orderings. It does not say whether zip code is a proxy for race or geography. It does not say whether that 3.5 point effect would persist if an applicant moved. It does not say whether the zip code effect is direct or mediated by income. Those are Rung 2 questions. The Shapley value lives on Rung 1. The precision of the math is real; it is precision about the *model*, and the model is not the world. Do not let the rigor of the derivation buy the method more trust than the thesis allows.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 ![The Efficiency axiom means the arrows sum exactly to the prediction deviation. The force plot is Efficiency rendered visually. The zip code arrow is real. It is not causal.](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-04.png)
 *Figure 5.4 — Force plot visualization for the worked example *
-=======
-![The Efficiency axiom means the arrows sum exactly to the prediction deviation. The force plot is Efficiency rendered visually. The zip code arrow is real. It is not causal.](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-04.png)
-*Figure 6.4 — Force plot visualization for the worked example *
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ### Computational shortcuts: from exact to approximate
 
@@ -224,13 +204,8 @@ One fix is to sample from the conditional distribution $P(x_{\bar{S}} \mid x_S)$
 
 The practitioner's takeaway: when SHAP output shows high attribution to a feature you know is correlated with another feature, run the same analysis on both. If they have similar Shapley values, the model has not distinguished them. If one dominates, the model has — but the SHAP analysis alone cannot tell you whether that distinction reflects causal structure in the world.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 ![The marginal vs. conditional choice is not technical. It is a question about what you want the attribution to mean.](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-05.png)
 *Figure 5.5 — Correlated feature problem *
-=======
-![The marginal vs. conditional choice is not technical. It is a question about what you want the attribution to mean.](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-05.png)
-*Figure 6.5 — Correlated feature problem *
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ---
 
@@ -250,15 +225,10 @@ And — this is the awkward one — LIME is not stable across runs. Run the same
 
 The structural critique applies to both methods. *They explain the model, not the world.* If the model is well-aligned with the world, the explanation is useful. If the model is misaligned — and the case where we most need the explanation is exactly the case where the model is misaligned — the explanation is a faithful description of the misalignment, presented in a format that looks like a description of the world. (I'll be honest that "need and misalignment co-occur" is an aphorism this chapter asserts more than it proves; it's intuitively strong and I don't have a source that establishes the co-occurrence, so hold it as a working intuition, not a theorem. **[verify]**)
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 [^lime]: Marco Tulio Ribeiro, Sameer Singh, Carlos Guestrin, "'Why Should I Trust You?': Explaining the Predictions of Any Classifier," KDD 2016, DOI:10.1145/2939672.2939778.
 
 ![SHAP vs](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-06.png)
 *Figure 5.6 — SHAP vs*
-=======
-![SHAP vs](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-06.png)
-*Figure 6.6 — SHAP vs*
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ---
 
@@ -324,13 +294,8 @@ This is the structural critique of explanation methods generalized. SHAP operate
 
 The supervisory move, then, is a question. *Who is the audience for this explanation, what language game are they operating in, and does the explanation method serve that game?* If the explanation was generated for one audience and is being read by another, the explanation may be doing the wrong work, even when it is technically correct.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 ![Language-game mismatch ](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-07.png)
 *Figure 5.7 — Language-game mismatch *
-=======
-![Language-game mismatch ](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-07.png)
-*Figure 6.7 — Language-game mismatch *
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ---
 
@@ -354,13 +319,8 @@ Third — and this is the supervisory point — the move that *would* have caugh
 
 I want you to read this section twice. Most of the operationally important content of this chapter lives in the gap between the two reports.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 ![Attribution methods explain what the agent did. The audience question determines what the agent should have said.](../images/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-08.png)
 *Figure 5.8 — Comparison of two agent reports*
-=======
-![Attribution methods explain what the agent did. The audience question determines what the agent should have said.](../images/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-08.png)
-*Figure 6.8 — Comparison of two agent reports*
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 
 ---
 
@@ -517,10 +477,7 @@ End with: a one-paragraph note for the casebook on the EXPLANATION RISK class �
 
 **Connection to previous chapters:** Chapter 3 audited the agent's data layer, and Chapter 4's robustness probes came between — flagging the fragile inputs and non-robust features whose interactions this chapter now explains. This chapter audits the agent's *self-report* layer. The data audit, the robustness probes, and this self-report audit together produce most of what your casebook will need to claim about the agent's epistemic reliability.
 
-<<<<<<< HEAD:chapters/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
 **Preview of next chapter:** Chapter 6 brings bias into the casebook. You'll draw a causal DAG of your agent's pipeline, audit it against the ten bias mechanisms, and produce a Bias & Leverage Brief naming the highest-leverage intervention — the recommendation your final go/no-go memo will defend — before Chapter 7 turns to fairness.
-=======
-**Preview of next chapter:** Chapter 7 brings fairness into the casebook. If your agent acts on inputs from different populations or affects different stakeholders unequally, you'll work through the impossibility theorem on YOUR agent and produce a defended fairness-metric choice with the values claim made explicit.
 
 ---
 
@@ -562,7 +519,7 @@ naming conventions, color system, and typography the figures use.
 
 Create a standalone D3 v7 HTML figure for "Two-path decision flow". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-01.html`
+> Reference implementation: `d3/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-01.html`
 
 ---
 
@@ -570,7 +527,7 @@ Create a standalone D3 v7 HTML figure for "Two-path decision flow". Use a horizo
 
 Create a standalone D3 v7 HTML figure for "The Shapley value is the average marginal contribution across all random...". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-03.html`
+> Reference implementation: `d3/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-03.html`
 
 ---
 
@@ -578,7 +535,7 @@ Create a standalone D3 v7 HTML figure for "The Shapley value is the average marg
 
 Create a standalone D3 v7 HTML figure for "The Efficiency axiom means the arrows sum exactly to the prediction...". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-04.html`
+> Reference implementation: `d3/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-04.html`
 
 ---
 
@@ -586,7 +543,7 @@ Create a standalone D3 v7 HTML figure for "The Efficiency axiom means the arrows
 
 Create a standalone D3 v7 HTML figure for "The marginal vs". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-05.html`
+> Reference implementation: `d3/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-05.html`
 
 ---
 
@@ -594,5 +551,4 @@ Create a standalone D3 v7 HTML figure for "The marginal vs". Use a horizontal ba
 
 Create a standalone D3 v7 HTML figure for "SHAP vs". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-06.html`
->>>>>>> d78899b (Update chapters 1-14):chapters/06-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation.md
+> Reference implementation: `d3/05-model-explainability-distinguishing-explanation-from-the-appearance-of-explanation-fig-06.html`

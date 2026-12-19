@@ -155,26 +155,7 @@ About 61% — against a single, clean "task complete." The report is one bit; th
 ![Each edge is a conditional probability. Each leaf is a joint probability found by multiplying along the path — the chain rule made visible.](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-02.png)
 *Figure 2.2 — Probability tree for the agent tool-call chain*
 
-<<<<<<< HEAD
 Now the mistake almost everyone makes. Two events are **independent** when knowing one tells you nothing about the other — then $P(A \mid B) = P(A)$ and the rule collapses to $P(A \cap B) = P(A) \cdot P(B)$. Assume the three steps are independent and reliable at $0.9$ each, and you compute $0.9^3 = 0.729$: 73% where the honest number was 61%. Twelve points of unearned confidence, all of it from assuming away the dependence. In real agent runs independence fails *quietly* — one step's failure degrades the state the next depends on, so failures cluster instead of scattering — and the error runs in the optimistic direction. That is the direction that gets you hurt.
-=======
-Multiply:
-
-$$P(A_1 \cap A_2 \cap A_3) = \frac{39}{52} \cdot \frac{38}{51} \cdot \frac{37}{50} = \frac{39 \times 38 \times 37}{52 \times 51 \times 50} \approx 0.413$$
-
-About 41%. You can verify this: it is the number of ways to choose 3 cards from 39 non-hearts divided by the number of ways to choose 3 cards from 52.
-
-![Each edge is a conditional probability. Each leaf is a joint probability found by multiplying along the path — the chain rule made visible.](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-02.png)
-*Figure 2.2 — Probability tree for the card-drawing example*
-
-### Worked example — independent events
-
-If two events $A$ and $B$ are **independent** — knowing one occurred tells you nothing about whether the other occurred — then $P(A \mid B) = P(A)$, and the multiplication rule simplifies:
-
-$$P(A \cap B) = P(A) \cdot P(B)$$
-
-Independence is a strong assumption. It means the two events have no influence on each other. In many real deployments, independence fails quietly — and the failure produces badly wrong probability estimates.
->>>>>>> d78899b (Update chapters 1-14)
 
 ---
 
@@ -202,36 +183,7 @@ No single model reports that number. But I can partition. Let $D$ = the output i
 $$P(D) = P(A) \cdot P(D \mid A) + P(B) \cdot P(D \mid B) + P(C) \cdot P(D \mid C)$$
 $$= 0.40 \times 0.02 + 0.30 \times 0.03 + 0.30 \times 0.05 = 0.032$$
 
-<<<<<<< HEAD
 3.2% of outputs are wrong — a number that lives in none of the three models but falls straight out of the partition. That is the whole use of the theorem: when you cannot measure a system-level rate directly, decompose it into scenarios you *can* measure, weight each by how often it occurs, and sum. Hold onto this partition. In the Bayes section we run it backward — given that an output *was* wrong, which version most likely produced it? Not the one handling the most traffic.
-=======
-Overall, 3.2% of output is defective.
-
-### Worked example — a Markov chain preview
-
-Alice takes a probability course. Each week she is either up-to-date (U) or behind (B). If she is up-to-date, she stays up-to-date the following week with probability 0.8 and falls behind with probability 0.2. If she is behind, she catches up with probability 0.4 and stays behind with probability 0.6. She starts up-to-date.
-
-What is the probability she is up-to-date after three weeks?
-
-Let $U_i$ = up-to-date at week $i$, $B_i$ = behind at week $i$.
-
-Week 1: $P(U_1) = 0.8$, $P(B_1) = 0.2$.
-
-Week 2, using total probability:
-
-$$P(U_2) = P(U_1) \cdot P(U_2 \mid U_1) + P(B_1) \cdot P(U_2 \mid B_1) = 0.8 \times 0.8 + 0.2 \times 0.4 = 0.72$$
-
-$$P(B_2) = 1 - P(U_2) = 0.28$$
-
-Week 3:
-
-$$P(U_3) = P(U_2) \cdot 0.8 + P(B_2) \cdot 0.4 = 0.72 \times 0.8 + 0.28 \times 0.4 = 0.576 + 0.112 = 0.688$$
-
-About 69%. This kind of recursive calculation — using this week's probabilities to compute next week's, via the total probability theorem — is the foundation of Markov chain analysis. You will see it again whenever we model systems that evolve over time.
-
-![State transition diagram for Alice's two-state Markov chain](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-04.png)
-*Figure 2.4 — State transition diagram for Alice's two-state Markov chain*
->>>>>>> d78899b (Update chapters 1-14)
 
 ---
 
@@ -255,15 +207,10 @@ The other 9,999 do not have the disease. "Ninety-nine percent accurate" also mea
 
 So we have: one true positive, and about one hundred false positives. One hundred and one positive results in total. If you pull a positive result out of that pool, the chance it came from someone who is actually sick is $\frac{1}{101}$, about one percent.
 
-<<<<<<< HEAD
 A precision note, since this chapter's whole brand is precision about numbers: "99% accurate" is doing double duty above. I used it as both the true-positive rate and the true-negative rate. Those are two different numbers — *sensitivity* and *specificity* — and a real test has two, not one. The loose shortcut is standard in textbooks, and I keep it here because it makes the counting clean, but I am flagging it because a sharp reader should catch a book that warns against decorative numbers using one of its own.
 
 ![Most positive results come from the large healthy population, not the tiny sick one. Even an excellent test produces mostly false positives when the base rate is low.](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-05.png)
 *Figure 2.5 — Most positive results come from the large healthy population, not the tiny sick one; even an excellent test yields mostly false positives at a low base rate.*
-=======
-![Most positive results come from the large healthy population, not the tiny sick one. Even an excellent test produces mostly false positives when the base rate is low.](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-05.png)
-*Figure 2.5 — Population grid of 10,000 dots arranged as a*
->>>>>>> d78899b (Update chapters 1-14)
 
 Now, isn't that something? The test is doing exactly what its specification said it would do. The number on the box is honest. Nothing is broken. And yet your intuition was off by two orders of magnitude.
 
@@ -388,11 +335,7 @@ Every machine learning deployment is a bet that the world you operate in looks e
 There is a documented case from the early pandemic. Models trained on pre-2020 medical imaging were deployed in 2021. The imaging signatures had been altered by COVID's effect on the lungs and on the population that ended up in scanners. The models produced confident predictions that no longer matched the underlying disease distribution (DeGrave, Janizek, and Lee, "AI for radiographic COVID-19 detection selects shortcuts over signal," *Nature Machine Intelligence* 3, 2021).
 
 ![The model's confidence scores do not move when the world moves. The dashboards stay green. Detection requires watching actual outcomes — not just model outputs.](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-07.png)
-<<<<<<< HEAD
 *Figure 2.7 — The model does not update its confidence when the world moves; detecting the shift requires watching actual outcomes, not model outputs.*
-=======
-*Figure 2.7 — Two overlapping bell curves on a shared x-axis*
->>>>>>> d78899b (Update chapters 1-14)
 You will not, in general, be able to detect this kind of drift just by watching the model's outputs. The model continues to look confident through the shift; the shape of its outputs stays similar; the dashboards stay green. Detection requires watching the inputs, watching the outputs, and — most of all — watching the actual outcomes the model was supposed to predict, when those outcomes eventually become observable. Most deployments do not budget for that. Most find out about distribution shift through the harm.
 
 Hume on the page, in our register: the model's track record tells you about the past. The honest question is *what would have to remain true about the deployment for the track record to keep being informative?* If you cannot answer that, you do not actually trust the track record. You just have not noticed yet.
@@ -454,11 +397,7 @@ When either requirement fails, the theorem fails, and the failure is usually qui
 Power-law distributions are common in real systems: wealth, file sizes, network connection counts, earthquake magnitudes, training-loss spikes during model fitting, and the cost of a deployed AI system being wrong about a single decision.
 
 ![In the heavy-tailed regime, the next observation can move your average dramatically no matter how many observations you have already collected.](../images/02-probability-uncertainty-and-the-confidence-illusion-fig-09.png)
-<<<<<<< HEAD
 *Figure 2.9 — In the heavy-tailed regime, the next observation can move your average dramatically, no matter how many you have already collected.*
-=======
-*Figure 2.9 — Two distributions overlaid on the same x-axis*
->>>>>>> d78899b (Update chapters 1-14)
 
 In a heavy-tailed regime, the sample mean does not settle down as you collect more data. You compute the average of a thousand observations and the next observation moves the average by a lot. Confidence intervals computed under Gaussian assumptions are nonsense here — but they look exactly like normal confidence intervals, so you have to know to be suspicious.
 
@@ -634,10 +573,7 @@ End with: a one-page "Probabilistic Baseline" appendix to my casebook. Include t
 
 **Connection to previous chapters:** Chapter 1 named the supervisory capacity most likely to break the agent. This chapter quantifies why — given a realistic base rate, the agent's confident self-reports may be far less informative than they appear.
 
-<<<<<<< HEAD
 **Preview of next chapter:** Chapter 3 turns to the data your agent depends on. You'll build a Data Frame Audit — inventory every dataset behind it (training corpus, retrieval corpus, system prompt, tool documentation), run the six-step epistemic-frame reconstruction on the most consequential one, and design a hidden-failure test targeting a structural assumption the agent's developers never wrote down (bias mechanisms proper wait until Chapter 6).
-=======
-**Preview of next chapter:** Chapter 3 turns to where bias enters the agent's pipeline. You'll draw a causal graph for the agent (input → action → outcome → user) and identify the highest-leverage point at which the agent's behavior could be biased — and which of the ten canonical bias mechanisms is most likely operating.
 
 ---
 
@@ -691,14 +627,6 @@ Create a standalone D3 v7 HTML figure for "Partition diagram". Use a horizontal 
 
 ---
 
-### Figure 4 — State transition diagram for Alice's two-state Markov chain
-
-Create a standalone D3 v7 HTML figure for "State transition diagram for Alice's two-state Markov chain". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
-
-> Reference implementation: `d3/02-probability-uncertainty-and-the-confidence-illusion-fig-04.html`
-
----
-
 ### Figure 5 — Most positive results come from the large healthy population, not the...
 
 Create a standalone D3 v7 HTML figure for "Most positive results come from the large healthy population, not the...". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
@@ -728,4 +656,3 @@ Create a standalone D3 v7 HTML figure for "The model's confidence scores do not 
 Create a standalone D3 v7 HTML figure for "In the heavy-tailed regime, the next observation can move your average...". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
 > Reference implementation: `d3/02-probability-uncertainty-and-the-confidence-illusion-fig-09.html`
->>>>>>> d78899b (Update chapters 1-14)

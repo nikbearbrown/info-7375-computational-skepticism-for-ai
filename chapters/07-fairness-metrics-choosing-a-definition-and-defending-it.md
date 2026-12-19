@@ -102,15 +102,8 @@ That is the whole theorem, and it took four lines of algebra. Kleinberg, Mullain
 
 I want you to sit with this for a moment. The three definitions all sound reasonable. They cannot all hold. *One of them has to give.* And which one gives is not a technical question. It is a claim about which error you are less willing to make, whom you are willing to wrong, and who bears the cost. That question has a social answer, not a mathematical one. The engineer who treats it as pure optimization is still choosing — they are choosing whatever their loss function encodes — while appearing neutral. That is the move this chapter exists to make impossible.
 
-<<<<<<< HEAD
 ![You can satisfy any two. The third breaks. The triangle is the theorem.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-01.png)
 *Figure 7.1 — You can satisfy any two; the third breaks. The triangle is the theorem.*
-=======
-I want you to sit with this for a moment. The three definitions all sound reasonable. They cannot all hold. *One of them has to give.* And which one gives is not a technical question.
-
-![You can satisfy any two. The third breaks. The triangle is the theorem.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-01.png)
-*Figure 7.1 — Three nodes (demographic parity, equalized odds, calibration parity)*
->>>>>>> d78899b (Update chapters 1-14)
 
 **Calibration-satisfying version (equalized-odds violation visible)**
 
@@ -194,11 +187,6 @@ Two loan applicants have identical credit history, income, and debt-to-income ra
 
 That is where the price landed. I dodged the aggregate conflict and bought a judgment call at least as loaded: $d$ decides who counts as comparable, and that decision precedes the math. Pick a $d$ that calls two people similar when one was historically denied access to the very resources that generate the model's features, and you have *baked the structural inequity into the fairness condition itself* — while the equation reports everything in order. The impossibility didn't dissolve; it relocated from "which group rate gives" to "which similarity metric I'm willing to sign." And there's a bill even before that: verifying the condition exactly is computationally hard — every pair, each needing the full outcome distribution — so in practice you spot-check a sample of similar pairs.
 
-<<<<<<< HEAD
-=======
-There is also an approximation issue. For many models, verifying that the Lipschitz condition holds is computationally hard — you would need to check all pairs of individuals, and the check requires knowing $M(x)$ and $M(y)$ for the full distribution over outcomes. In practice, individual fairness is often approximated by auditing a sample of similar pairs and checking whether the model's outputs diverge.
-
->>>>>>> d78899b (Update chapters 1-14)
 ![The Lipschitz condition bounds the output difference by the input similarity. The fairness guarantee is only as good as the similarity metric.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-02.png)
 *Figure 7.2 — Illustration*
 
@@ -252,11 +240,6 @@ The notation $\hat{Y}_{A \leftarrow a}(U)$ is the value $\hat{Y}$ takes when we 
 
 Counterfactual fairness holds if $\hat{Y}$ comes out the same under $A = a$ and $A = a'$, for every individual.
 
-<<<<<<< HEAD
-=======
-Counterfactual fairness is satisfied if $\hat{Y}$ has the same distribution under $A = a$ and $A = a'$, for all individuals.
-
->>>>>>> d78899b (Update chapters 1-14)
 ![Counterfactual fairness asks: what would have happened to this individual under a different sensitive attribute value, holding their background fixed?](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-03.png)
 *Figure 7.3 — Three-step counterfactual fairness procedure *
 
@@ -264,15 +247,8 @@ Take a loan-default model with structure $A$ (race) $\to$ $E$ (educational crede
 
 The remedy is to drop variables downstream of the sensitive attribute along the paths you deem illegitimate. And there is the invoice. *Which* paths are illegitimate is a values question the math cannot answer — worse, you cannot even pose it without first committing to a full causal graph, more than the data alone will ever hand you. Its power and its cost are one fact: counterfactual fairness separates a discriminatory path from a legitimate mediated one only if you first declare, on your own authority, which is which. The third exit lands where the first two did — the impossibility becomes a choice you have to sign, only now the choice is a directed graph of the world rather than a metric.
 
-<<<<<<< HEAD
 ![Observational metrics conflate all three paths. Counterfactual fairness targets specific paths. The choice of which paths are illegitimate is a values decision.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-04.png)
 *Figure 7.4 — Observational metrics conflate all paths; counterfactual fairness targets specific ones, and which paths are illegitimate is a values decision.*
-=======
-The remedy is to exclude variables that are causally downstream of the sensitive attribute along paths we consider illegitimate. Which paths are illegitimate is — again — a values question the mathematics cannot answer.
-
-![Observational metrics conflate all three paths. Counterfactual fairness targets specific paths. The choice of which paths are illegitimate is a values decision.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-04.png)
-*Figure 7.4 — Causal graph with nodes: A (sensitive attribute /*
->>>>>>> d78899b (Update chapters 1-14)
 
 ### What causal fairness requires that statistical fairness does not
 
@@ -308,11 +284,7 @@ $$GE(2) = \frac{1}{2N\mu^2} \sum_{i=1}^{N} (b_i - \mu)^2 = \frac{1}{2}\left(\fra
 The parameter $\alpha$ tunes sensitivity: low $\alpha$ weights differences at the bottom of the distribution, high $\alpha$ weights differences at the top. Note already that choosing $\alpha$ is choosing whose unfairness counts more — the exit has a values dial built into it before you've computed anything.
 
 ![The α parameter shifts attention across the distribution. Low α catches inequity at the bottom; high α catches it at the top.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-05.png)
-<<<<<<< HEAD
 *Figure 7.5 — The alpha parameter shifts attention across the distribution: low alpha catches inequity at the bottom, high alpha at the top.*
-=======
-*Figure 7.5 — Chart showing the GE index for the same*
->>>>>>> d78899b (Update chapters 1-14)
 
 ### The decomposition
 
@@ -324,11 +296,6 @@ where $GE_g(\alpha)$ is the GE index computed within group $g$ alone, and the be
 
 *Total unfairness equals unfairness within each group plus unfairness between groups.* The within-group term is the individual-fairness question — are similar people inside a group treated differently — and the between-group term is the group-fairness question — do groups get different average benefits. A group audit sees only the between-group term; a Lipschitz audit sees only within-group pairs; GE sees both at once and tells you *how much* comes from each. That ratio steers the remedy: mostly between-group points at group-level intervention (reweighting, threshold adjustment); mostly within-group points at how the model treats individuals inside each group.
 
-<<<<<<< HEAD
-=======
-A group-fairness audit catches only the between-group term. An individual-fairness audit (via the Lipschitz condition) catches the within-group term for pairs of similar individuals. The GE decomposition catches both simultaneously, and — crucially — it tells you *how much* of the total unfairness comes from each source. That ratio affects the remedy: if most unfairness is between-group, group-level intervention (reweighting, threshold adjustment) is the right tool. If most unfairness is within-group, the model's treatment of individuals within each group is the problem.
-
->>>>>>> d78899b (Update chapters 1-14)
 ![The GE decomposition is the only standard measure that quantifies both simultaneously and tells you how much of the total comes from each source.](../images/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-06.png)
 *Figure 7.6 — GE decomposition stacked bar *
 
@@ -559,10 +526,7 @@ If the agent's decisions truly do not produce unequal effects across any meaning
 
 **Connection to previous chapters:** Chapter 6's bias mechanisms and Chapter 5's language-game audit both feed into this chapter. The bias mechanisms tell you where unequal treatment originates; the language-game audit tells you whether the agent's self-explanations land differently in different audiences.
 
-<<<<<<< HEAD
 **Preview of next chapter:** Chapter 8 turns the casebook toward consequences. You'll formalize your agent's failure cases into a four-category taxonomy — social coherence, stakeholder model, self-model, deliberation surface — and run the four validation lenses over each case; this Defended Fairness Choice becomes one of those lenses. (Chapter 4 already turned the casebook adversarial — the robustness probes you ran there feed directly into those case files.)
-=======
-**Preview of next chapter:** Chapter 8 turns the casebook adversarial. You'll design specific input perturbations that probe what your agent has actually learned versus what its developers think it learned — adversarial examples for the agent setting, including prompt-injection variants that exploit non-robust features in its instruction-following.
 
 ---
 
@@ -621,4 +585,3 @@ Create a standalone D3 v7 HTML figure for "The α parameter shifts attention acr
 Create a standalone D3 v7 HTML figure for "The defended-choice structure as a six-box scaffold". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
 > Reference implementation: `d3/07-fairness-metrics-choosing-a-definition-and-defending-it-fig-07.html`
->>>>>>> d78899b (Update chapters 1-14)

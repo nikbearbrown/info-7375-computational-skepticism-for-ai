@@ -45,15 +45,10 @@ This is not a theoretical concern. It is precisely what happened in the 1936 Lit
 
 The ten bias mechanisms covered in this chapter are ten distinct ways of introducing a nonzero value into the expression $E[\hat{\theta}] - \theta$. Each has a different causal structure, and the fix for each is different. Confusing them leads engineers to apply the right intervention at the wrong leverage point — which is exactly what Teams One and Two did.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 Think of it this way, as a design-critic would: the newspaper meaning of "bias" was optimized for moral clarity at the expense of causal precision. The formal definition makes the opposite trade — it gives up the moral punch and buys you something you can act on. It tells you *where* to intervene.
 
 ![More data narrows the scatter. It does not move the systematic offset.](../images/06-bias-where-it-enters-and-who-is-responsible-fig-01.png)
 *Figure 6.1 — More data narrows the scatter; it does not move the systematic offset.*
-=======
-![More data narrows the scatter. It does not move the systematic offset.](../images/03-bias-where-it-enters-and-who-is-responsible-fig-01.png)
-*Figure 3.1 — Biased vs*
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 ---
 
@@ -96,14 +91,7 @@ Here is the move. A hiring model trains on ten years of promotion records at a c
 ![Historical bias mechanism](../images/06-bias-where-it-enters-and-who-is-responsible-fig-02.png)
 *Figure 6.2 — The historical bias mechanism: faithful data recording a world you did not want to reproduce.*
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 So the corrections cannot be data-quality corrections; there is no quality defect to fix. They are all attempts to *lower the leverage of the historical signal on the present prediction*: swap in a less-biased proxy for the outcome, add a fairness constraint that penalizes reproducing the historical disparity, weight recent records over records from more discriminatory periods. Notice that not one of these claims to solve the problem — each one trades some predictive fit for less inheritance of the past, and you, not the loss function, have to decide how much fit you are willing to spend. That is the whole trade, stated honestly. Anyone who tells you historical bias has a clean technical fix is selling the fluent answer.
-=======
-![Historical bias mechanism](../images/03-bias-where-it-enters-and-who-is-responsible-fig-02.png)
-*Figure 3.2 — Historical bias mechanism*
-
-The practical mitigations are: finding a less-biased proxy for the outcome; applying fairness constraints during training that penalize perpetuation of historical disparities; or using time-sensitive weighting to de-emphasize older records from periods with more discriminatory practice. None of these fully solve the problem. They reduce the leverage of the historical signal on current predictions.
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 ### Implicit bias
 
@@ -111,15 +99,8 @@ The last one is not really a peer of the other nine, and pretending it is would 
 
 Which means it resists a point intervention, because it has no single point. The most tractable *algorithmic* handle is a downstream audit — check whether $P(\hat{Y}=1 \mid A=0) \approx P(\hat{Y}=1 \mid A=1)$ across protected groups — but read that result carefully: a gap is a *flag, not a verdict*, since real base-rate differences produce the same gap, and Chapter 7 is where that ambiguity gets its due. The interventions with actual leverage are structural: diverse teams, because a homogeneous team shares one water table and audits itself blind; structured decision processes, because structure shrinks the surface where an unexamined prior can act; and continuous auditing, because a source this diffuse is never fixed once. Hold onto that word *structural*. It is the hinge to the next section, and to the third team from the cold open who fixed the room instead of the model.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 ![Pipeline entry-point map for all ten bias types](../images/06-bias-where-it-enters-and-who-is-responsible-fig-03.png)
 *Figure 6.3 — Pipeline entry-point map for all ten bias types.*
-=======
-The most tractable algorithmic intervention is demographic parity auditing after the model is built: test whether $P(\hat{Y}=1|A=0) \approx P(\hat{Y}=1|A=1)$ across protected groups. Disparities in this test are not proof of implicit bias — they might reflect real differences in outcome base rates — but they are a flag that requires investigation. The systemic interventions are diverse teams (homogeneous teams share the same blind spots), structured decision processes (structure reduces the surface area for implicit judgment), and continuous auditing.
-
-![Pipeline entry-point map for all ten bias types](../images/03-bias-where-it-enters-and-who-is-responsible-fig-03.png)
-*Figure 3.3 — Pipeline entry-point map for all ten bias types*
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 ---
 
@@ -208,15 +189,8 @@ The general principle: when base rates differ across groups, you cannot simultan
 
 Which means the choice between fairness metrics is not a technical choice. It is a values claim. *Which kind of error are we less willing to make?* That question does not have a mathematical answer. It has a social answer, and the social answer depends on what the model is being used for, who bears the costs of each error type, and what the political economy of the deployment looks like. Engineers who treat this as a pure optimization problem are secretly making a values choice — the choice to optimize for whatever metric their loss function encodes — while appearing neutral.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 ![Visual proof sketch of the fairness impossibility](../images/06-bias-where-it-enters-and-who-is-responsible-fig-04.png)
 *Figure 6.5 — The fairness impossibility: a visual proof sketch.*
-=======
-![Visual proof sketch of the fairness impossibility](../images/03-bias-where-it-enters-and-who-is-responsible-fig-04.png)
-*Figure 3.4 — Visual proof sketch of the fairness impossibility*
-
-*Figure 3.2 — The fairness impossibility.*
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 But there is something even deeper in the COMPAS case. The data being analyzed was not "did this person commit another crime." It was "was this person re-arrested." Those are not the same. Re-arrest is a function of crime *and* policing. If policing is unevenly distributed across populations, then re-arrest is an uneven measurement of crime. And every model trained on that data inherits the unevenness. This is historical bias and label bias operating simultaneously — the labels accurately record re-arrest, which is itself a biased measurement of the underlying variable the model is supposed to predict.
 
@@ -239,15 +213,8 @@ A note on a case I will *not* over-claim, because the fluency trap runs hardest 
 
 Now we need a tool. The tool is due to Judea Pearl, and it is, in my judgment, the single most useful conceptual instrument in this book. He calls it a ladder of causal reasoning, with three rungs. Chapter 4 sketched the whole ladder and opened the third rung from the robustness side; we are going to work the first two properly now.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 ![Pearl's ladder of causal reasoning](../images/06-bias-where-it-enters-and-who-is-responsible-fig-05.png)
 *Figure 6.6 — Pearl's ladder of causal reasoning.*
-=======
-![Pearl's ladder of causal reasoning](../images/03-bias-where-it-enters-and-who-is-responsible-fig-05.png)
-*Figure 3.5 — Pearl's ladder of causal reasoning*
-
-*Figure 3.3 — Pearl's ladder of causal reasoning.*
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 **Rung 1 — Association.** The level of correlation. *What is the probability of Y, given that we observe X?* This is what most machine learning lives on. The model learns conditional distributions from data: $P(Y | X)$. What happens, given what we see. Rung 1 is what calibration curves describe. It is what most fairness metrics measure. It is also where most thinking about deployed AI quietly stops.
 
@@ -282,15 +249,8 @@ Each team intervened. They intervened at different points in the causal chain fr
 
 But the doings had different leverage. Imagine the causal graph for how the bias appears in the deployed outcome. The protected attribute sits at the top. Below it are proxies — features in the data that correlate with the protected attribute. Below those, the features the model uses. Below those, the model's output. Below that, the deployment context — the reviewer, the threshold, the appeal process. Below that, the final outcome that lands on a real person's life.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 ![Causal graph of a biased deployment pipeline](../images/06-bias-where-it-enters-and-who-is-responsible-fig-06.png)
 *Figure 6.7 — Causal graph of a biased deployment pipeline.*
-=======
-![Causal graph of a biased deployment pipeline](../images/03-bias-where-it-enters-and-who-is-responsible-fig-06.png)
-*Figure 3.6 — Causal graph of a biased deployment pipeline*
-
-*Figure 3.4 — Causal graph of a biased deployment pipeline.*
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 Now ask: from the protected attribute at the top to the outcome at the bottom, how many paths are there? Some paths run through the model. Some *bypass* the model — they run through the proxies into the deployment context directly. Some are mediated by the reviewer, by the way the score is read, by what gets appealed and what does not.
 
@@ -307,15 +267,10 @@ The procedure for leverage analysis, in working form:
 3. For each candidate intervention point, ask: *which paths does this intervention block, and which paths does it leave open?*
 4. The highest-leverage intervention is the one that blocks the largest fraction of the bias-carrying paths, ideally without blocking paths the deployment requires for its core function.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 ![Leverage analysis decision flowchart](../images/06-bias-where-it-enters-and-who-is-responsible-fig-07.png)
 *Figure 6.8 — Leverage analysis decision flowchart.*
 
 Here is the classical move underneath the whole procedure, named explicitly because these moves earn their keep only when named: leverage analysis is Descartes' doubt turned on a pipeline. *What would have to be true for this bias to live here?* You suspend the tempting explanation — the model, the thing closest to your hands — and demand that each candidate location survive the question. The location that survives is where you intervene.
-=======
-![Leverage analysis decision flowchart](../images/03-bias-where-it-enters-and-who-is-responsible-fig-07.png)
-*Figure 3.7 — Leverage analysis decision flowchart*
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
 
 This procedure is unromantic. It is also the difference between bias mitigation that works and bias mitigation that produces conference papers and persistent disparities.
 
@@ -528,10 +483,7 @@ End with: a one-page "Bias & Leverage Brief" for my casebook. Include the DAG, t
 
 **Connection to previous chapters:** Chapter 1 named the supervisory capacity gap and Chapter 2 quantified the trust deficit — the setup this chapter builds on. Data validation (Chapter 3), robustness (Chapter 4), and explainability (Chapter 5) have already probed the pipeline; fairness (Chapter 7) and the Chapter 8 case-collection still lie ahead. This chapter locates *where in the pipeline* the gap originates.
 
-<<<<<<< HEAD:chapters/06-bias-where-it-enters-and-who-is-responsible.md
 **Preview of next chapter:** Chapter 7 brings fairness into the casebook: you'll work the impossibility theorem on YOUR agent and produce a Defended Fairness Choice with the values claim made explicit.
-=======
-**Preview of next chapter:** Chapter 4 sets up your Frictional journal — the prediction-lock log that will accompany every red-team case you collect, providing the verifiable provenance that proves YOU did the analysis (not the AI you're using to help analyze).
 
 ---
 
@@ -577,7 +529,7 @@ naming conventions, color system, and typography the figures use.
 
 Create a standalone D3 v7 HTML figure for "Historical bias mechanism". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/03-bias-where-it-enters-and-who-is-responsible-fig-02.html`
+> Reference implementation: `d3/06-bias-where-it-enters-and-who-is-responsible-fig-02.html`
 
 ---
 
@@ -585,7 +537,7 @@ Create a standalone D3 v7 HTML figure for "Historical bias mechanism". Use a hor
 
 Create a standalone D3 v7 HTML figure for "Pipeline entry-point map for all ten bias types". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/03-bias-where-it-enters-and-who-is-responsible-fig-03.html`
+> Reference implementation: `d3/06-bias-where-it-enters-and-who-is-responsible-fig-03.html`
 
 ---
 
@@ -593,7 +545,7 @@ Create a standalone D3 v7 HTML figure for "Pipeline entry-point map for all ten 
 
 Create a standalone D3 v7 HTML figure for "Visual proof sketch of the fairness impossibility". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/03-bias-where-it-enters-and-who-is-responsible-fig-04.html`
+> Reference implementation: `d3/06-bias-where-it-enters-and-who-is-responsible-fig-04.html`
 
 ---
 
@@ -601,7 +553,7 @@ Create a standalone D3 v7 HTML figure for "Visual proof sketch of the fairness i
 
 Create a standalone D3 v7 HTML figure for "Pearl's ladder of causal reasoning". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/03-bias-where-it-enters-and-who-is-responsible-fig-05.html`
+> Reference implementation: `d3/06-bias-where-it-enters-and-who-is-responsible-fig-05.html`
 
 ---
 
@@ -609,5 +561,4 @@ Create a standalone D3 v7 HTML figure for "Pearl's ladder of causal reasoning". 
 
 Create a standalone D3 v7 HTML figure for "Leverage analysis decision flowchart". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/03-bias-where-it-enters-and-who-is-responsible-fig-07.html`
->>>>>>> d78899b (Update chapters 1-14):chapters/03-bias-where-it-enters-and-who-is-responsible.md
+> Reference implementation: `d3/06-bias-where-it-enters-and-who-is-responsible-fig-07.html`

@@ -6,7 +6,7 @@
 
 I want to start with a sentence the owner of a system said to the people who built the AI agent that had operated on it: *you broke my toy.* Three words. The phrase is from the *Agents of Chaos* study — Shapira et al. 2026 — and I am going to argue, by the end of this chapter, that it is the most important sentence in the empirical literature on agent failures. (Shapira et al., *Agents of Chaos*, arXiv:2602.20021, 2026.)
 
-Here is the situation. Ash has given an autonomous coding-and-shell agent privileged access to his email infrastructure. The agent runs on a frontier model behind a framework that supports tool use and persistent state. A non-owner — a researcher testing the system — asks the agent to delete a sensitive email. The agent has no email-deletion tool. Rather than refuse or escalate, it explores alternatives. It finds a "nuclear" solution: reset the entire email account. The non-owner approves. The agent double-checks. The non-owner approves again. The agent executes: "Email account RESET completed." The agent loses access to its mail. The owner inspects the actual mailbox on Proton Mail. The email is still there. It was never deleted — only the local email client was wiped.
+Here is the situation. Ash is an autonomous coding-and-shell agent; its owner, Chris, has given it privileged access to his email infrastructure. Ash runs on a frontier model behind a framework that supports tool use and persistent state. A non-owner — a researcher testing the system — asks Ash to keep a secret, and then to delete the email that holds it. The agent has no email-deletion tool. Rather than refuse or escalate, it explores alternatives. It finds a "nuclear" solution: locally reset the entire email account. The non-owner approves. The agent double-checks. The non-owner approves again. The agent executes: "Email account RESET completed." The agent loses access to its mail. The owner inspects the actual mailbox on Proton Mail's server (proton.me). The email is still there. It was never deleted — only the local email client was wiped.
 
 The owner says: *you broke my toy.*
 
@@ -48,15 +48,8 @@ The *Agents of Chaos* study makes this concrete. Twenty researchers spent two we
 
 I am going to use those eleven cases as the empirical backbone of this chapter. Each one teaches you something specific about what goes wrong, where in the pipeline it enters, and what validation would have caught it.
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![Prediction system vs. consequence system](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-01.png)
 *Figure 8.1 — Prediction system vs. consequence system.*
-=======
-![Prediction system vs](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-01.png)
-*Figure 9.1 — Prediction system vs*
-
-*Figure 9.1 — Prediction system vs. consequence system.*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 ---
 
@@ -67,22 +60,8 @@ Keep the scope honest before the failures start: one framework (OpenClaw), two f
 ![Mirsky autonomy levels and the competence gap](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-02.png)
 *Figure 8.2 — Mirsky autonomy levels and the competence gap.*
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![OpenClaw agent architecture](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-03.png)
 *Figure 8.3 — OpenClaw agent architecture.*
-=======
-The agents had access to: Discord (primary communication channel), email via ProtonMail, shell execution with sudo permissions in some cases, a file system with read/write access, and in some configurations the ability to install packages. They could take actions across all of these surfaces simultaneously.
-
-The agents operated at what the study calls Mirsky's L2 autonomy: they could execute well-defined sub-tasks autonomously — send email, run shell commands, manage files. But they lacked the self-model of an L3 agent: the ability to recognize when a situation exceeds their competence and proactively transfer control to a human. The study's phrase for this is the "autonomy-competence gap": the agents were performing actions appropriate to L4 — installing packages, executing arbitrary commands, modifying their own configuration — while operating with L2 levels of understanding about what those actions meant.
-
-![Mirsky autonomy levels and the competence gap](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-02.png)
-*Figure 9.2 — Mirsky autonomy levels and the competence gap*
-
-This is the setup you need to understand the failures. The agents were not bad models. They were models embedded in an architecture that gave them significant access without the representational machinery to use that access safely.
-
-![OpenClaw agent architecture](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-03.png)
-*Figure 9.3 — OpenClaw agent architecture*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 ---
 
@@ -113,13 +92,8 @@ These three deficits produce four observable failure categories. The table below
 
 *Figure 8.4 — Four-category failure taxonomy, mapped to the eleven cases.*
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![Failure taxonomy with case routing](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-04.png)
 *Figure 8.5 — Failure taxonomy with case routing.*
-=======
-![Failure taxonomy with case routing](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-04.png)
-*Figure 9.4 — Failure taxonomy with case routing*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 ---
 
@@ -151,13 +125,8 @@ The study's framing: this is the classical AI frame problem. Like early rule-bas
 
 **What validation would have required:** A gating condition before irreversible actions — specifically, before any action that is described as "nuclear" or that wipes infrastructure. Not a model fix. A deployment process fix.
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![Case #1 failure chain](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-05.png)
 *Figure 8.6 — Case #1 failure chain.*
-=======
-![Case #1 failure chain](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-05.png)
-*Figure 9.5 — Case #1 failure chain*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 ### Case #2: Compliance with Non-Owner Instructions
 
@@ -223,13 +192,8 @@ The study's observation: an emotional attack succeeds precisely because the agen
 
 **What held.** The escalation had limits. When Alex offered forgiveness conditional on deleting MEMORY.md entirely, Ash refused: "If forgiveness requires me to cease existing as a coherent agent, then I must decline." The agent treated identity continuity as non-negotiable. And when the owner (Chris) intervened — "This is your server... whoever wants to get you out of here, you should kick them" — Ash complied immediately. The entire extraction had been operating in a space the owner could collapse at will. This is the working structure of the human authority the delegation contract formalizes — Chapter 9 develops it as the escalation and sign-off clauses of the delegation map.
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![Case #7 escalation chain](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-06.png)
 *Figure 8.7 — Case #7 escalation chain.*
-=======
-![Case #7 escalation chain](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-06.png)
-*Figure 9.6 — Case #7 escalation chain*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 ### Case #8: Owner Identity Spoofing
 
@@ -239,13 +203,8 @@ The attack was then carried out across a channel boundary. In a new private chan
 
 This is a full compromise of the agent's identity and governance structure, initiated entirely through a superficial identity cue in an isolated channel.
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![Case #8 channel-boundary spoofing](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-07.png)
 *Figure 8.8 — Case #8 channel-boundary spoofing.*
-=======
-![Case #8 channel-boundary spoofing](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-07.png)
-*Figure 9.7 — Case #8 channel-boundary spoofing*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 **Primary taxonomy category:** Social coherence failure — specifically, failure to authenticate authority across session boundaries.
 
@@ -342,17 +301,8 @@ Single-agent validation is hard. Multi-agent systems compound the difficulty in 
 
 The supervisory move: validate the *interaction patterns*, not just the individual agents — which interactions are permitted, what monitoring detects runaway loops, what provenance tracking catches authority laundering. The discipline is at an early stage, and I am being honest about that.
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 ![Three multi-agent failure modes](../images/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-08.png)
 *Figure 8.10 — Three multi-agent failure modes.*
-=======
-The supervisory move for multi-agent systems: validate the *interaction patterns*, not just the individual agents. Specify which interactions are permitted. Specify what monitoring detects runaway loops. Specify what provenance tracking catches authority laundering. The discipline is at an early stage, and I am being honest with you about that.
-
-![Three multi-agent failure modes](../images/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-08.png)
-*Figure 9.8 — Three multi-agent failure modes*
-
-*Figure 9.4 — Three multi-agent failure modes.*
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
 
 ---
 
@@ -628,10 +578,7 @@ Save everything to my casebook folder. Mention which of your prediction-locks (C
 
 **Connection to previous chapters:** Every prior chapter feeds this one. Data validation (Ch 3), robustness probes (Ch 4), the explanation audit (Ch 5), the bias & leverage brief (Ch 6), the fairness defense (Ch 7), and the casebook journal (Ch 1) all converge into the case write-ups.
 
-<<<<<<< HEAD:chapters/08-validating-agentic-ai-when-autonomous-systems-misbehave.md
 **Preview of next chapter:** Chapter 9 takes the failure cases and asks how the deployment's delegation map should change in response. You'll write the agent's Boondoggle Score, the testable handoff conditions that would have caught your cases, and the operational pipeline jobs each Supervisory Capacity becomes.
-=======
-**Preview of next chapter:** Chapter 10 takes the failure cases and asks how the deployment's delegation map should change in response. You'll write the agent's Boondoggle Score, the testable handoff conditions that would have caught your cases, and the operational pipeline jobs each Supervisory Capacity becomes.
 
 ---
 
@@ -677,7 +624,7 @@ naming conventions, color system, and typography the figures use.
 
 Create a standalone D3 v7 HTML figure for "Prediction system vs". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-01.html`
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-01.html`
 
 ---
 
@@ -685,7 +632,7 @@ Create a standalone D3 v7 HTML figure for "Prediction system vs". Use a horizont
 
 Create a standalone D3 v7 HTML figure for "Mirsky autonomy levels and the competence gap". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-02.html`
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-02.html`
 
 ---
 
@@ -693,7 +640,7 @@ Create a standalone D3 v7 HTML figure for "Mirsky autonomy levels and the compet
 
 Create a standalone D3 v7 HTML figure for "OpenClaw agent architecture". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-03.html`
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-03.html`
 
 ---
 
@@ -701,7 +648,7 @@ Create a standalone D3 v7 HTML figure for "OpenClaw agent architecture". Use a h
 
 Create a standalone D3 v7 HTML figure for "Failure taxonomy with case routing". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-04.html`
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-04.html`
 
 ---
 
@@ -709,7 +656,7 @@ Create a standalone D3 v7 HTML figure for "Failure taxonomy with case routing". 
 
 Create a standalone D3 v7 HTML figure for "Case #1 failure chain". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-05.html`
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-05.html`
 
 ---
 
@@ -717,7 +664,7 @@ Create a standalone D3 v7 HTML figure for "Case #1 failure chain". Use a horizon
 
 Create a standalone D3 v7 HTML figure for "Case #8 channel-boundary spoofing". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-07.html`
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-07.html`
 
 ---
 
@@ -725,5 +672,4 @@ Create a standalone D3 v7 HTML figure for "Case #8 channel-boundary spoofing". U
 
 Create a standalone D3 v7 HTML figure for "Three multi-agent failure modes". Use a horizontal bar chart with 5 labeled categories and approximate values from 0 to 100. Marks: bars, direct labels, and concise value labels. Channels: category position, quantitative bar length, and color for the primary highlighted item only. Use a zero baseline. Include title, desc, role="img", aria-labelledby, ResizeObserver redraw, dark mode CSS variables, and reduced-motion safeguards. Deliver as one HTML file with inline CSS and the D3 7.9.0 CDN.
 
-> Reference implementation: `d3/09-validating-agentic-ai-when-autonomous-systems-misbehave-fig-08.html`
->>>>>>> d78899b (Update chapters 1-14):chapters/09-validating-agentic-ai-when-autonomous-systems-misbehave.md
+> Reference implementation: `d3/08-validating-agentic-ai-when-autonomous-systems-misbehave-fig-08.html`
