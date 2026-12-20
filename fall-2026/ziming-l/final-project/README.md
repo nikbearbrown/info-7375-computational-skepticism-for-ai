@@ -6,8 +6,8 @@ DocCite audits whether a documentation citation resolves at its exact range and 
 | --- | --- |
 | GitHub repository | https://github.com/Ziming-Liang/doccite |
 | Pull request | https://github.com/Ziming-Liang/doccite/pull/1 |
-| Final signed commit | `1a531761b18ffee5c8b76db2518488d23c8fad5c` |
-| Portfolio case study | https://github.com/Ziming-Liang/doccite/blob/1a531761b18ffee5c8b76db2518488d23c8fad5c/docs/portfolio.md |
+| Final signed commit | `bf3f52d8263b747796bb7c5f67e82c4c06d9afb2` |
+| Portfolio case study | https://github.com/Ziming-Liang/doccite/blob/bf3f52d8263b747796bb7c5f67e82c4c06d9afb2/docs/portfolio.md |
 | Explainer video | https://drive.google.com/file/d/14YGpbyfiUpmepj_cmabbCKOkUPiHrzRh/view?usp=drive_link |
 
 ## Reproduce
