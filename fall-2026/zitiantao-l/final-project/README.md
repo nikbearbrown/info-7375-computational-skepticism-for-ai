@@ -10,7 +10,7 @@ An evaluation tool that measures how accurately DINOv2 carries a gaze point from
 | --- | --- |
 | Repository | https://github.com/ZitiantaoLin/crossview-gaze-eval (private; GitHub user `nikbearbrown` is a collaborator) |
 | Pull request | https://github.com/ZitiantaoLin/crossview-gaze-eval/pull/1 (from `contrib/zitiantao-l-gaze-eval` into `main`) |
-| Final commit | `bf8506572dec7e537bffc65a6794516b9a8d11bd` (`bf85065`), the last commit on the pull request; the `tests` workflow (Python 3.10 and 3.12) and the `frictional-audit` workflow both pass on it |
+| Final commit | `52b7ff941e5945134ae8b78b90f3b2ea62c996b5` (`52b7ff9`), the last commit on the pull request; the `tests` workflow (Python 3.10 and 3.12) and the `frictional-audit` workflow both pass on it |
 | Portfolio (case study) | https://github.com/ZitiantaoLin/crossview-gaze-eval-case-study |
 | Video | 5:53, unlisted: https://youtu.be/Sts_-O2dwV8 . The middle section is a real, uncut terminal run recorded in one take on 2026-12-19: the commit history, `python scripts/reproduce_all.py` with all 11 steps passing, a deliberately changed input stopped by the hash gate, and the restore. The opening and closing were generated with an AI tool. |
 
